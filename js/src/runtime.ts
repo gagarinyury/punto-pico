@@ -1,9 +1,13 @@
 // The JS side of Punto on PICO: one World with a three.js scene, stepped and mirrored once a frame.
-// Kotlin (engine/JsEngine.kt) loads this bundle into V8 (Javet) and calls `__punto.frame(dt)` from
-// the Spatial SDK's SceneEvents.Update.
+// Kotlin (engine/JsEngine.kt) loads this bundle into V8 (Javet) and calls:
+//   __punto.frame(dt, input)  — every SceneEvents.Update; input: head pose [x y z qx qy qz qw]
+//   __punto.run(js, name)     — a made game, compiled to CommonJS by the server (or tools/push.mjs)
+import './host/timers.js';
 import { World } from './host/iwsdk.js';
+import { runGame, startLive, stopGame } from './host/live.js';
 import { type FrameOut, mirror } from './host/mirror.js';
-import { probe } from './probe.js';
+import { missingModules, requireHost } from './host/modules.js';
+import { tickTimers } from './host/timers.js';
 
 const logs: string[] = [];
 const say =
@@ -11,8 +15,9 @@ const say =
   (...args: unknown[]) =>
     logs.push(`${level} ${args.map((a) => (typeof a === 'string' ? a : safe(a))).join(' ')}`);
 function safe(a: unknown): string {
+  if (a instanceof Error) return `${a.message}\n${a.stack ?? ''}`;
   try {
-    return a instanceof Error ? `${a.message}\n${a.stack}` : JSON.stringify(a);
+    return JSON.stringify(a);
   } catch {
     return String(a);
   }
@@ -22,20 +27,31 @@ function safe(a: unknown): string {
 (globalThis as any).window ??= globalThis;
 
 export const world = new World();
+startLive(world);
 
-let started = false;
-function frame(dt: number): FrameOut & { log: string[] } {
-  try {
-    if (!started) {
-      started = true;
-      probe(world);
-    }
-    world.step(dt);
-  } catch (e) {
-    console.error(e);
+function frame(dt: number, input?: ArrayLike<number>): FrameOut & { log: string[] } {
+  if (input && input.length >= 7) {
+    world.camera.position.set(input[0], input[1], input[2]);
+    world.camera.quaternion.set(input[3], input[4], input[5], input[6]);
   }
+  tickTimers(dt);
+  world.step(dt);
   const out = mirror(world.scene);
   return { ...out, log: logs.splice(0) };
 }
 
-(globalThis as any).__punto = { frame };
+/** Runs a made game; returns '' or the error, so Kotlin (and later the server's repair) can hear it. */
+function run(js: string, name: string): string {
+  const missing = missingModules(js);
+  if (missing.length) return `missing host modules: ${missing.join(', ')}`;
+  try {
+    runGame(js, name, requireHost);
+    return '';
+  } catch (e) {
+    console.error(e);
+    stopGame();
+    return e instanceof Error ? `${e.message}\n${e.stack ?? ''}` : String(e);
+  }
+}
+
+(globalThis as any).__punto = { frame, run, stop: stopGame };

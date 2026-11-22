@@ -23,11 +23,18 @@ class JsEngine(context: Context) : AutoCloseable {
     }
 
     /** Steps the JS world by [dt] seconds and returns what changed (see js/src/host/mirror.ts, FrameOut). */
-    fun frame(dt: Float): Map<String, Any?> {
+    fun frame(dt: Float, input: FloatArray): Map<String, Any?> {
         @Suppress("UNCHECKED_CAST")
-        val out = punto.invokeObject<Any>("frame", dt.toDouble()) as Map<String, Any?>
+        val out = punto.invokeObject<Any>("frame", dt.toDouble(), input) as Map<String, Any?>
         (out["log"] as? List<*>)?.forEach { Log.i(TAG, "js: $it") }
         return out
+    }
+
+    /** Runs a made game (compiled CommonJS) in place of the previous one; returns "" or the error. */
+    fun run(js: String, name: String): String {
+        val error = punto.invokeObject<Any>("run", js, name) as? String ?: ""
+        if (error.isNotEmpty()) Log.e(TAG, "game $name failed: $error") else Log.i(TAG, "game $name running")
+        return error
     }
 
     override fun close() {
