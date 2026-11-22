@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Button
+import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.design.TextField
 import top.profy.punto.engine.CoderClient
@@ -31,16 +32,21 @@ object ChatState {
     val history = mutableStateOf(listOf<String>())
 }
 
-/** The dev loop's phrase (DevDrop.pollAsk) goes the same way as a typed one. */
-fun askFromDev(coder: CoderClient, phrase: String) {
+/** A phrase from the computer (the remote page, DevDrop.pollAsk) goes the same way as a typed one;
+ *  "!change …" changes the running game. */
+fun askFromDev(coder: CoderClient, line: String) {
     if (ChatState.busy.value) return
+    val change = line.startsWith("!change ")
+    val phrase = line.removePrefix("!change ").trim()
+    val current = ChatState.current.value
     ChatState.busy.value = true
     ChatState.history.value = (ChatState.history.value + "› $phrase").takeLast(5)
-    ChatState.status.value = "Пунто кодит…"
-    coder.make(phrase) { error ->
+    ChatState.status.value = if (change && current != null) "Пунто меняет…" else "Пунто кодит…"
+    val done: (String?) -> Unit = { error ->
         ChatState.busy.value = false
         ChatState.status.value = error?.let { "Не вышло: ${it.take(160)}" } ?: "Готово ✓"
     }
+    if (change && current != null) coder.change(current, phrase, done) else coder.make(phrase, done)
 }
 
 /** A typed chat with Punto's coder (voice comes later): a phrase → a new game, or a change of the running one. */
@@ -62,7 +68,7 @@ fun ChatPanel(coder: CoderClient) {
         }
         if (change && current != null) coder.change(current, phrase, done) else coder.make(phrase, done)
     }
-    Column(
+    PicoTheme { Column(
         modifier = Modifier.width(560.dp).background(Color(0xE61A1C22), RoundedCornerShape(28.dp)).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -80,5 +86,6 @@ fun ChatPanel(coder: CoderClient) {
             Button(onClick = { send(change = true) }, enabled = !busy && ChatState.current.value != null) { Text("Изменить") }
         }
         Text(ChatState.status.value, color = Color(0xFF9AA0AD), fontSize = 18.sp)
-    }
+        Text("Печатать: http://localhost:8797 на Маке", color = Color(0xFF6E7480), fontSize = 14.sp)
+    } }
 }
