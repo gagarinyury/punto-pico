@@ -10,3 +10,4 @@ js/dist/
 server/.env
 js/src/features/*.ts
 js/tools/coder-api.json
+logs/
