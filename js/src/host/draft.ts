@@ -141,6 +141,7 @@ export class DraftStage {
     if (!this.stage) {
       this.stage = new Group();
       this.stage.name = 'draft';
+      this.stage.userData.puntoHost = true;
       this.world.scene.add(this.stage);
     }
     const seen = new Set<string>();

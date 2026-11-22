@@ -2,6 +2,7 @@
 // CommonJS, `import.meta` → `__meta`), runs `feature(import.meta, setup)`, and everything its setup and its systems
 // create is removed when the next version replaces it. Imports are answered from the host modules (modules.ts).
 import { type Owner, withOwner, type World } from './iwsdk.js';
+import { clearTimers } from './timers.js';
 
 type Setup = (world: World) => void | (() => void) | Promise<void | (() => void)>;
 
@@ -53,6 +54,15 @@ export function stopGame(): void {
   for (const s of [...game.owner.systems]) world.removeSystem(s);
   for (const e of game.owner.entities) e.destroy();
   for (const run of onStop) run();
+  // Whatever the game left in the scene outside its entities (added to the scene directly, made in a timer or after an
+  // await, a setup that threw half-way) goes too: the scene holds only the host's own things between games
+  // (22.11: «очисти» left half a zombie village standing). Its timers stop with it.
+  const swept = [...world.scene.children].filter((child) => !child.userData.puntoHost);
+  for (const child of swept) child.removeFromParent();
+  const timers = clearTimers();
+  if (swept.length || timers) {
+    console.warn(`[live] ${game.name} left ${swept.length} things in the scene (${swept.map((c) => c.name || c.type).slice(0, 8).join(', ')}) and ${timers} timers: swept`);
+  }
   console.log(`[live] stopped ${game.name}`);
 }
 

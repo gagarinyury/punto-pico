@@ -28,6 +28,10 @@
   .history div { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--dim); }
   .history b { color: var(--text); font-weight: 500; flex: 1; }
   .conn { font-size: 13px; color: var(--dim); margin-top: 8px; }
+  .model { display: inline-flex; margin-top: 12px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+  .model button { font: 600 14px system-ui; padding: 7px 16px; border: 0; background: transparent; color: var(--dim); cursor: pointer; }
+  .model button.on { background: var(--accent); color: #111; }
+  .tag { font: 12px ui-monospace, Menlo, monospace; color: var(--dim); }
   @media (prefers-color-scheme: light) { :root { --bg:#f4f5f7; --panel:#fff; --line:#e2e4e9; --text:#15171c; --dim:#6b7280; } pre { background:#f0f2f5; color:#1d2330; } .ask button { background:#15171c; color:#fff; } .stage { background:#eceef2; } }
 </style>
 <main>
@@ -37,9 +41,12 @@
     <button id="make">Сделать</button>
     <button id="change" class="alt">Изменить</button>
   </div>
+  <div class="model" id="model">
+    <button data-model="sonnet">Sonnet 5.5</button><button data-model="haiku">Haiku 5.5</button>
+  </div>
   <div class="conn" id="conn">подключаюсь…</div>
   <section class="job" id="job" hidden>
-    <div class="head"><span class="phrase" id="jobPhrase"></span><span class="timer" id="timer">0.0 с</span></div>
+    <div class="head"><span class="phrase" id="jobPhrase"></span><span class="tag" id="jobModel"></span><span class="timer" id="timer">0.0 с</span></div>
     <div class="stages" id="stages"></div>
     <pre id="code"></pre>
     <div class="log" id="log"></div>
@@ -49,7 +56,19 @@
 <script>
   const $ = (id) => document.getElementById(id);
   const STAGES = [['sent', 'отправлено'], ['writing', 'пишет код'], ['typecheck', 'проверка типов'], ['repair', 'починка'], ['coded', 'код готов'], ['running', 'в комнате']];
-  let job = null, tick = null;
+  let job = null, tick = null, model = 'sonnet';
+  const NAMES = { sonnet: 'Sonnet', haiku: 'Haiku' };
+  function showModel(m) {
+    model = m;
+    for (const b of document.querySelectorAll('#model button')) b.classList.toggle('on', b.dataset.model === m);
+  }
+  for (const b of document.querySelectorAll('#model button')) {
+    b.onclick = async () => {
+      const r = await fetch('/model', { method: 'POST', body: JSON.stringify({ model: b.dataset.model }) }).then((r) => r.json());
+      if (r.model) showModel(r.model);
+    };
+  }
+  fetch('/model').then((r) => r.json()).then((r) => showModel(r.model)).catch(() => {});
 
   function stageName(s) { return s.startsWith('repair') ? 'repair' : s; }
   function drawStages() {
@@ -71,8 +90,8 @@
   }
   function begin(phrase) {
     clearInterval(tick);
-    job = { phrase, started: performance.now(), now: 'sent', seen: new Set(['sent']), times: {}, failed: false };
-    $('job').hidden = false; $('jobPhrase').textContent = phrase; $('code').textContent = ''; $('log').textContent = '';
+    job = { phrase, model, started: performance.now(), now: 'sent', seen: new Set(['sent']), times: {}, failed: false };
+    $('job').hidden = false; $('jobPhrase').textContent = phrase; $('jobModel').textContent = NAMES[model]; $('code').textContent = ''; $('log').textContent = '';
     drawStages();
     tick = setInterval(() => { $('timer').textContent = ((performance.now() - job.started) / 1000).toFixed(1) + ' с'; }, 100);
   }
@@ -85,6 +104,7 @@
     const row = document.createElement('div');
     row.innerHTML = `<span>${ok ? '✓' : '✗'}</span><b></b><span>${total.toFixed(1)} с</span>`;
     row.querySelector('b').textContent = job.phrase + (note ? ` — ${note}` : '');
+    row.insertAdjacentHTML('beforeend', `<span class="tag">${NAMES[job.model]}</span>`);
     $('history').prepend(row);
   }
   async function send(kind) {
@@ -100,10 +120,12 @@
   $('phrase').addEventListener('keydown', (e) => { if (e.key === 'Enter') send('make'); });
 
   const events = new EventSource('/events');
-  events.onopen = () => ($('conn').textContent = 'сервер кодера на связи · Sonnet по подписке');
+  events.onopen = () => ($('conn').textContent = 'сервер кодера на связи · по подписке Claude');
   events.onerror = () => ($('conn').textContent = 'нет связи с сервером кодера — запусти ./dev.sh');
   events.onmessage = (m) => {
     const e = JSON.parse(m.data);
+    if (e.t === 'model') showModel(e.model);
+    if (e.t === 'begin' && e.model) { showModel(e.model); if (job) { job.model = e.model; $('jobModel').textContent = NAMES[e.model]; } }
     if (e.t === 'begin') { if (e.route === 'repair' && job) setStage('repair'); else if (!job || job.phrase !== e.phrase || job.now !== 'sent') begin(e.phrase); }
     if (!job) return;
     if (e.t === 'stage') setStage(e.stage);

@@ -113,6 +113,7 @@ export class World {
 
   constructor() {
     this.camera.position.set(0, 1.5, 0);
+    this.camera.userData.puntoHost = true; // the host's own: never swept away with a game (live.ts stopGame)
     this.scene.add(this.camera);
   }
 

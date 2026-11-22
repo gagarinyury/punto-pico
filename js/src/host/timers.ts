@@ -57,5 +57,10 @@ export function tickTimers(dt: number): void {
   }
 }
 
-/** Forgets every timer (a game is being unloaded and owns nothing outside its scope here). */
-export const timerCount = () => timers.size;
+/** Forgets every timer and frame callback: a game is being unloaded (the host itself uses none). */
+export function clearTimers(): number {
+  const n = timers.size + frameCallbacks.length;
+  timers.clear();
+  frameCallbacks = [];
+  return n;
+}

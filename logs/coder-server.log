@@ -126,3 +126,49 @@ Punto coder server on :8797 (claude -p, subscription)
   → made_mwrvbrhc in 7.1 s
   ✓ running in the app: made_mwrvbrhc
   app connected (1)
+13:27:14 /ask {"phrase":"создай деревню где люди воюют эпично против зомби","kind":"make"}
+13:27:14 /make {"phrase":"создай деревню где люди воюют эпично против зомби"}
+  model claude claude-sonnet-5-5 41.2 s, first words after 22.1 s {"in":2,"cached":0,"out":5664}
+  first attempt: clean
+  total 42.2 s
+  → made_mwrvfr3n in 43.0 s
+  ✓ running in the app: made_mwrvfr3n
+13:28:43 /ask {"phrase":"сделай все более масштабно как в рпг","kind":"change"}
+13:28:43 /change {"name":"made_mwrvfr3n","phrase":"сделай все более масштабно как в рпг"}
+  model claude claude-sonnet-5-5 17.0 s, first words after - s {"in":2,"cached":530,"out":1939}
+  edit: 5 blocks applied
+  first attempt: clean
+  total 17.8 s
+  → made_mwrvhnui in 17.8 s
+13:29:01 /repair {"name":"made_mwrvhnui","error":"this.object3D?.removeFromParent is not a function\nTypeError: this.object3D?.removeFromParent is not a function\n    at Entity.
+  ✗ in the app: made_mwrvhnui — this.object3D?.removeFromParent is not a function
+TypeError: this.object3D?.removeFromParent is not a function
+    at Entity.destroy (punto.js:43919:22)
+    at stopGame (punto.js:53928:44)
+    at runG
+  model claude claude-sonnet-5-5 3.1 s, first words after - s {"in":2,"cached":27168,"out":170}
+  edit: 1 blocks applied
+  first attempt: clean
+  total 3.9 s
+  → made_mwrvi1m5 in 3.9 s
+  ✓ running in the app: made_mwrvi1m5
+Punto coder server on :8797 (claude -p, subscription)
+  app connected (1)
+  coder model → haiku
+  coder model → sonnet
+  coder model → haiku
+13:43:31 /ask {"phrase":"очисти","kind":"make"}
+13:43:31 /make [haiku] {"phrase":"очисти"}
+  model claude claude-haiku-5-5 5.2 s, first words after 4.2 s {"in":2,"cached":26667,"out":521}
+  first attempt: clean
+  total 6.3 s
+  → made_mwrw0p0a in 6.3 s
+  ✓ running in the app: made_mwrw0p0a
+13:45:24 /ask {"phrase":"очисти сцену","kind":"make"}
+13:45:24 /make [haiku] {"phrase":"очисти сцену"}
+  model claude claude-haiku-5-5 4.4 s, first words after 3.5 s {"in":2,"cached":26667,"out":480}
+  first attempt: clean
+  total 5.4 s
+  → made_mwrw33tb in 5.4 s
+  ✓ running in the app: made_mwrw33tb
+  app connected (1)

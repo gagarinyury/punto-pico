@@ -20,6 +20,10 @@ import { codeOf, draftOf } from './draft.mjs';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.argv.includes('--port') ? process.argv[process.argv.indexOf('--port') + 1] : 8797);
 let busy = false;
+// The coder's model, chosen on the remote page (Sonnet by default; Haiku is ~20x cheaper on the API, here both are
+// the Claude subscription). Applies to the next job, from the page and from the app's own chat alike.
+const MODELS = { sonnet: 'claude-sonnet-5-5', haiku: 'claude-haiku-5-5' };
+let coderModel = 'sonnet';
 // game names stay unique across restarts of this server: the coder's files in src/features are kept
 const nextName = () => `made_${Date.now().toString(36)}`;
 
@@ -40,7 +44,7 @@ function toApp(event) {
 /** Runs the coder; resolves with the file it wrote, or rejects with what went wrong. Its work goes to the page live:
  *  `@@code` pieces of the answer, `@@stage` (typecheck, repair N), every other line as a log line. */
 function coder(name, phrase, extra = {}) {
-  const env = { ...process.env, CODER_BACKEND: 'claude', CODER_DIR: 'src/features', CODER_STREAM: '1', ...extra };
+  const env = { ...process.env, CODER_BACKEND: 'claude', CODER_CLAUDE_MODEL: MODELS[coderModel], CODER_DIR: 'src/features', CODER_STREAM: '1', ...extra };
   return new Promise((resolve, reject) => {
     const child = spawn('node', ['tools/coder.mjs', name, phrase], { cwd: ROOT, env });
     const timer = setTimeout(() => child.kill('SIGKILL'), 400_000);
@@ -141,6 +145,18 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(readFileSync(PAGE_FILE));
   }
+  if (req.url === '/model') {
+    if (req.method === 'POST') {
+      let raw = '';
+      for await (const chunk of req) raw += chunk;
+      const { model } = JSON.parse(raw || '{}');
+      if (!(model in MODELS)) return send(400, { error: `model: ${Object.keys(MODELS).join(' | ')}` });
+      coderModel = model;
+      console.log(`  coder model → ${model}`);
+      broadcast({ t: 'model', model });
+    }
+    return send(200, { model: coderModel, models: Object.keys(MODELS) });
+  }
   if (req.method === 'GET' && req.url === '/app-events') {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
     res.write(': hello app\n\n');
@@ -183,8 +199,8 @@ createServer(async (req, res) => {
   const started = Date.now();
   try {
     const body = JSON.parse(raw || '{}');
-    console.log(`${new Date().toISOString().slice(11, 19)} ${req.url} ${JSON.stringify(body).slice(0, 160)}`);
-    broadcast({ t: 'begin', route: req.url.slice(1), phrase: body.phrase ?? `починка ${body.name}` });
+    console.log(`${new Date().toISOString().slice(11, 19)} ${req.url} [${coderModel}] ${JSON.stringify(body).slice(0, 160)}`);
+    broadcast({ t: 'begin', route: req.url.slice(1), phrase: body.phrase ?? `починка ${body.name}`, model: coderModel });
     const out = await route(body);
     broadcast({ t: 'done', name: out.name, ms: Date.now() - started });
     send(200, { ...out, ms: Date.now() - started });

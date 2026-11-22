@@ -53,6 +53,12 @@
       }
     }
   }
+  function clearTimers() {
+    const n = timers.size + frameCallbacks.length;
+    timers.clear();
+    frameCallbacks = [];
+    return n;
+  }
 
   // src/host/iwsdk.ts
   var iwsdk_exports = {};
@@ -43949,6 +43955,7 @@ void main() {
     time = 0;
     constructor() {
       this.camera.position.set(0, 1.5, 0);
+      this.camera.userData.puntoHost = true;
       this.scene.add(this.camera);
     }
     /** IWSDK's player rig: the head is enough here */
@@ -53823,6 +53830,7 @@ void main() {
       if (!this.stage) {
         this.stage = new Group();
         this.stage.name = "draft";
+        this.stage.userData.puntoHost = true;
         this.world.scene.add(this.stage);
       }
       const seen = /* @__PURE__ */ new Set();
@@ -53927,6 +53935,12 @@ void main() {
     for (const s of [...game.owner.systems]) world.removeSystem(s);
     for (const e of game.owner.entities) e.destroy();
     for (const run2 of onStop) run2();
+    const swept = [...world.scene.children].filter((child) => !child.userData.puntoHost);
+    for (const child of swept) child.removeFromParent();
+    const timers2 = clearTimers();
+    if (swept.length || timers2) {
+      console.warn(`[live] ${game.name} left ${swept.length} things in the scene (${swept.map((c) => c.name || c.type).slice(0, 8).join(", ")}) and ${timers2} timers: swept`);
+    }
     console.log(`[live] stopped ${game.name}`);
   }
   function runGame(js, name, require2) {
