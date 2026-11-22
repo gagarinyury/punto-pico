@@ -8,3 +8,5 @@ js/dist/
 *.apk
 .DS_Store
 server/.env
+js/src/features/*.ts
+js/tools/coder-api.json

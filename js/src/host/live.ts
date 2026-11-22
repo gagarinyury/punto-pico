@@ -24,7 +24,7 @@ export function startLive(w: World): void {
 }
 
 /** Called by a feature module: runs its setup in the live world, owning what it makes. */
-export function feature(meta: Meta | undefined, setup: Setup): void {
+export function feature(meta: ImportMeta | undefined, setup: Setup): void {
   if (!world) throw new Error('[live] feature() before startLive');
   const w = world;
   const scope = current;
@@ -36,7 +36,6 @@ export function feature(meta: Meta | undefined, setup: Setup): void {
   if (result instanceof Promise) {
     result.then(keep, (e) => console.error(`[live] ${scope?.name}: async setup failed`, e));
   } else keep(result);
-  meta?.hot?.dispose?.(() => {});
 }
 
 /** Takes the running game out of the scene: its cleanups, systems and entities. */
