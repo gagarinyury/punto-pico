@@ -49,7 +49,7 @@ button{font:18px system-ui;padding:12px 22px;border-radius:24px;border:0;margin:
 <div><button onclick="go('make')">Сделать</button><button onclick="go('change')">Изменить</button></div>
 <div id=log></div>
 <script>
-const log=(m)=>document.getElementById('log').textContent=m+'\n'+document.getElementById('log').textContent;
+const log=(m)=>document.getElementById('log').textContent=m+'\\n'+document.getElementById('log').textContent;
 async function go(kind){const t=document.getElementById('t');const p=t.value.trim();if(!p)return;
 const r=await fetch('/ask',{method:'POST',body:JSON.stringify({phrase:p,kind})}).then(r=>r.json());
 log((r.error?'✗ ':'→ ')+p+(r.error?' — '+r.error:''));t.value='';}
@@ -100,6 +100,7 @@ createServer(async (req, res) => {
     let raw = '';
     for await (const chunk of req) raw += chunk;
     try {
+      console.log(`${new Date().toISOString().slice(11, 19)} /ask ${raw.slice(0, 200)}`);
       return send(200, await ask(JSON.parse(raw || '{}')));
     } catch (error) {
       return send(500, { error: error.message });
