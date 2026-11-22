@@ -6,12 +6,17 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import com.pico.spatial.core.ecs.Entity
+import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.event.SceneEvents
+import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.tracking.hmd.HMDTrackingProvider
 import com.pico.spatial.ui.foundation.content.SpatialView
 import top.profy.punto.engine.DevDrop
 import top.profy.punto.engine.JsEngine
 import top.profy.punto.engine.Mirror
+import top.profy.punto.engine.Sounds
+
+private const val SCORE = "score"
 
 /** The Stage: one root entity at the player's feet; the JS world is stepped and mirrored into it every frame. */
 @Composable
@@ -22,6 +27,7 @@ fun HomeStage() {
     val hmd = remember { HMDTrackingProvider() }
     val mirror = remember { Mirror(root) }
     val drop = remember { DevDrop(context) }
+    val sounds = remember { Sounds(context) }
     val holder = remember { arrayOfNulls<JsEngine>(1) }
     val input = remember { FloatArray(7) }
     var frames = 0
@@ -31,12 +37,15 @@ fun HomeStage() {
         onDispose {
             hmd.stop()
             mirror.clear()
+            sounds.release()
             holder[0]?.close()
             holder[0] = null
         }
     }
 
-    SpatialView { content, _ ->
+    SpatialView(attachments = { AttachmentPanel(SCORE) { ScoreBoard() } }) { content, attachments ->
+        val board = attachments.entity(SCORE)
+        board?.let { root.addChild(it) }
         content.addEntity(root)
         content.subscribe(SceneEvents.Update::class.java) { event ->
             try {
@@ -48,7 +57,17 @@ fun HomeStage() {
                 val q = root.convertRotationFrom(pose.rotation, null)
                 input[0] = p.x; input[1] = p.y; input[2] = p.z
                 input[3] = q.x; input[4] = q.y; input[5] = q.z; input[6] = q.w
-                mirror.apply(engine.frame(event.deltaTime, input))
+                val frame = engine.frame(event.deltaTime, input)
+                mirror.apply(frame)
+                sounds.play(frame)
+                (frame["score"] as? Map<*, *>)?.let { score ->
+                    if (score["hide"] == true) ScoreState.values.value = emptyList()
+                    else {
+                        ScoreState.values.value = (score["values"] as List<*>).map { (it as List<*>).let { kv -> kv[0].toString() to kv[1].toString() } }
+                        val at = Mirror.floats(score["at"])
+                        board?.components?.get(TransformComponent::class.java)?.setPosition(Vector3(at[0], at[1], at[2]))
+                    }
+                }
                 if (++frames % 300 == 1) Log.i(JsEngine.TAG, "head ${input.joinToString { "%.2f".format(it) }}")
             } catch (e: Throwable) {
                 Log.e(JsEngine.TAG, "frame failed", e)

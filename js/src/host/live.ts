@@ -11,6 +11,11 @@ interface Meta {
 }
 
 let world: World | undefined;
+/** host modules that keep state for the running game (the score board) clear it here */
+const onStop: (() => void)[] = [];
+export function whenGameStops(run: () => void): void {
+  onStop.push(run);
+}
 /** the game being run: its owner scope and how to undo it */
 let current: { name: string; owner: Owner; undo: (() => void)[] } | undefined;
 
@@ -48,6 +53,7 @@ export function stopGame(): void {
   }
   for (const s of [...game.owner.systems]) world.removeSystem(s);
   for (const e of game.owner.entities) e.destroy();
+  for (const run of onStop) run();
   console.log(`[live] stopped ${game.name}`);
 }
 

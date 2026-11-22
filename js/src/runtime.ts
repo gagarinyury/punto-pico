@@ -7,6 +7,8 @@ import { World } from './host/iwsdk.js';
 import { runGame, startLive, stopGame } from './host/live.js';
 import { type FrameOut, mirror } from './host/mirror.js';
 import { missingModules, requireHost } from './host/modules.js';
+import { takeScore } from './host/score.js';
+import { takeSounds } from './host/sfx.js';
 import { tickTimers } from './host/timers.js';
 
 const logs: string[] = [];
@@ -29,7 +31,7 @@ function safe(a: unknown): string {
 export const world = new World();
 startLive(world);
 
-function frame(dt: number, input?: ArrayLike<number>): FrameOut & { log: string[] } {
+function frame(dt: number, input?: ArrayLike<number>) {
   if (input && input.length >= 7) {
     world.camera.position.set(input[0], input[1], input[2]);
     world.camera.quaternion.set(input[3], input[4], input[5], input[6]);
@@ -37,7 +39,8 @@ function frame(dt: number, input?: ArrayLike<number>): FrameOut & { log: string[
   tickTimers(dt);
   world.step(dt);
   const out = mirror(world.scene);
-  return { ...out, log: logs.splice(0) };
+  const score = takeScore(); // undefined: no change (the key is left out), null: hide the board
+  return { ...out, sounds: takeSounds(), ...(score !== undefined && { score: score ?? { hide: true } }), log: logs.splice(0) };
 }
 
 /** Runs a made game; returns '' or the error, so Kotlin (and later the server's repair) can hear it. */

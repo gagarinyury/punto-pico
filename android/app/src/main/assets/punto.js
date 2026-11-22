@@ -19432,17 +19432,17 @@
     } while (a !== start);
   }
   function eliminateHoles(data, holeIndices, outerNode, dim) {
-    const queue = [];
+    const queue2 = [];
     for (let i = 0, len = holeIndices.length; i < len; i++) {
       const start = holeIndices[i] * dim;
       const end = i < len - 1 ? holeIndices[i + 1] * dim : data.length;
       const list = linkedList(data, start, end, dim, false);
       if (list === list.next) list.steiner = true;
-      queue.push(getLeftmost(list));
+      queue2.push(getLeftmost(list));
     }
-    queue.sort(compareXYSlope);
-    for (let i = 0; i < queue.length; i++) {
-      outerNode = eliminateHole(queue[i], outerNode);
+    queue2.sort(compareXYSlope);
+    for (let i = 0; i < queue2.length; i++) {
+      outerNode = eliminateHole(queue2[i], outerNode);
     }
     return outerNode;
   }
@@ -39663,9 +39663,9 @@
               canvas.appendChild(image);
               _htmlTextures.add(texture);
               canvas.onpaint = (event) => {
-                const changed = event.changedElements;
+                const changed2 = event.changedElements;
                 for (const t of _htmlTextures) {
-                  if (changed.includes(t.image)) {
+                  if (changed2.includes(t.image)) {
                     t.needsUpdate = true;
                   }
                 }
@@ -44011,9 +44011,14 @@ void main() {
     feature: () => feature,
     runGame: () => runGame,
     startLive: () => startLive,
-    stopGame: () => stopGame
+    stopGame: () => stopGame,
+    whenGameStops: () => whenGameStops
   });
   var world;
+  var onStop = [];
+  function whenGameStops(run2) {
+    onStop.push(run2);
+  }
   var current;
   function startLive(w) {
     world = w;
@@ -44046,6 +44051,7 @@ void main() {
     }
     for (const s of [...game.owner.systems]) world.removeSystem(s);
     for (const e of game.owner.entities) e.destroy();
+    for (const run2 of onStop) run2();
     console.log(`[live] stopped ${game.name}`);
   }
   function runGame(js, name, require2) {
@@ -44210,6 +44216,1296 @@ void main() {
     return void 0;
   }
   var playerHead = () => camera ? camera.getWorldPosition(new Vector3()) : head.clone();
+
+  // src/host/score.ts
+  var score_exports = {};
+  __export(score_exports, {
+    hideScore: () => hideScore,
+    scoreHeight: () => scoreHeight,
+    setScoreAnchor: () => setScoreAnchor,
+    showScore: () => showScore,
+    takeScore: () => takeScore
+  });
+  var shown;
+  var at;
+  var changed = false;
+  function setScoreAnchor(point) {
+    at = point?.clone();
+    changed = true;
+  }
+  function showScore(world3, values) {
+    if (!at) {
+      const spot = inFrontOfPlayer(world3, { distance: 1.3, below: -0.35 });
+      at = spot.point;
+    }
+    shown = { ...values };
+    changed = true;
+  }
+  function hideScore() {
+    if (!shown) return;
+    shown = void 0;
+    changed = true;
+  }
+  function scoreHeight() {
+    return shown ? 0.16 : 0;
+  }
+  whenGameStops(() => {
+    hideScore();
+    at = void 0;
+  });
+  function takeScore() {
+    if (!changed) return void 0;
+    changed = false;
+    if (!shown || !at) return null;
+    return { values: Object.entries(shown).slice(0, 4).map(([k, v]) => [k, String(v)]), at: [at.x, at.y, at.z] };
+  }
+
+  // src/host/sfx.ts
+  var sfx_exports = {};
+  __export(sfx_exports, {
+    playSound: () => playSound,
+    sfx: () => sfx,
+    takeSounds: () => takeSounds
+  });
+
+  // ../android/app/src/main/assets/audio/kenney/index.json
+  var kenney_default = {
+    "1": [
+      "voiceover-pack/1.ogg",
+      "voiceover-pack-fighter/1.ogg"
+    ],
+    "2": [
+      "voiceover-pack/2.ogg",
+      "voiceover-pack-fighter/2.ogg"
+    ],
+    "3": [
+      "voiceover-pack/3.ogg",
+      "voiceover-pack-fighter/3.ogg"
+    ],
+    "4": [
+      "voiceover-pack/4.ogg",
+      "voiceover-pack-fighter/4.ogg"
+    ],
+    "5": [
+      "voiceover-pack/5.ogg",
+      "voiceover-pack-fighter/5.ogg"
+    ],
+    "6": [
+      "voiceover-pack/6.ogg",
+      "voiceover-pack-fighter/6.ogg"
+    ],
+    "7": [
+      "voiceover-pack/7.ogg",
+      "voiceover-pack-fighter/7.ogg"
+    ],
+    "8": [
+      "voiceover-pack/8.ogg",
+      "voiceover-pack-fighter/8.ogg"
+    ],
+    "9": [
+      "voiceover-pack/9.ogg",
+      "voiceover-pack-fighter/9.ogg"
+    ],
+    "10": [
+      "voiceover-pack/10.ogg",
+      "voiceover-pack-fighter/10.ogg"
+    ],
+    "card-fan": [
+      "casino-audio/card-fan-1.ogg",
+      "casino-audio/card-fan-2.ogg"
+    ],
+    "card-place": [
+      "casino-audio/card-place-1.ogg",
+      "casino-audio/card-place-2.ogg",
+      "casino-audio/card-place-3.ogg",
+      "casino-audio/card-place-4.ogg"
+    ],
+    "card-shove": [
+      "casino-audio/card-shove-1.ogg",
+      "casino-audio/card-shove-2.ogg",
+      "casino-audio/card-shove-3.ogg",
+      "casino-audio/card-shove-4.ogg"
+    ],
+    "card-shuffle": [
+      "casino-audio/card-shuffle.ogg"
+    ],
+    "card-slide": [
+      "casino-audio/card-slide-1.ogg",
+      "casino-audio/card-slide-2.ogg",
+      "casino-audio/card-slide-3.ogg",
+      "casino-audio/card-slide-4.ogg",
+      "casino-audio/card-slide-5.ogg",
+      "casino-audio/card-slide-6.ogg",
+      "casino-audio/card-slide-7.ogg",
+      "casino-audio/card-slide-8.ogg"
+    ],
+    "cards-pack-open": [
+      "casino-audio/cards-pack-open-1.ogg",
+      "casino-audio/cards-pack-open-2.ogg"
+    ],
+    "cards-pack-take-out": [
+      "casino-audio/cards-pack-take-out-1.ogg",
+      "casino-audio/cards-pack-take-out-2.ogg"
+    ],
+    "chip-lay": [
+      "casino-audio/chip-lay-1.ogg",
+      "casino-audio/chip-lay-2.ogg",
+      "casino-audio/chip-lay-3.ogg"
+    ],
+    "chips-collide": [
+      "casino-audio/chips-collide-1.ogg",
+      "casino-audio/chips-collide-2.ogg",
+      "casino-audio/chips-collide-3.ogg",
+      "casino-audio/chips-collide-4.ogg"
+    ],
+    "chips-handle": [
+      "casino-audio/chips-handle-1.ogg",
+      "casino-audio/chips-handle-2.ogg",
+      "casino-audio/chips-handle-3.ogg",
+      "casino-audio/chips-handle-4.ogg",
+      "casino-audio/chips-handle-5.ogg",
+      "casino-audio/chips-handle-6.ogg"
+    ],
+    "chips-stack": [
+      "casino-audio/chips-stack-1.ogg",
+      "casino-audio/chips-stack-2.ogg",
+      "casino-audio/chips-stack-3.ogg",
+      "casino-audio/chips-stack-4.ogg",
+      "casino-audio/chips-stack-5.ogg",
+      "casino-audio/chips-stack-6.ogg"
+    ],
+    "dice-grab": [
+      "casino-audio/dice-grab-1.ogg",
+      "casino-audio/dice-grab-2.ogg"
+    ],
+    "dice-shake": [
+      "casino-audio/dice-shake-1.ogg",
+      "casino-audio/dice-shake-2.ogg",
+      "casino-audio/dice-shake-3.ogg"
+    ],
+    "dice-throw": [
+      "casino-audio/dice-throw-1.ogg",
+      "casino-audio/dice-throw-2.ogg",
+      "casino-audio/dice-throw-3.ogg"
+    ],
+    "die-throw": [
+      "casino-audio/die-throw-1.ogg",
+      "casino-audio/die-throw-2.ogg",
+      "casino-audio/die-throw-3.ogg",
+      "casino-audio/die-throw-4.ogg"
+    ],
+    highDown: [
+      "digital-audio/highDown.ogg"
+    ],
+    highUp: [
+      "digital-audio/highUp.ogg"
+    ],
+    laser: [
+      "digital-audio/laser1.ogg",
+      "digital-audio/laser2.ogg",
+      "digital-audio/laser3.ogg",
+      "digital-audio/laser4.ogg",
+      "digital-audio/laser5.ogg",
+      "digital-audio/laser6.ogg",
+      "digital-audio/laser7.ogg",
+      "digital-audio/laser8.ogg",
+      "digital-audio/laser9.ogg"
+    ],
+    lowDown: [
+      "digital-audio/lowDown.ogg"
+    ],
+    lowRandom: [
+      "digital-audio/lowRandom.ogg"
+    ],
+    lowThreeTone: [
+      "digital-audio/lowThreeTone.ogg"
+    ],
+    pepSound: [
+      "digital-audio/pepSound1.ogg",
+      "digital-audio/pepSound2.ogg",
+      "digital-audio/pepSound3.ogg",
+      "digital-audio/pepSound4.ogg",
+      "digital-audio/pepSound5.ogg"
+    ],
+    phaseJump: [
+      "digital-audio/phaseJump1.ogg",
+      "digital-audio/phaseJump2.ogg",
+      "digital-audio/phaseJump3.ogg",
+      "digital-audio/phaseJump4.ogg",
+      "digital-audio/phaseJump5.ogg"
+    ],
+    phaserDown: [
+      "digital-audio/phaserDown1.ogg",
+      "digital-audio/phaserDown2.ogg",
+      "digital-audio/phaserDown3.ogg"
+    ],
+    phaserUp: [
+      "digital-audio/phaserUp1.ogg",
+      "digital-audio/phaserUp2.ogg",
+      "digital-audio/phaserUp3.ogg",
+      "digital-audio/phaserUp4.ogg",
+      "digital-audio/phaserUp5.ogg",
+      "digital-audio/phaserUp6.ogg",
+      "digital-audio/phaserUp7.ogg"
+    ],
+    powerUp: [
+      "digital-audio/powerUp1.ogg",
+      "digital-audio/powerUp10.ogg",
+      "digital-audio/powerUp11.ogg",
+      "digital-audio/powerUp12.ogg",
+      "digital-audio/powerUp2.ogg",
+      "digital-audio/powerUp3.ogg",
+      "digital-audio/powerUp4.ogg",
+      "digital-audio/powerUp5.ogg",
+      "digital-audio/powerUp6.ogg",
+      "digital-audio/powerUp7.ogg",
+      "digital-audio/powerUp8.ogg",
+      "digital-audio/powerUp9.ogg"
+    ],
+    spaceTrash: [
+      "digital-audio/spaceTrash1.ogg",
+      "digital-audio/spaceTrash2.ogg",
+      "digital-audio/spaceTrash3.ogg",
+      "digital-audio/spaceTrash4.ogg",
+      "digital-audio/spaceTrash5.ogg"
+    ],
+    threeTone: [
+      "digital-audio/threeTone1.ogg",
+      "digital-audio/threeTone2.ogg"
+    ],
+    tone: [
+      "digital-audio/tone1.ogg"
+    ],
+    twoTone: [
+      "digital-audio/twoTone1.ogg",
+      "digital-audio/twoTone2.ogg"
+    ],
+    zap: [
+      "digital-audio/zap1.ogg",
+      "digital-audio/zap2.ogg"
+    ],
+    zapThreeToneDown: [
+      "digital-audio/zapThreeToneDown.ogg"
+    ],
+    zapThreeToneUp: [
+      "digital-audio/zapThreeToneUp.ogg"
+    ],
+    zapTwoTone: [
+      "digital-audio/zapTwoTone.ogg",
+      "digital-audio/zapTwoTone2.ogg"
+    ],
+    footstep_carpet: [
+      "impact-sounds/footstep_carpet_000.ogg",
+      "impact-sounds/footstep_carpet_001.ogg",
+      "impact-sounds/footstep_carpet_002.ogg",
+      "impact-sounds/footstep_carpet_003.ogg",
+      "impact-sounds/footstep_carpet_004.ogg"
+    ],
+    footstep_concrete: [
+      "impact-sounds/footstep_concrete_000.ogg",
+      "impact-sounds/footstep_concrete_001.ogg",
+      "impact-sounds/footstep_concrete_002.ogg",
+      "impact-sounds/footstep_concrete_003.ogg",
+      "impact-sounds/footstep_concrete_004.ogg"
+    ],
+    footstep_grass: [
+      "impact-sounds/footstep_grass_000.ogg",
+      "impact-sounds/footstep_grass_001.ogg",
+      "impact-sounds/footstep_grass_002.ogg",
+      "impact-sounds/footstep_grass_003.ogg",
+      "impact-sounds/footstep_grass_004.ogg"
+    ],
+    footstep_snow: [
+      "impact-sounds/footstep_snow_000.ogg",
+      "impact-sounds/footstep_snow_001.ogg",
+      "impact-sounds/footstep_snow_002.ogg",
+      "impact-sounds/footstep_snow_003.ogg",
+      "impact-sounds/footstep_snow_004.ogg"
+    ],
+    footstep_wood: [
+      "impact-sounds/footstep_wood_000.ogg",
+      "impact-sounds/footstep_wood_001.ogg",
+      "impact-sounds/footstep_wood_002.ogg",
+      "impact-sounds/footstep_wood_003.ogg",
+      "impact-sounds/footstep_wood_004.ogg"
+    ],
+    impactBell_heavy: [
+      "impact-sounds/impactBell_heavy_000.ogg",
+      "impact-sounds/impactBell_heavy_001.ogg",
+      "impact-sounds/impactBell_heavy_002.ogg",
+      "impact-sounds/impactBell_heavy_003.ogg",
+      "impact-sounds/impactBell_heavy_004.ogg"
+    ],
+    impactGeneric_light: [
+      "impact-sounds/impactGeneric_light_000.ogg",
+      "impact-sounds/impactGeneric_light_001.ogg",
+      "impact-sounds/impactGeneric_light_002.ogg",
+      "impact-sounds/impactGeneric_light_003.ogg",
+      "impact-sounds/impactGeneric_light_004.ogg"
+    ],
+    impactGlass_heavy: [
+      "impact-sounds/impactGlass_heavy_000.ogg",
+      "impact-sounds/impactGlass_heavy_001.ogg",
+      "impact-sounds/impactGlass_heavy_002.ogg",
+      "impact-sounds/impactGlass_heavy_003.ogg",
+      "impact-sounds/impactGlass_heavy_004.ogg"
+    ],
+    impactGlass_light: [
+      "impact-sounds/impactGlass_light_000.ogg",
+      "impact-sounds/impactGlass_light_001.ogg",
+      "impact-sounds/impactGlass_light_002.ogg",
+      "impact-sounds/impactGlass_light_003.ogg",
+      "impact-sounds/impactGlass_light_004.ogg"
+    ],
+    impactGlass_medium: [
+      "impact-sounds/impactGlass_medium_000.ogg",
+      "impact-sounds/impactGlass_medium_001.ogg",
+      "impact-sounds/impactGlass_medium_002.ogg",
+      "impact-sounds/impactGlass_medium_003.ogg",
+      "impact-sounds/impactGlass_medium_004.ogg"
+    ],
+    impactMetal_heavy: [
+      "impact-sounds/impactMetal_heavy_000.ogg",
+      "impact-sounds/impactMetal_heavy_001.ogg",
+      "impact-sounds/impactMetal_heavy_002.ogg",
+      "impact-sounds/impactMetal_heavy_003.ogg",
+      "impact-sounds/impactMetal_heavy_004.ogg"
+    ],
+    impactMetal_light: [
+      "impact-sounds/impactMetal_light_000.ogg",
+      "impact-sounds/impactMetal_light_001.ogg",
+      "impact-sounds/impactMetal_light_002.ogg",
+      "impact-sounds/impactMetal_light_003.ogg",
+      "impact-sounds/impactMetal_light_004.ogg"
+    ],
+    impactMetal_medium: [
+      "impact-sounds/impactMetal_medium_000.ogg",
+      "impact-sounds/impactMetal_medium_001.ogg",
+      "impact-sounds/impactMetal_medium_002.ogg",
+      "impact-sounds/impactMetal_medium_003.ogg",
+      "impact-sounds/impactMetal_medium_004.ogg"
+    ],
+    impactMining: [
+      "impact-sounds/impactMining_000.ogg",
+      "impact-sounds/impactMining_001.ogg",
+      "impact-sounds/impactMining_002.ogg",
+      "impact-sounds/impactMining_003.ogg",
+      "impact-sounds/impactMining_004.ogg"
+    ],
+    impactPlank_medium: [
+      "impact-sounds/impactPlank_medium_000.ogg",
+      "impact-sounds/impactPlank_medium_001.ogg",
+      "impact-sounds/impactPlank_medium_002.ogg",
+      "impact-sounds/impactPlank_medium_003.ogg",
+      "impact-sounds/impactPlank_medium_004.ogg"
+    ],
+    impactPlate_heavy: [
+      "impact-sounds/impactPlate_heavy_000.ogg",
+      "impact-sounds/impactPlate_heavy_001.ogg",
+      "impact-sounds/impactPlate_heavy_002.ogg",
+      "impact-sounds/impactPlate_heavy_003.ogg",
+      "impact-sounds/impactPlate_heavy_004.ogg"
+    ],
+    impactPlate_light: [
+      "impact-sounds/impactPlate_light_000.ogg",
+      "impact-sounds/impactPlate_light_001.ogg",
+      "impact-sounds/impactPlate_light_002.ogg",
+      "impact-sounds/impactPlate_light_003.ogg",
+      "impact-sounds/impactPlate_light_004.ogg"
+    ],
+    impactPlate_medium: [
+      "impact-sounds/impactPlate_medium_000.ogg",
+      "impact-sounds/impactPlate_medium_001.ogg",
+      "impact-sounds/impactPlate_medium_002.ogg",
+      "impact-sounds/impactPlate_medium_003.ogg",
+      "impact-sounds/impactPlate_medium_004.ogg"
+    ],
+    impactPunch_heavy: [
+      "impact-sounds/impactPunch_heavy_000.ogg",
+      "impact-sounds/impactPunch_heavy_001.ogg",
+      "impact-sounds/impactPunch_heavy_002.ogg",
+      "impact-sounds/impactPunch_heavy_003.ogg",
+      "impact-sounds/impactPunch_heavy_004.ogg"
+    ],
+    impactPunch_medium: [
+      "impact-sounds/impactPunch_medium_000.ogg",
+      "impact-sounds/impactPunch_medium_001.ogg",
+      "impact-sounds/impactPunch_medium_002.ogg",
+      "impact-sounds/impactPunch_medium_003.ogg",
+      "impact-sounds/impactPunch_medium_004.ogg"
+    ],
+    impactSoft_heavy: [
+      "impact-sounds/impactSoft_heavy_000.ogg",
+      "impact-sounds/impactSoft_heavy_001.ogg",
+      "impact-sounds/impactSoft_heavy_002.ogg",
+      "impact-sounds/impactSoft_heavy_003.ogg",
+      "impact-sounds/impactSoft_heavy_004.ogg"
+    ],
+    impactSoft_medium: [
+      "impact-sounds/impactSoft_medium_000.ogg",
+      "impact-sounds/impactSoft_medium_001.ogg",
+      "impact-sounds/impactSoft_medium_002.ogg",
+      "impact-sounds/impactSoft_medium_003.ogg",
+      "impact-sounds/impactSoft_medium_004.ogg"
+    ],
+    impactTin_medium: [
+      "impact-sounds/impactTin_medium_000.ogg",
+      "impact-sounds/impactTin_medium_001.ogg",
+      "impact-sounds/impactTin_medium_002.ogg",
+      "impact-sounds/impactTin_medium_003.ogg",
+      "impact-sounds/impactTin_medium_004.ogg"
+    ],
+    impactWood_heavy: [
+      "impact-sounds/impactWood_heavy_000.ogg",
+      "impact-sounds/impactWood_heavy_001.ogg",
+      "impact-sounds/impactWood_heavy_002.ogg",
+      "impact-sounds/impactWood_heavy_003.ogg",
+      "impact-sounds/impactWood_heavy_004.ogg"
+    ],
+    impactWood_light: [
+      "impact-sounds/impactWood_light_000.ogg",
+      "impact-sounds/impactWood_light_001.ogg",
+      "impact-sounds/impactWood_light_002.ogg",
+      "impact-sounds/impactWood_light_003.ogg",
+      "impact-sounds/impactWood_light_004.ogg"
+    ],
+    impactWood_medium: [
+      "impact-sounds/impactWood_medium_000.ogg",
+      "impact-sounds/impactWood_medium_001.ogg",
+      "impact-sounds/impactWood_medium_002.ogg",
+      "impact-sounds/impactWood_medium_003.ogg",
+      "impact-sounds/impactWood_medium_004.ogg"
+    ],
+    back: [
+      "interface-sounds/back_001.ogg",
+      "interface-sounds/back_002.ogg",
+      "interface-sounds/back_003.ogg",
+      "interface-sounds/back_004.ogg"
+    ],
+    bong: [
+      "interface-sounds/bong_001.ogg"
+    ],
+    click: [
+      "interface-sounds/click_001.ogg",
+      "interface-sounds/click_002.ogg",
+      "interface-sounds/click_003.ogg",
+      "interface-sounds/click_004.ogg",
+      "interface-sounds/click_005.ogg",
+      "ui-audio/click1.ogg",
+      "ui-audio/click2.ogg",
+      "ui-audio/click3.ogg",
+      "ui-audio/click4.ogg",
+      "ui-audio/click5.ogg"
+    ],
+    close: [
+      "interface-sounds/close_001.ogg",
+      "interface-sounds/close_002.ogg",
+      "interface-sounds/close_003.ogg",
+      "interface-sounds/close_004.ogg"
+    ],
+    confirmation: [
+      "interface-sounds/confirmation_001.ogg",
+      "interface-sounds/confirmation_002.ogg",
+      "interface-sounds/confirmation_003.ogg",
+      "interface-sounds/confirmation_004.ogg"
+    ],
+    drop: [
+      "interface-sounds/drop_001.ogg",
+      "interface-sounds/drop_002.ogg",
+      "interface-sounds/drop_003.ogg",
+      "interface-sounds/drop_004.ogg"
+    ],
+    error: [
+      "interface-sounds/error_001.ogg",
+      "interface-sounds/error_002.ogg",
+      "interface-sounds/error_003.ogg",
+      "interface-sounds/error_004.ogg",
+      "interface-sounds/error_005.ogg",
+      "interface-sounds/error_006.ogg",
+      "interface-sounds/error_007.ogg",
+      "interface-sounds/error_008.ogg"
+    ],
+    glass: [
+      "interface-sounds/glass_001.ogg",
+      "interface-sounds/glass_002.ogg",
+      "interface-sounds/glass_003.ogg",
+      "interface-sounds/glass_004.ogg",
+      "interface-sounds/glass_005.ogg",
+      "interface-sounds/glass_006.ogg"
+    ],
+    glitch: [
+      "interface-sounds/glitch_001.ogg",
+      "interface-sounds/glitch_002.ogg",
+      "interface-sounds/glitch_003.ogg",
+      "interface-sounds/glitch_004.ogg"
+    ],
+    maximize: [
+      "interface-sounds/maximize_001.ogg",
+      "interface-sounds/maximize_002.ogg",
+      "interface-sounds/maximize_003.ogg",
+      "interface-sounds/maximize_004.ogg",
+      "interface-sounds/maximize_005.ogg",
+      "interface-sounds/maximize_006.ogg",
+      "interface-sounds/maximize_007.ogg",
+      "interface-sounds/maximize_008.ogg",
+      "interface-sounds/maximize_009.ogg"
+    ],
+    minimize: [
+      "interface-sounds/minimize_001.ogg",
+      "interface-sounds/minimize_002.ogg",
+      "interface-sounds/minimize_003.ogg",
+      "interface-sounds/minimize_004.ogg",
+      "interface-sounds/minimize_005.ogg",
+      "interface-sounds/minimize_006.ogg",
+      "interface-sounds/minimize_007.ogg",
+      "interface-sounds/minimize_008.ogg",
+      "interface-sounds/minimize_009.ogg"
+    ],
+    open: [
+      "interface-sounds/open_001.ogg",
+      "interface-sounds/open_002.ogg",
+      "interface-sounds/open_003.ogg",
+      "interface-sounds/open_004.ogg"
+    ],
+    pluck: [
+      "interface-sounds/pluck_001.ogg",
+      "interface-sounds/pluck_002.ogg"
+    ],
+    question: [
+      "interface-sounds/question_001.ogg",
+      "interface-sounds/question_002.ogg",
+      "interface-sounds/question_003.ogg",
+      "interface-sounds/question_004.ogg"
+    ],
+    scratch: [
+      "interface-sounds/scratch_001.ogg",
+      "interface-sounds/scratch_002.ogg",
+      "interface-sounds/scratch_003.ogg",
+      "interface-sounds/scratch_004.ogg",
+      "interface-sounds/scratch_005.ogg"
+    ],
+    scroll: [
+      "interface-sounds/scroll_001.ogg",
+      "interface-sounds/scroll_002.ogg",
+      "interface-sounds/scroll_003.ogg",
+      "interface-sounds/scroll_004.ogg",
+      "interface-sounds/scroll_005.ogg"
+    ],
+    select: [
+      "interface-sounds/select_001.ogg",
+      "interface-sounds/select_002.ogg",
+      "interface-sounds/select_003.ogg",
+      "interface-sounds/select_004.ogg",
+      "interface-sounds/select_005.ogg",
+      "interface-sounds/select_006.ogg",
+      "interface-sounds/select_007.ogg",
+      "interface-sounds/select_008.ogg"
+    ],
+    switch: [
+      "interface-sounds/switch_001.ogg",
+      "interface-sounds/switch_002.ogg",
+      "interface-sounds/switch_003.ogg",
+      "interface-sounds/switch_004.ogg",
+      "interface-sounds/switch_005.ogg",
+      "interface-sounds/switch_006.ogg",
+      "interface-sounds/switch_007.ogg",
+      "ui-audio/switch1.ogg",
+      "ui-audio/switch10.ogg",
+      "ui-audio/switch11.ogg",
+      "ui-audio/switch12.ogg",
+      "ui-audio/switch13.ogg",
+      "ui-audio/switch14.ogg",
+      "ui-audio/switch15.ogg",
+      "ui-audio/switch16.ogg",
+      "ui-audio/switch17.ogg",
+      "ui-audio/switch18.ogg",
+      "ui-audio/switch19.ogg",
+      "ui-audio/switch2.ogg",
+      "ui-audio/switch20.ogg",
+      "ui-audio/switch21.ogg",
+      "ui-audio/switch22.ogg",
+      "ui-audio/switch23.ogg",
+      "ui-audio/switch24.ogg",
+      "ui-audio/switch25.ogg",
+      "ui-audio/switch26.ogg",
+      "ui-audio/switch27.ogg",
+      "ui-audio/switch28.ogg",
+      "ui-audio/switch29.ogg",
+      "ui-audio/switch3.ogg",
+      "ui-audio/switch30.ogg",
+      "ui-audio/switch31.ogg",
+      "ui-audio/switch32.ogg",
+      "ui-audio/switch33.ogg",
+      "ui-audio/switch34.ogg",
+      "ui-audio/switch35.ogg",
+      "ui-audio/switch36.ogg",
+      "ui-audio/switch37.ogg",
+      "ui-audio/switch38.ogg",
+      "ui-audio/switch4.ogg",
+      "ui-audio/switch5.ogg",
+      "ui-audio/switch6.ogg",
+      "ui-audio/switch7.ogg",
+      "ui-audio/switch8.ogg",
+      "ui-audio/switch9.ogg"
+    ],
+    tick: [
+      "interface-sounds/tick_001.ogg",
+      "interface-sounds/tick_002.ogg",
+      "interface-sounds/tick_004.ogg"
+    ],
+    toggle: [
+      "interface-sounds/toggle_001.ogg",
+      "interface-sounds/toggle_002.ogg",
+      "interface-sounds/toggle_003.ogg",
+      "interface-sounds/toggle_004.ogg"
+    ],
+    jingles_HIT: [
+      "music-jingles/jingles_HIT00.ogg",
+      "music-jingles/jingles_HIT01.ogg",
+      "music-jingles/jingles_HIT02.ogg",
+      "music-jingles/jingles_HIT03.ogg",
+      "music-jingles/jingles_HIT04.ogg",
+      "music-jingles/jingles_HIT05.ogg",
+      "music-jingles/jingles_HIT06.ogg",
+      "music-jingles/jingles_HIT07.ogg",
+      "music-jingles/jingles_HIT08.ogg",
+      "music-jingles/jingles_HIT09.ogg",
+      "music-jingles/jingles_HIT10.ogg",
+      "music-jingles/jingles_HIT11.ogg",
+      "music-jingles/jingles_HIT12.ogg",
+      "music-jingles/jingles_HIT13.ogg",
+      "music-jingles/jingles_HIT14.ogg",
+      "music-jingles/jingles_HIT15.ogg",
+      "music-jingles/jingles_HIT16.ogg"
+    ],
+    jingles_NES: [
+      "music-jingles/jingles_NES00.ogg",
+      "music-jingles/jingles_NES01.ogg",
+      "music-jingles/jingles_NES02.ogg",
+      "music-jingles/jingles_NES03.ogg",
+      "music-jingles/jingles_NES04.ogg",
+      "music-jingles/jingles_NES05.ogg",
+      "music-jingles/jingles_NES06.ogg",
+      "music-jingles/jingles_NES07.ogg",
+      "music-jingles/jingles_NES08.ogg",
+      "music-jingles/jingles_NES09.ogg",
+      "music-jingles/jingles_NES10.ogg",
+      "music-jingles/jingles_NES11.ogg",
+      "music-jingles/jingles_NES12.ogg",
+      "music-jingles/jingles_NES13.ogg",
+      "music-jingles/jingles_NES14.ogg",
+      "music-jingles/jingles_NES15.ogg",
+      "music-jingles/jingles_NES16.ogg"
+    ],
+    jingles_PIZZI: [
+      "music-jingles/jingles_PIZZI00.ogg",
+      "music-jingles/jingles_PIZZI01.ogg",
+      "music-jingles/jingles_PIZZI02.ogg",
+      "music-jingles/jingles_PIZZI03.ogg",
+      "music-jingles/jingles_PIZZI04.ogg",
+      "music-jingles/jingles_PIZZI05.ogg",
+      "music-jingles/jingles_PIZZI06.ogg",
+      "music-jingles/jingles_PIZZI07.ogg",
+      "music-jingles/jingles_PIZZI08.ogg",
+      "music-jingles/jingles_PIZZI09.ogg",
+      "music-jingles/jingles_PIZZI10.ogg",
+      "music-jingles/jingles_PIZZI11.ogg",
+      "music-jingles/jingles_PIZZI12.ogg",
+      "music-jingles/jingles_PIZZI13.ogg",
+      "music-jingles/jingles_PIZZI14.ogg",
+      "music-jingles/jingles_PIZZI15.ogg",
+      "music-jingles/jingles_PIZZI16.ogg"
+    ],
+    jingles_SAX: [
+      "music-jingles/jingles_SAX00.ogg",
+      "music-jingles/jingles_SAX01.ogg",
+      "music-jingles/jingles_SAX02.ogg",
+      "music-jingles/jingles_SAX03.ogg",
+      "music-jingles/jingles_SAX04.ogg",
+      "music-jingles/jingles_SAX05.ogg",
+      "music-jingles/jingles_SAX06.ogg",
+      "music-jingles/jingles_SAX07.ogg",
+      "music-jingles/jingles_SAX08.ogg",
+      "music-jingles/jingles_SAX09.ogg",
+      "music-jingles/jingles_SAX10.ogg",
+      "music-jingles/jingles_SAX11.ogg",
+      "music-jingles/jingles_SAX12.ogg",
+      "music-jingles/jingles_SAX13.ogg",
+      "music-jingles/jingles_SAX14.ogg",
+      "music-jingles/jingles_SAX15.ogg",
+      "music-jingles/jingles_SAX16.ogg"
+    ],
+    jingles_STEEL: [
+      "music-jingles/jingles_STEEL00.ogg",
+      "music-jingles/jingles_STEEL01.ogg",
+      "music-jingles/jingles_STEEL02.ogg",
+      "music-jingles/jingles_STEEL03.ogg",
+      "music-jingles/jingles_STEEL04.ogg",
+      "music-jingles/jingles_STEEL05.ogg",
+      "music-jingles/jingles_STEEL06.ogg",
+      "music-jingles/jingles_STEEL07.ogg",
+      "music-jingles/jingles_STEEL08.ogg",
+      "music-jingles/jingles_STEEL09.ogg",
+      "music-jingles/jingles_STEEL10.ogg",
+      "music-jingles/jingles_STEEL11.ogg",
+      "music-jingles/jingles_STEEL12.ogg",
+      "music-jingles/jingles_STEEL13.ogg",
+      "music-jingles/jingles_STEEL14.ogg",
+      "music-jingles/jingles_STEEL15.ogg",
+      "music-jingles/jingles_STEEL16.ogg"
+    ],
+    beltHandle: [
+      "rpg-audio/beltHandle1.ogg",
+      "rpg-audio/beltHandle2.ogg"
+    ],
+    bookClose: [
+      "rpg-audio/bookClose.ogg"
+    ],
+    bookFlip: [
+      "rpg-audio/bookFlip1.ogg",
+      "rpg-audio/bookFlip2.ogg",
+      "rpg-audio/bookFlip3.ogg"
+    ],
+    bookOpen: [
+      "rpg-audio/bookOpen.ogg"
+    ],
+    bookPlace: [
+      "rpg-audio/bookPlace1.ogg",
+      "rpg-audio/bookPlace2.ogg",
+      "rpg-audio/bookPlace3.ogg"
+    ],
+    chop: [
+      "rpg-audio/chop.ogg"
+    ],
+    cloth: [
+      "rpg-audio/cloth1.ogg",
+      "rpg-audio/cloth2.ogg",
+      "rpg-audio/cloth3.ogg",
+      "rpg-audio/cloth4.ogg"
+    ],
+    clothBelt: [
+      "rpg-audio/clothBelt.ogg",
+      "rpg-audio/clothBelt2.ogg"
+    ],
+    creak: [
+      "rpg-audio/creak1.ogg",
+      "rpg-audio/creak2.ogg",
+      "rpg-audio/creak3.ogg"
+    ],
+    doorClose: [
+      "rpg-audio/doorClose_1.ogg",
+      "rpg-audio/doorClose_2.ogg",
+      "rpg-audio/doorClose_3.ogg",
+      "rpg-audio/doorClose_4.ogg",
+      "sci-fi-sounds/doorClose_000.ogg",
+      "sci-fi-sounds/doorClose_001.ogg",
+      "sci-fi-sounds/doorClose_002.ogg"
+    ],
+    doorOpen: [
+      "rpg-audio/doorOpen_1.ogg",
+      "rpg-audio/doorOpen_2.ogg",
+      "sci-fi-sounds/doorOpen_000.ogg",
+      "sci-fi-sounds/doorOpen_001.ogg",
+      "sci-fi-sounds/doorOpen_002.ogg"
+    ],
+    drawKnife: [
+      "rpg-audio/drawKnife1.ogg",
+      "rpg-audio/drawKnife2.ogg",
+      "rpg-audio/drawKnife3.ogg"
+    ],
+    dropLeather: [
+      "rpg-audio/dropLeather.ogg"
+    ],
+    footstep: [
+      "rpg-audio/footstep00.ogg",
+      "rpg-audio/footstep01.ogg",
+      "rpg-audio/footstep02.ogg",
+      "rpg-audio/footstep03.ogg",
+      "rpg-audio/footstep04.ogg",
+      "rpg-audio/footstep05.ogg",
+      "rpg-audio/footstep06.ogg",
+      "rpg-audio/footstep07.ogg",
+      "rpg-audio/footstep08.ogg",
+      "rpg-audio/footstep09.ogg"
+    ],
+    handleCoins: [
+      "rpg-audio/handleCoins.ogg",
+      "rpg-audio/handleCoins2.ogg"
+    ],
+    handleSmallLeather: [
+      "rpg-audio/handleSmallLeather.ogg",
+      "rpg-audio/handleSmallLeather2.ogg"
+    ],
+    knifeSlice: [
+      "rpg-audio/knifeSlice.ogg",
+      "rpg-audio/knifeSlice2.ogg"
+    ],
+    metalClick: [
+      "rpg-audio/metalClick.ogg"
+    ],
+    metalLatch: [
+      "rpg-audio/metalLatch.ogg"
+    ],
+    metalPot: [
+      "rpg-audio/metalPot1.ogg",
+      "rpg-audio/metalPot2.ogg",
+      "rpg-audio/metalPot3.ogg"
+    ],
+    computerNoise: [
+      "sci-fi-sounds/computerNoise_000.ogg",
+      "sci-fi-sounds/computerNoise_001.ogg",
+      "sci-fi-sounds/computerNoise_002.ogg",
+      "sci-fi-sounds/computerNoise_003.ogg"
+    ],
+    engineCircular: [
+      "sci-fi-sounds/engineCircular_000.ogg",
+      "sci-fi-sounds/engineCircular_001.ogg",
+      "sci-fi-sounds/engineCircular_002.ogg",
+      "sci-fi-sounds/engineCircular_003.ogg",
+      "sci-fi-sounds/engineCircular_004.ogg"
+    ],
+    explosionCrunch: [
+      "sci-fi-sounds/explosionCrunch_000.ogg",
+      "sci-fi-sounds/explosionCrunch_001.ogg",
+      "sci-fi-sounds/explosionCrunch_002.ogg",
+      "sci-fi-sounds/explosionCrunch_003.ogg",
+      "sci-fi-sounds/explosionCrunch_004.ogg"
+    ],
+    forceField: [
+      "sci-fi-sounds/forceField_000.ogg",
+      "sci-fi-sounds/forceField_001.ogg",
+      "sci-fi-sounds/forceField_002.ogg",
+      "sci-fi-sounds/forceField_003.ogg",
+      "sci-fi-sounds/forceField_004.ogg"
+    ],
+    impactMetal: [
+      "sci-fi-sounds/impactMetal_000.ogg",
+      "sci-fi-sounds/impactMetal_001.ogg",
+      "sci-fi-sounds/impactMetal_002.ogg",
+      "sci-fi-sounds/impactMetal_003.ogg",
+      "sci-fi-sounds/impactMetal_004.ogg"
+    ],
+    laserLarge: [
+      "sci-fi-sounds/laserLarge_000.ogg",
+      "sci-fi-sounds/laserLarge_001.ogg",
+      "sci-fi-sounds/laserLarge_002.ogg",
+      "sci-fi-sounds/laserLarge_003.ogg",
+      "sci-fi-sounds/laserLarge_004.ogg"
+    ],
+    laserRetro: [
+      "sci-fi-sounds/laserRetro_000.ogg",
+      "sci-fi-sounds/laserRetro_001.ogg",
+      "sci-fi-sounds/laserRetro_002.ogg",
+      "sci-fi-sounds/laserRetro_003.ogg",
+      "sci-fi-sounds/laserRetro_004.ogg"
+    ],
+    laserSmall: [
+      "sci-fi-sounds/laserSmall_000.ogg",
+      "sci-fi-sounds/laserSmall_001.ogg",
+      "sci-fi-sounds/laserSmall_002.ogg",
+      "sci-fi-sounds/laserSmall_003.ogg",
+      "sci-fi-sounds/laserSmall_004.ogg"
+    ],
+    lowFrequency_explosion: [
+      "sci-fi-sounds/lowFrequency_explosion_000.ogg",
+      "sci-fi-sounds/lowFrequency_explosion_001.ogg"
+    ],
+    slime: [
+      "sci-fi-sounds/slime_000.ogg",
+      "sci-fi-sounds/slime_001.ogg"
+    ],
+    spaceEngineLarge: [
+      "sci-fi-sounds/spaceEngineLarge_000.ogg",
+      "sci-fi-sounds/spaceEngineLarge_001.ogg",
+      "sci-fi-sounds/spaceEngineLarge_002.ogg",
+      "sci-fi-sounds/spaceEngineLarge_003.ogg",
+      "sci-fi-sounds/spaceEngineLarge_004.ogg"
+    ],
+    spaceEngineLow: [
+      "sci-fi-sounds/spaceEngineLow_000.ogg",
+      "sci-fi-sounds/spaceEngineLow_001.ogg",
+      "sci-fi-sounds/spaceEngineLow_002.ogg",
+      "sci-fi-sounds/spaceEngineLow_003.ogg",
+      "sci-fi-sounds/spaceEngineLow_004.ogg"
+    ],
+    spaceEngineSmall: [
+      "sci-fi-sounds/spaceEngineSmall_000.ogg",
+      "sci-fi-sounds/spaceEngineSmall_001.ogg",
+      "sci-fi-sounds/spaceEngineSmall_002.ogg",
+      "sci-fi-sounds/spaceEngineSmall_003.ogg",
+      "sci-fi-sounds/spaceEngineSmall_004.ogg"
+    ],
+    spaceEngine: [
+      "sci-fi-sounds/spaceEngine_000.ogg",
+      "sci-fi-sounds/spaceEngine_001.ogg",
+      "sci-fi-sounds/spaceEngine_002.ogg",
+      "sci-fi-sounds/spaceEngine_003.ogg"
+    ],
+    thrusterFire: [
+      "sci-fi-sounds/thrusterFire_000.ogg",
+      "sci-fi-sounds/thrusterFire_001.ogg",
+      "sci-fi-sounds/thrusterFire_002.ogg",
+      "sci-fi-sounds/thrusterFire_003.ogg",
+      "sci-fi-sounds/thrusterFire_004.ogg"
+    ],
+    mouseclick: [
+      "ui-audio/mouseclick1.ogg"
+    ],
+    mouserelease: [
+      "ui-audio/mouserelease1.ogg"
+    ],
+    rollover: [
+      "ui-audio/rollover1.ogg",
+      "ui-audio/rollover2.ogg",
+      "ui-audio/rollover3.ogg",
+      "ui-audio/rollover4.ogg",
+      "ui-audio/rollover5.ogg",
+      "ui-audio/rollover6.ogg"
+    ],
+    Male: [
+      "voiceover-pack/Male-1.ogg",
+      "voiceover-pack/Male-10.ogg",
+      "voiceover-pack/Male-2.ogg",
+      "voiceover-pack/Male-3.ogg",
+      "voiceover-pack/Male-4.ogg",
+      "voiceover-pack/Male-5.ogg",
+      "voiceover-pack/Male-6.ogg",
+      "voiceover-pack/Male-7.ogg",
+      "voiceover-pack/Male-8.ogg",
+      "voiceover-pack/Male-9.ogg"
+    ],
+    "Male-congratulations": [
+      "voiceover-pack/Male-congratulations.ogg"
+    ],
+    "Male-correct": [
+      "voiceover-pack/Male-correct.ogg"
+    ],
+    "Male-final_round": [
+      "voiceover-pack/Male-final_round.ogg"
+    ],
+    "Male-game_over": [
+      "voiceover-pack/Male-game_over.ogg"
+    ],
+    "Male-go": [
+      "voiceover-pack/Male-go.ogg"
+    ],
+    "Male-hurry_up": [
+      "voiceover-pack/Male-hurry_up.ogg"
+    ],
+    "Male-its_a_tie": [
+      "voiceover-pack/Male-its_a_tie.ogg"
+    ],
+    "Male-level": [
+      "voiceover-pack/Male-level.ogg"
+    ],
+    "Male-level_up": [
+      "voiceover-pack/Male-level_up.ogg"
+    ],
+    "Male-mission_completed": [
+      "voiceover-pack/Male-mission_completed.ogg"
+    ],
+    "Male-mission_failed": [
+      "voiceover-pack/Male-mission_failed.ogg"
+    ],
+    "Male-new_highscore": [
+      "voiceover-pack/Male-new_highscore.ogg"
+    ],
+    "Male-objective_achieved": [
+      "voiceover-pack/Male-objective_achieved.ogg"
+    ],
+    "Male-power_up": [
+      "voiceover-pack/Male-power_up.ogg"
+    ],
+    "Male-ready": [
+      "voiceover-pack/Male-ready.ogg"
+    ],
+    "Male-round": [
+      "voiceover-pack/Male-round.ogg"
+    ],
+    "Male-set": [
+      "voiceover-pack/Male-set.ogg"
+    ],
+    "Male-time_over": [
+      "voiceover-pack/Male-time_over.ogg"
+    ],
+    "Male-war_call_for_backup": [
+      "voiceover-pack/Male-war_call_for_backup.ogg"
+    ],
+    "Male-war_cover_me": [
+      "voiceover-pack/Male-war_cover_me.ogg"
+    ],
+    "Male-war_fire_in_the_hole": [
+      "voiceover-pack/Male-war_fire_in_the_hole.ogg"
+    ],
+    "Male-war_get_down": [
+      "voiceover-pack/Male-war_get_down.ogg"
+    ],
+    "Male-war_go_go_go": [
+      "voiceover-pack/Male-war_go_go_go.ogg"
+    ],
+    "Male-war_look_out": [
+      "voiceover-pack/Male-war_look_out.ogg"
+    ],
+    "Male-war_medic": [
+      "voiceover-pack/Male-war_medic.ogg"
+    ],
+    "Male-war_reloading": [
+      "voiceover-pack/Male-war_reloading.ogg"
+    ],
+    "Male-war_rpg": [
+      "voiceover-pack/Male-war_rpg.ogg"
+    ],
+    "Male-war_sniper": [
+      "voiceover-pack/Male-war_sniper.ogg"
+    ],
+    "Male-war_target_destroyed": [
+      "voiceover-pack/Male-war_target_destroyed.ogg"
+    ],
+    "Male-war_target_engaged": [
+      "voiceover-pack/Male-war_target_engaged.ogg"
+    ],
+    "Male-war_watch_my_back": [
+      "voiceover-pack/Male-war_watch_my_back.ogg"
+    ],
+    "Male-wrong": [
+      "voiceover-pack/Male-wrong.ogg"
+    ],
+    "Male-you_lose": [
+      "voiceover-pack/Male-you_lose.ogg"
+    ],
+    "Male-you_win": [
+      "voiceover-pack/Male-you_win.ogg"
+    ],
+    congratulations: [
+      "voiceover-pack/congratulations.ogg"
+    ],
+    correct: [
+      "voiceover-pack/correct.ogg"
+    ],
+    final_round: [
+      "voiceover-pack/final_round.ogg",
+      "voiceover-pack-fighter/final_round.ogg"
+    ],
+    game_over: [
+      "voiceover-pack/game_over.ogg",
+      "voiceover-pack-fighter/game_over.ogg"
+    ],
+    go: [
+      "voiceover-pack/go.ogg"
+    ],
+    hold: [
+      "voiceover-pack/hold.ogg"
+    ],
+    hurry_up: [
+      "voiceover-pack/hurry_up.ogg"
+    ],
+    its_a_tie: [
+      "voiceover-pack/its_a_tie.ogg"
+    ],
+    level: [
+      "voiceover-pack/level.ogg"
+    ],
+    level_up: [
+      "voiceover-pack/level_up.ogg"
+    ],
+    mission_completed: [
+      "voiceover-pack/mission_completed.ogg"
+    ],
+    mission_failed: [
+      "voiceover-pack/mission_failed.ogg"
+    ],
+    new_highscore: [
+      "voiceover-pack/new_highscore.ogg"
+    ],
+    objective_achieved: [
+      "voiceover-pack/objective_achieved.ogg"
+    ],
+    power_up: [
+      "voiceover-pack/power_up.ogg"
+    ],
+    ready: [
+      "voiceover-pack/ready.ogg",
+      "voiceover-pack-fighter/ready.ogg"
+    ],
+    round: [
+      "voiceover-pack/round.ogg",
+      "voiceover-pack-fighter/round_1.ogg",
+      "voiceover-pack-fighter/round_2.ogg",
+      "voiceover-pack-fighter/round_3.ogg",
+      "voiceover-pack-fighter/round_4.ogg",
+      "voiceover-pack-fighter/round_5.ogg"
+    ],
+    set: [
+      "voiceover-pack/set.ogg"
+    ],
+    time_over: [
+      "voiceover-pack/time_over.ogg"
+    ],
+    war_call_for_backup: [
+      "voiceover-pack/war_call_for_backup.ogg"
+    ],
+    war_cover_me: [
+      "voiceover-pack/war_cover_me.ogg"
+    ],
+    war_fire_in_the_hole: [
+      "voiceover-pack/war_fire_in_the_hole.ogg"
+    ],
+    war_get_down: [
+      "voiceover-pack/war_get_down.ogg"
+    ],
+    war_go_go_go: [
+      "voiceover-pack/war_go_go_go.ogg"
+    ],
+    war_hold: [
+      "voiceover-pack/war_hold.ogg"
+    ],
+    war_look_out: [
+      "voiceover-pack/war_look_out.ogg"
+    ],
+    war_medic: [
+      "voiceover-pack/war_medic.ogg"
+    ],
+    war_reloading: [
+      "voiceover-pack/war_reloading.ogg"
+    ],
+    war_rpg: [
+      "voiceover-pack/war_rpg.ogg"
+    ],
+    war_sniper: [
+      "voiceover-pack/war_sniper.ogg"
+    ],
+    war_suppressing_fire: [
+      "voiceover-pack/war_suppressing_fire.ogg"
+    ],
+    war_supressing_fire: [
+      "voiceover-pack/war_supressing_fire.ogg"
+    ],
+    war_target_destroyed: [
+      "voiceover-pack/war_target_destroyed.ogg"
+    ],
+    war_target_engaged: [
+      "voiceover-pack/war_target_engaged.ogg"
+    ],
+    war_watch_my_back: [
+      "voiceover-pack/war_watch_my_back.ogg"
+    ],
+    wrong: [
+      "voiceover-pack/wrong.ogg"
+    ],
+    you_lose: [
+      "voiceover-pack/you_lose.ogg",
+      "voiceover-pack-fighter/you_lose.ogg"
+    ],
+    you_win: [
+      "voiceover-pack/you_win.ogg",
+      "voiceover-pack-fighter/you_win.ogg"
+    ],
+    arcade_mode: [
+      "voiceover-pack-fighter/arcade_mode.ogg"
+    ],
+    battle_mode: [
+      "voiceover-pack-fighter/battle_mode.ogg"
+    ],
+    begin: [
+      "voiceover-pack-fighter/begin.ogg"
+    ],
+    championship_mode: [
+      "voiceover-pack-fighter/championship_mode.ogg"
+    ],
+    choose_your_character: [
+      "voiceover-pack-fighter/choose_your_character.ogg"
+    ],
+    combo: [
+      "voiceover-pack-fighter/combo.ogg"
+    ],
+    combo_breaker: [
+      "voiceover-pack-fighter/combo_breaker.ogg"
+    ],
+    deathmatch: [
+      "voiceover-pack-fighter/deathmatch.ogg"
+    ],
+    fight: [
+      "voiceover-pack-fighter/fight.ogg"
+    ],
+    flawless_victory: [
+      "voiceover-pack-fighter/flawless_victory.ogg"
+    ],
+    "it's_a_tie": [
+      "voiceover-pack-fighter/it's_a_tie.ogg"
+    ],
+    kill_her: [
+      "voiceover-pack-fighter/kill_her.ogg"
+    ],
+    kill_him: [
+      "voiceover-pack-fighter/kill_him.ogg"
+    ],
+    kill_it: [
+      "voiceover-pack-fighter/kill_it.ogg"
+    ],
+    loser: [
+      "voiceover-pack-fighter/loser.ogg"
+    ],
+    multi_kill: [
+      "voiceover-pack-fighter/multi_kill.ogg"
+    ],
+    player: [
+      "voiceover-pack-fighter/player_1.ogg",
+      "voiceover-pack-fighter/player_2.ogg"
+    ],
+    prepare_yourself: [
+      "voiceover-pack-fighter/prepare_yourself.ogg"
+    ],
+    story_mode: [
+      "voiceover-pack-fighter/story_mode.ogg"
+    ],
+    sudden_death: [
+      "voiceover-pack-fighter/sudden_death.ogg"
+    ],
+    survival_mode: [
+      "voiceover-pack-fighter/survival_mode.ogg"
+    ],
+    tie: [
+      "voiceover-pack-fighter/tie.ogg"
+    ],
+    tie_breaker: [
+      "voiceover-pack-fighter/tie_breaker.ogg"
+    ],
+    time: [
+      "voiceover-pack-fighter/time.ogg"
+    ],
+    winner: [
+      "voiceover-pack-fighter/winner.ogg"
+    ]
+  };
+
+  // src/host/sfx.ts
+  var BASE = "audio/kenney/";
+  var queue = [];
+  var takeSounds = () => queue.splice(0);
+  var MIN_GAP_MS = 80;
+  var lastPlayed = /* @__PURE__ */ new Map();
+  function tooSoon(key) {
+    const now2 = performance.now();
+    if (now2 - (lastPlayed.get(key) ?? -Infinity) < MIN_GAP_MS) return true;
+    lastPlayed.set(key, now2);
+    return false;
+  }
+  function playSound(_world, src, at2, volume = 0.8) {
+    const path = src.replace(/^\.?\//, "");
+    if (tooSoon(`file:${path}`)) return;
+    queue.push({ src: path, volume, at: at2 ? [at2.x, at2.y, at2.z] : null });
+  }
+  function sfx(world3, group, at2, volume = 0.8) {
+    if (tooSoon(`group:${group}`)) return;
+    const all = kenney_default;
+    const family = group.split("_")[0];
+    const files = all[group] ?? all[`${family}_medium`] ?? Object.entries(all).find(([name]) => name.split("_")[0] === family)?.[1];
+    if (!files) {
+      console.warn(`[sfx] no sound "${group}"`);
+      return;
+    }
+    playSound(world3, BASE + files[Math.floor(Math.random() * files.length)], at2, volume);
+  }
 
   // src/punto/style.ts
   var style_exports = {};
@@ -44863,8 +46159,8 @@ void main() {
     geo.computeVertexNormals();
     return geo;
   }
-  function block(w, h, d, at = [0, 0, 0], round = 0.14) {
-    return chamferedBox(w, h, d, Math.min(w, h, d) * round).translate(at[0], at[1], at[2]);
+  function block(w, h, d, at2 = [0, 0, 0], round = 0.14) {
+    return chamferedBox(w, h, d, Math.min(w, h, d) * round).translate(at2[0], at2[1], at2[2]);
   }
   function chamferedBox(w, h, d, r) {
     const X = w / 2, Y = h / 2, Z = d / 2, k = Math.min(r, X * 0.99, Y * 0.99, Z * 0.99), v = [];
@@ -45852,16 +47148,16 @@ void main() {
       onSide(panel2, Math.PI - 0.75, 0);
       const dir = new Vector3(0, 0.5, 0.86).normalize(), up2 = new Vector3(0, 1, 0), q = new Quaternion().setFromUnitVectors(up2, dir);
       for (const x of [-0.27, 0.27]) {
-        const at = new Vector3(x * R, 0.08 * H, 0.72 * R);
+        const at2 = new Vector3(x * R, 0.08 * H, 0.72 * R);
         const bell = turned([[0.1 * R, 0], [0.14 * R, 0.12 * R], [0.24 * R, 0.3 * R], [0.31 * R, 0.44 * R], [0.25 * R, 0.44 * R], [0.12 * R, 0.3 * R], [0, 0.3 * R]], 10);
-        bell.applyQuaternion(q).translate(at.x, at.y, at.z);
+        bell.applyQuaternion(q).translate(at2.x, at2.y, at2.z);
         g2.add(toy(bell, lit(grey, 0.3), { seed: seed + 1, vary: 0.08 }));
         const rim = ring(0.27 * R, 0.33 * R, 0.05 * R, 10).translate(0, 0.44 * R, 0);
-        rim.applyQuaternion(q).translate(at.x, at.y, at.z);
+        rim.applyQuaternion(q).translate(at2.x, at2.y, at2.z);
         g2.add(toy(rim, lit(orange), { seed }));
         const e = exhaust(0.22 * R, 0.4 * R);
         e.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), dir);
-        e.position.copy(at).addScaledVector(dir, 0.44 * R);
+        e.position.copy(at2).addScaledVector(dir, 0.44 * R);
         engines.add(e);
       }
     });
@@ -45895,15 +47191,15 @@ void main() {
   }
   function palmTree(height = 1.4, options = {}) {
     const H = height, seed = options.seed ?? 4, lean = options.lean ?? 0.1, g2 = new Group(), tan = 12876874, n = 8;
-    const at = (t) => new Vector3(lean * H * t * t, 0.66 * H * t, 0);
+    const at2 = (t) => new Vector3(lean * H * t * t, 0.66 * H * t, 0);
     for (let i = 0; i < n; i++) {
-      const r = H * (0.06 - 0.018 * (i / n)), h = 0.66 * H / n, p = at(i / n);
+      const r = H * (0.06 - 0.018 * (i / n)), h = 0.66 * H / n, p = at2(i / n);
       const cup = turned([[r * 0.78, 0], [r, h * 0.82], [r * 0.92, h * 1.04], [0, h * 1.04]], 8);
       cup.rotateZ(-lean * 2 * (i / n) * 0.9);
       cup.translate(p.x, p.y, p.z);
       g2.add(toy(cup, lit(i % 2 ? tan : mix(tan, 16777215, 0.06), 0.3), { seed: seed + i, vary: 0.07 }));
     }
-    const top = at(1).add(new Vector3(0, 0.02 * H, 0));
+    const top = at2(1).add(new Vector3(0, 0.02 * H, 0));
     for (let k = 0; k < 8; k++) {
       const a = k / 8 * Math.PI * 2 + 0.3, frond = leaf(H * (0.4 + k % 2 * 0.06), H * 0.17, { rise: H * 0.13, droop: H * 0.16, fold: 0.35 });
       frond.rotateY(a);
@@ -46385,10 +47681,10 @@ void main() {
     g2.add(toy(turned([[0, v(-0.13)], [v(0.027), v(-0.13)], [v(0.031), v(-0.11)], [v(0.031), v(0.08)], [v(0.022), v(0.11)], [0, v(0.11)]], 6), lit(red, 0.25), { vary: 0.08 }));
     g2.add(toy(taperedTube(along, v(0.023), v(0.01), 6, 10), lit(wood, 0.3), { vary: 0.08 }));
     const guides = [0.3, 0.52, 0.72, 0.88].map((t) => {
-      const i = Math.min(2, Math.floor(t * 3)), p = along[i].clone().lerp(along[i + 1], t * 3 - i), at = p.clone().add(new Vector3(0, 0, v(0.036)));
-      g2.add(toy(rod(p, at.clone().add(new Vector3(0, 0, -v(8e-3))), v(3e-3), 4), lit(white, 0.15), {}));
-      g2.add(toy(ring(v(6e-3), v(0.011), v(3e-3), 8).translate(at.x, at.y, at.z), lit(white, 0.15), {}));
-      return at;
+      const i = Math.min(2, Math.floor(t * 3)), p = along[i].clone().lerp(along[i + 1], t * 3 - i), at2 = p.clone().add(new Vector3(0, 0, v(0.036)));
+      g2.add(toy(rod(p, at2.clone().add(new Vector3(0, 0, -v(8e-3))), v(3e-3), 4), lit(white, 0.15), {}));
+      g2.add(toy(ring(v(6e-3), v(0.011), v(3e-3), 8).translate(at2.x, at2.y, at2.z), lit(white, 0.15), {}));
+      return at2;
     });
     out.add(named4(merge(g2), "Rod"));
     const R = v(0.046), W = v(0.05), seat = new Vector3(0, v(0.15), v(0.016)), hub = new Vector3(0, v(0.15), v(0.016) + v(0.03) + R);
@@ -46549,12 +47845,12 @@ void main() {
     g2.add(toy(block(0.12, 0.05, 0.13, [0, H, boardZ + 0.08]), lit(orange, 0.25), {}));
     out.add(named5(merge(g2), "Board"));
     out.add(named5(toy(ring(rimR, rimR + 0.025, 0.03, 14).translate(0, H, rimZ), lit(orange, 0.2), { vary: 0.06 }), "Rim"));
-    const net = new Group(), n = 12, at = (k, y, r) => new Vector3(Math.cos(k / n * Math.PI * 2) * r, H - y, rimZ + Math.sin(k / n * Math.PI * 2) * r);
+    const net = new Group(), n = 12, at2 = (k, y, r) => new Vector3(Math.cos(k / n * Math.PI * 2) * r, H - y, rimZ + Math.sin(k / n * Math.PI * 2) * r);
     const levels = [[0, rimR], [0.12, rimR * 0.82], [0.24, rimR * 0.66], [0.34, rimR * 0.55]];
     for (let k = 0; k < n; k++) for (let i = 0; i + 1 < levels.length; i++) {
       const [y0, r0] = levels[i], [y1, r1] = levels[i + 1], shift = i % 2 ? 0.5 : 0;
-      net.add(toy(rod2(at(k + shift, y0, r0), at(k + shift + 0.5, y1, r1), 5e-3), lit(15922424, 0.1), {}));
-      net.add(toy(rod2(at(k + shift + 1, y0, r0), at(k + shift + 0.5, y1, r1), 5e-3), lit(15922424, 0.1), {}));
+      net.add(toy(rod2(at2(k + shift, y0, r0), at2(k + shift + 0.5, y1, r1), 5e-3), lit(15922424, 0.1), {}));
+      net.add(toy(rod2(at2(k + shift + 1, y0, r0), at2(k + shift + 0.5, y1, r1), 5e-3), lit(15922424, 0.1), {}));
     }
     out.add(named5(merge(net), "Net"));
     out.userData.rim = { centre: new Vector3(0, H, rimZ), radius: rimR };
@@ -46733,11 +48029,11 @@ void main() {
     }
     bag.add(chain(hub, new Vector3(0, 0, 0), H * 0.06));
     for (const side of [-1, 1]) {
-      const lace = new Vector3(side * R * 0.9, top - H * 0.02, R * 0.2), at = new Vector3(side * R * 1.45, top - H * 0.32, R * 0.25);
-      bag.add(toy(taperedTube([lace, at], H * 4e-3, H * 4e-3, 4, 1), lit(15921906), {}));
+      const lace = new Vector3(side * R * 0.9, top - H * 0.02, R * 0.2), at2 = new Vector3(side * R * 1.45, top - H * 0.32, R * 0.25);
+      bag.add(toy(taperedTube([lace, at2], H * 4e-3, H * 4e-3, 4, 1), lit(15921906), {}));
       const glove = boxingGlove({ size: H * 0.3, seed: side + 3 });
       glove.rotation.set(Math.PI, side * 0.3, side * 0.15);
-      glove.position.copy(at);
+      glove.position.copy(at2);
       bag.add(glove);
     }
     out.add(named5(merge(bag), "Bag"));
@@ -47136,12 +48432,12 @@ void main() {
     for (let i = 0; i < n; i++) g2.add(toy(block(length / n * 0.6, size, thickness * 1.08, [-length / 2 + (i + 0.5) * (length / n), size / 2, 0], 0.12), stone2(color), { vary: 0.08 }));
     return g2;
   }
-  function stonework(g2, w, h, at, facing, count, seed, color = 9079448) {
+  function stonework(g2, w, h, at2, facing, count, seed, color = 9079448) {
     const r = random4(seed);
     for (let i = 0; i < count; i++) {
       const a = (r() - 0.5) * w * 0.85, y = r() * h * 0.85 + h * 0.07, bw = w * (0.08 + r() * 0.06), bh = h * 0.05;
       const shade = mix(color, r() > 0.5 ? 16777215 : 3816008, 0.15);
-      g2.add(toy(facing === "z" ? block(bw, bh, w * 0.02, [at[0] + a, at[1] + y, at[2]]) : block(w * 0.02, bh, bw, [at[0], at[1] + y, at[2] + a]), stone2(shade), {}));
+      g2.add(toy(facing === "z" ? block(bw, bh, w * 0.02, [at2[0] + a, at2[1] + y, at2[2]]) : block(w * 0.02, bh, bw, [at2[0], at2[1] + y, at2[2] + a]), stone2(shade), {}));
     }
   }
   function pyramidRoof(width, height, color = 4877016) {
@@ -47576,15 +48872,15 @@ void main() {
     for (const side of ["white", "black"]) {
       const [home, pawns] = side === "white" ? [1, 2] : [8, 7];
       back.forEach((kind, i) => {
-        const at = `${String.fromCharCode(97 + i)}${home}`, p = chessPiece(kind, side, sq * 1.75);
-        p.position.copy(chessSquare(at, sq)).setY(0);
-        p.name = `${side} ${kind} ${at}`;
+        const at2 = `${String.fromCharCode(97 + i)}${home}`, p = chessPiece(kind, side, sq * 1.75);
+        p.position.copy(chessSquare(at2, sq)).setY(0);
+        p.name = `${side} ${kind} ${at2}`;
         out.add(p);
       });
       for (let i = 0; i < 8; i++) {
-        const at = `${String.fromCharCode(97 + i)}${pawns}`, p = chessPiece("pawn", side, sq * 1.75);
-        p.position.copy(chessSquare(at, sq)).setY(0);
-        p.name = `${side} pawn ${at}`;
+        const at2 = `${String.fromCharCode(97 + i)}${pawns}`, p = chessPiece("pawn", side, sq * 1.75);
+        p.position.copy(chessSquare(at2, sq)).setY(0);
+        p.name = `${side} pawn ${at2}`;
         out.add(p);
       }
     }
@@ -47610,8 +48906,8 @@ void main() {
       }
       for (const [a, b] of PIPS[value]) {
         const dot = new CylinderGeometry(size * 0.08, size * 0.08, size * 0.03, 12).applyQuaternion(turn);
-        const at = n.clone().multiplyScalar(h - size * 5e-3).addScaledVector(u, a * size * 0.23).addScaledVector(v, b * size * 0.23);
-        g2.add(toy(dot.translate(at.x, at.y, at.z), pip, { vary: 0.02 }));
+        const at2 = n.clone().multiplyScalar(h - size * 5e-3).addScaledVector(u, a * size * 0.23).addScaledVector(v, b * size * 0.23);
+        g2.add(toy(dot.translate(at2.x, at2.y, at2.z), pip, { vary: 0.02 }));
       }
     }
     return named8(merge(g2, { roughness: 1 }), "Die");
@@ -47795,16 +49091,16 @@ void main() {
     const h = size / 2, nw = size * 0.075, R = size * 0.16, c = size * 0.22, s = Math.sqrt(R * R - nw * nw), out = [];
     const sides = [[[-h, -h], [1, 0], [0, -1]], [[h, -h], [0, 1], [1, 0]], [[h, h], [-1, 0], [0, 1]], [[-h, h], [0, -1], [-1, 0]]];
     sides.forEach(([[ax, ay], [dx, dy], [nx, ny]], k) => {
-      const e = edges[k], at = (u, v) => out.push([ax + dx * (h + u) + nx * e * v, ay + dy * (h + u) + ny * e * v]);
-      at(-h, 0);
+      const e = edges[k], at2 = (u, v) => out.push([ax + dx * (h + u) + nx * e * v, ay + dy * (h + u) + ny * e * v]);
+      at2(-h, 0);
       if (!e) return;
-      at(-nw, 0);
+      at2(-nw, 0);
       const a0 = Math.atan2(-s, -nw) + Math.PI * 2, a1 = Math.atan2(-s, nw);
       for (let i = 0; i <= 10; i++) {
         const a = a0 + (a1 - a0) * i / 10;
-        at(Math.cos(a) * R, c + Math.sin(a) * R);
+        at2(Math.cos(a) * R, c + Math.sin(a) * R);
       }
-      at(nw, 0);
+      at2(nw, 0);
     });
     return out;
   }
@@ -47893,16 +49189,16 @@ void main() {
     out.userData.cubie = s;
     for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
       if (!x && !y && !z) continue;
-      const g2 = new Group(), at = new Vector3(x, y, z);
+      const g2 = new Group(), at2 = new Vector3(x, y, z);
       g2.add(toy(block(s * 0.97, s * 0.97, s * 0.97, [0, 0, 0], 0.14), evenFaces(2367530, 0.06), { vary: 0 }));
       for (const [n, colour] of CUBE_FACES) {
-        if (at.dot(n) < 1) continue;
+        if (at2.dot(n) < 1) continue;
         const sticker = block(s * 0.86, s * 0.03, s * 0.86, [0, 0, 0], 0.3).applyQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), n));
         const p = n.clone().multiplyScalar(s * 0.49);
         g2.add(toy(sticker.translate(p.x, p.y, p.z), evenFaces(colour, 0.05), { vary: 0 }));
       }
       const m = named8(merge(g2), `Cubie ${x},${y},${z}`);
-      m.position.copy(at).multiplyScalar(s);
+      m.position.copy(at2).multiplyScalar(s);
       out.add(m);
     }
     let sd = (options.seed ?? 11) * 7919 + 7;
@@ -47997,8 +49293,8 @@ void main() {
     return (_c3, n) => shimmer[Math.floor(Math.abs(n.x * 3.1 + n.y * 2.3 + n.z * 1.7) * 2) % shimmer.length];
   };
   function haft(bottom, top, r0, r1, options = {}) {
-    const bow2 = options.bow ?? 0, h = top - bottom, at = (t) => new Vector3(0, bottom + h * t, -Math.sin(t * Math.PI) * bow2);
-    const parts = [taperedTube([at(0), at(0.33), at(0.66), at(1)], r0, r1, 6, 10)];
+    const bow2 = options.bow ?? 0, h = top - bottom, at2 = (t) => new Vector3(0, bottom + h * t, -Math.sin(t * Math.PI) * bow2);
+    const parts = [taperedTube([at2(0), at2(0.33), at2(0.66), at2(1)], r0, r1, 6, 10)];
     const knob = options.knob ?? 0;
     if (knob) parts.push(turned([[0, bottom - knob * 0.6], [r0 + knob * 0.5, bottom - knob * 0.4], [r0 + knob * 0.5, bottom + knob * 0.2], [r0 * 0.9, bottom + knob * 0.6], [0, bottom + knob * 0.6]], 6));
     return parts;
@@ -48219,7 +49515,9 @@ void main() {
     ["@iwsdk/core", iwsdk_exports],
     ["../live.js", live_exports],
     ["../place.js", place_exports],
-    ["../style.js", style_exports]
+    ["../style.js", style_exports],
+    ["../score.js", score_exports],
+    ["../sfx.js", sfx_exports]
   ]);
   function requireHost(name) {
     const m = table.get(name);
@@ -48255,7 +49553,8 @@ ${a.stack ?? ""}`;
     tickTimers(dt);
     world2.step(dt);
     const out = mirror(world2.scene);
-    return { ...out, log: logs.splice(0) };
+    const score = takeScore();
+    return { ...out, sounds: takeSounds(), ...score !== void 0 && { score: score ?? { hide: true } }, log: logs.splice(0) };
   }
   function run(js, name) {
     const missing = missingModules(js);

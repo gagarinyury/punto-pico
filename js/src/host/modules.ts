@@ -3,6 +3,8 @@
 import * as core from './iwsdk.js';
 import * as live from './live.js';
 import * as place from './place.js';
+import * as score from './score.js';
+import * as sfx from './sfx.js';
 import * as style from '../punto/style.js';
 
 const table = new Map<string, unknown>([
@@ -10,6 +12,8 @@ const table = new Map<string, unknown>([
   ['../live.js', live],
   ['../place.js', place],
   ['../style.js', style],
+  ['../score.js', score],
+  ['../sfx.js', sfx],
 ]);
 
 export function requireHost(name: string): unknown {
