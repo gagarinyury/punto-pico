@@ -4,11 +4,13 @@
 //   POST /make   { phrase }                → { name, js, ms } | { error }
 //   POST /repair { name, error }           → the same game rewritten after it failed in the app
 //   POST /change { name, phrase }          → the running game changed ("make it bigger")
+//   GET  /        the remote page (remote.html), GET /events its live feed, POST /ask a phrase for the app,
+//   POST /ran     the app: how the game went when it ran
 //
 // The coder is tools/coder.mjs on the Claude subscription (CODER_BACKEND=claude), writing into src/features and
 // type-checking against the PICO host. One job at a time.
 //   node tools/server.mjs [--port 8797]
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -20,15 +22,44 @@ let busy = false;
 // game names stay unique across restarts of this server: the coder's files in src/features are kept
 const nextName = () => `made_${Date.now().toString(36)}`;
 
-/** Runs the coder; resolves with the file it wrote, or rejects with what went wrong. */
+// The remote page listens on GET /events (server-sent events): what the coder does, as it does it.
+const listeners = new Set();
+function broadcast(event) {
+  const line = `data: ${JSON.stringify(event)}\n\n`;
+  for (const res of listeners) res.write(line);
+}
+
+/** Runs the coder; resolves with the file it wrote, or rejects with what went wrong. Its work goes to the page live:
+ *  `@@code` pieces of the answer, `@@stage` (typecheck, repair N), every other line as a log line. */
 function coder(name, phrase, extra = {}) {
-  const env = { ...process.env, CODER_BACKEND: 'claude', CODER_DIR: 'src/features', ...extra };
+  const env = { ...process.env, CODER_BACKEND: 'claude', CODER_DIR: 'src/features', CODER_STREAM: '1', ...extra };
   return new Promise((resolve, reject) => {
-    execFile('node', ['tools/coder.mjs', name, phrase], { cwd: ROOT, env, timeout: 400_000, maxBuffer: 16 << 20 }, (error, stdout, stderr) => {
-      const log = `${stdout}${stderr}`;
+    const child = spawn('node', ['tools/coder.mjs', name, phrase], { cwd: ROOT, env });
+    const timer = setTimeout(() => child.kill('SIGKILL'), 400_000);
+    let buffer = '', log = '';
+    const take = (chunk) => {
+      buffer += chunk;
+      let at;
+      while ((at = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, at);
+        buffer = buffer.slice(at + 1);
+        if (line.startsWith('@@code ')) broadcast({ t: 'code', text: JSON.parse(line.slice(7)) });
+        else if (line.startsWith('@@start ')) broadcast({ t: 'stage', stage: 'writing', model: line.slice(8) });
+        else if (line.startsWith('@@stage ')) broadcast({ t: 'stage', stage: line.slice(8) });
+        else if (line.startsWith('@@edits ')) broadcast({ t: 'stage', stage: 'writing' });
+        else if (line.trim()) {
+          log += `${line}\n`;
+          broadcast({ t: 'log', line });
+        }
+      }
+    };
+    child.stdout.on('data', take);
+    child.stderr.on('data', take);
+    child.on('close', (code) => {
+      clearTimeout(timer);
       console.log(log.trim().split('\n').slice(-6).map((l) => `  ${l}`).join('\n'));
       const file = `${ROOT}src/features/${name}.ts`;
-      if (error || !/clean/.test(log) || !existsSync(file)) return reject(new Error(log.trim().split('\n').slice(-3).join(' ').slice(0, 400) || String(error)));
+      if (code !== 0 || !/: clean/.test(log) || !existsSync(file)) return reject(new Error(log.trim().split('\n').slice(-3).join(' ').slice(0, 400) || `exit ${code}`));
       resolve(readFileSync(file, 'utf8'));
     });
   });
@@ -38,23 +69,7 @@ function coder(name, phrase, extra = {}) {
 // http://localhost:8797 → POST /ask → the app gets it as ask.txt and sends it through its own chat (DevDrop.pollAsk).
 const ADB = `${process.env.HOME}/SpaceProgram/android-sdk/platform-tools/adb`;
 const DEVICE = process.env.PUNTO_DEVICE ?? 'emulator-5554';
-const PAGE = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Punto — пульт</title>
-<style>body{font:18px system-ui;background:#16181e;color:#eee;max-width:640px;margin:40px auto;padding:0 16px}
-input{width:100%;font:20px system-ui;padding:14px;border-radius:12px;border:0;background:#262a33;color:#fff;box-sizing:border-box}
-button{font:18px system-ui;padding:12px 22px;border-radius:24px;border:0;margin:12px 8px 0 0;cursor:pointer}
-#log{color:#9aa0ad;margin-top:20px;white-space:pre-wrap}</style>
-<h2>Punto · задание в эмулятор</h2>
-<input id=t autofocus placeholder="Например: аквариум с рыбками вокруг меня">
-<div><button onclick="go('make')">Сделать</button><button onclick="go('change')">Изменить</button></div>
-<div id=log></div>
-<script>
-const log=(m)=>document.getElementById('log').textContent=m+'\\n'+document.getElementById('log').textContent;
-async function go(kind){const t=document.getElementById('t');const p=t.value.trim();if(!p)return;
-const r=await fetch('/ask',{method:'POST',body:JSON.stringify({phrase:p,kind})}).then(r=>r.json());
-log((r.error?'✗ ':'→ ')+p+(r.error?' — '+r.error:''));t.value='';}
-document.getElementById('t').addEventListener('keydown',e=>{if(e.key==='Enter')go('make')});
-</script>`;
+const PAGE_FILE = fileURLToPath(new URL('./remote.html', import.meta.url));
 
 function ask({ phrase, kind }) {
   if (typeof phrase !== 'string' || !phrase.trim()) throw new Error('пустая фраза');
@@ -94,7 +109,23 @@ createServer(async (req, res) => {
   };
   if (req.method === 'GET' && req.url === '/') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end(PAGE);
+    return res.end(readFileSync(PAGE_FILE));
+  }
+  if (req.method === 'GET' && req.url === '/events') {
+    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
+    res.write(': hello\n\n');
+    listeners.add(res);
+    req.on('close', () => listeners.delete(res));
+    return;
+  }
+  // the app says how its last game went when it ran it (CoderClient.report)
+  if (req.method === 'POST' && req.url === '/ran') {
+    let raw = '';
+    for await (const chunk of req) raw += chunk;
+    const { name, error } = JSON.parse(raw || '{}');
+    console.log(`  ${error ? '✗ in the app' : '✓ running in the app'}: ${name}${error ? ` — ${String(error).slice(0, 200)}` : ''}`);
+    broadcast({ t: 'ran', name, error: error || null });
+    return send(200, { ok: true });
   }
   if (req.method === 'POST' && req.url === '/ask') {
     let raw = '';
@@ -115,11 +146,14 @@ createServer(async (req, res) => {
   try {
     const body = JSON.parse(raw || '{}');
     console.log(`${new Date().toISOString().slice(11, 19)} ${req.url} ${JSON.stringify(body).slice(0, 160)}`);
+    broadcast({ t: 'begin', route: req.url.slice(1), phrase: body.phrase ?? `починка ${body.name}` });
     const out = await route(body);
+    broadcast({ t: 'done', name: out.name, ms: Date.now() - started });
     send(200, { ...out, ms: Date.now() - started });
     console.log(`  → ${out.name} in ${((Date.now() - started) / 1000).toFixed(1)} s`);
   } catch (error) {
     console.log(`  ✗ ${error.message}`);
+    broadcast({ t: 'fail', error: error.message });
     send(500, { error: error.message, ms: Date.now() - started });
   } finally {
     busy = false;

@@ -69,6 +69,7 @@ fun HomeStage() {
                 drop.pollAsk()?.let { phrase -> askFromDev(coder, phrase) }
                 coder.ready.poll()?.let { game ->
                     val error = engine.run(game.js, game.name)
+                    coder.report(game.name, error)
                     if (error.isEmpty()) ChatState.current.value = game.name
                     else if (!game.name.endsWith("r")) {
                         // failed as it loaded: the coder gets the error once and rewrites it

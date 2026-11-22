@@ -14,7 +14,7 @@
 //      subscription signed in on this computer) instead of Vertex — for testing here without spending Cloud credits
 //      (17.11). CODER_AGY_MODEL picks the model (gemini-4-hydrogen-low, as the server; `agy models` lists them). Only on this
 //      computer: the published service keeps Vertex. A reference picture is not passed this way.
-import { execFile, execSync } from 'node:child_process';
+import { execFile, execSync, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -169,21 +169,44 @@ function askClaude(text, raw = false, tool, sys = selectedSystem) {
   writeFileSync(sysFile, sys);
   const args = ['-p', '--model', CLAUDE_MODEL, '--effort', process.env.CODER_CLAUDE_EFFORT ?? 'medium',
     '--system-prompt-file', sysFile, '--tools', '', '--setting-sources', '', '--strict-mcp-config',
-    '--no-session-persistence', '--no-chrome', '--output-format', 'json'];
+    '--no-session-persistence', '--no-chrome', '--output-format', 'stream-json', '--verbose', '--include-partial-messages'];
   if (tool) args.push('--json-schema', JSON.stringify(jsonSchema(tool.parameters)));
+  // the code is shown as it comes (@@code pieces), like the OpenRouter and Vertex backends do
+  const shown = streaming && !tool;
+  if (shown) process.stdout.write(`@@start claude ${CLAUDE_MODEL}\n`);
   return new Promise((resolve, reject) => {
-    const child = execFile('claude', args, { cwd: dir, maxBuffer: 64 * 1024 * 1024, timeout: 330_000 }, (error, stdout, stderr) => {
-      rmSync(dir, { recursive: true, force: true });
-      let answer;
-      try {
-        answer = JSON.parse(String(stdout));
-      } catch {
-        return reject(new Error(`claude: ${error?.message?.slice(0, 200) ?? ''} ${String(stderr).slice(0, 400)} ${String(stdout).slice(-400)}`.trim()));
+    const child = spawn('claude', args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] });
+    const timer = setTimeout(() => child.kill('SIGKILL'), 330_000);
+    let buffer = '', err = '', answer, firstWords;
+    child.stdout.on('data', (chunk) => {
+      buffer += chunk;
+      let at;
+      while ((at = buffer.indexOf('\n')) >= 0) {
+        const line = buffer.slice(0, at);
+        buffer = buffer.slice(at + 1);
+        let event;
+        try {
+          event = JSON.parse(line);
+        } catch {
+          continue;
+        }
+        if (event.type === 'result') answer = event;
+        const delta = event.type === 'stream_event' ? event.event?.delta : undefined;
+        if (delta?.type === 'text_delta' && delta.text) {
+          firstWords ??= (Date.now() - started) / 1000;
+          if (shown) process.stdout.write(`@@code ${JSON.stringify(delta.text)}\n`);
+        }
       }
+    });
+    child.stderr.on('data', (chunk) => (err += chunk));
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      rmSync(dir, { recursive: true, force: true });
+      if (!answer) return reject(new Error(`claude: exit ${code} ${err.slice(0, 400)}`.trim()));
       if (answer.is_error) return reject(new Error(`claude: ${String(answer.result).slice(0, 400)}`));
       const reply = answer.result ?? '';
       const u = answer.usage ?? {};
-      console.log(`model claude ${CLAUDE_MODEL} ${((Date.now() - started) / 1000).toFixed(1)} s`, JSON.stringify({ in: u.input_tokens, cached: u.cache_read_input_tokens, out: u.output_tokens }));
+      console.log(`model claude ${CLAUDE_MODEL} ${((Date.now() - started) / 1000).toFixed(1)} s, first words after ${firstWords?.toFixed(1) ?? '-'} s`, JSON.stringify({ in: u.input_tokens, cached: u.cache_read_input_tokens, out: u.output_tokens }));
       if (tool) {
         try {
           return resolve(answer.structured_output ?? JSON.parse(reply.match(/\{[\s\S]*\}/)?.[0] ?? reply));
@@ -191,7 +214,6 @@ function askClaude(text, raw = false, tool, sys = selectedSystem) {
           return reject(new Error(`claude: no structured answer: ${reply.slice(0, 300)}`));
         }
       }
-      if (streaming) process.stdout.write(`@@start claude ${CLAUDE_MODEL}\n@@code ${JSON.stringify(reply)}\n`);
       if (!reply.trim()) return reject(new Error('claude: empty reply'));
       if (!raw && !reply.includes('```')) console.log(`claude: no code block in the reply: ${reply.slice(0, 600).replace(/\n/g, ' ⏎ ')}`);
       resolve(raw ? reply : (reply.match(/```(?:ts|typescript)?\n([\s\S]*?)```/)?.[1] ?? reply));
@@ -632,6 +654,8 @@ if (process.env.CODER_BASE && process.env.CODER_ERROR) {
   writeFileSync(file, process.env.CODER_CHANGE ? await change() : await ask(request + WHOLE));
 }
 streaming = false; // what follows are repairs of this file
+const stage = (what) => process.env.CODER_STREAM === '1' && process.stdout.write(`@@stage ${what}\n`);
+stage('typecheck');
 let errors = typecheck();
 console.log(`first attempt: ${errors ? errors.split('\n').filter(Boolean).length + ' type errors' : 'clean'}`);
 // which errors: the repeating ones are closed in knowledge/ so the second pass is not needed
@@ -642,7 +666,9 @@ for (let pass = 1; errors && pass <= 2; pass++) {
   const trouble = `TypeScript errors:\n${errors}`;
   const missingTopic = /error TS230[457]|error TS2339|error TS2552|error TS2724/.test(errors);
   const repairSystem = pass === 2 || missingTopic ? system : selectedSystem;
+  stage(`repair ${pass}`);
   writeFileSync(file, pass === 1 ? await repair(code, trouble, repairSystem) : await ask(`${request}\n\nYour file:\n${fenced(code)}\n\n${trouble}${WHOLE}`, false, undefined, REPAIR_MODEL, system));
+  stage('typecheck');
   errors = typecheck();
   console.log(`after repair${pass === 2 ? ' 2' : ''}: ${errors ? errors : 'clean'}`);
 }

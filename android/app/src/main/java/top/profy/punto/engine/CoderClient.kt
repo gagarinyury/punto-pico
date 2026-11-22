@@ -20,6 +20,22 @@ class CoderClient(private val base: String = "http://127.0.0.1:8797") {
     fun change(name: String, phrase: String, done: (String?) -> Unit) = call("change", JSONObject().put("name", name).put("phrase", phrase), done)
     fun repair(name: String, error: String, done: (String?) -> Unit) = call("repair", JSONObject().put("name", name).put("error", error), done)
 
+    /** Tells the coder server how a game went when it ran here (the remote page shows "in the room"). */
+    fun report(name: String, error: String) = thread(name = "coder-ran") {
+        try {
+            val c = URL("$base/ran").openConnection() as HttpURLConnection
+            c.requestMethod = "POST"
+            c.doOutput = true
+            c.connectTimeout = 3_000
+            c.readTimeout = 5_000
+            c.setRequestProperty("content-type", "application/json")
+            c.outputStream.use { it.write(JSONObject().put("name", name).put("error", error).toString().toByteArray()) }
+            c.inputStream.close()
+        } catch (e: Exception) {
+            Log.w(JsEngine.TAG, "coder report failed: ${e.message}")
+        }
+    }
+
     /** [done] gets null when the game is queued, or the error. */
     private fun call(route: String, body: JSONObject, done: (String?) -> Unit) = thread(name = "coder-$route") {
         try {

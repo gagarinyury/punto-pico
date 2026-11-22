@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Punto — пульт</title>
+<style>
+  :root { --bg:#14161b; --panel:#1d2027; --line:#2a2e37; --text:#eceef2; --dim:#8d94a3; --ok:#5ad08a; --bad:#ff6b6b; --accent:#ffb347; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 880px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 20px; margin: 0 0 16px; font-weight: 650; }
+  .ask { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ask input { flex: 1 1 320px; font: 18px system-ui; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+  .ask button { font: 600 16px system-ui; padding: 0 20px; height: 48px; border-radius: 24px; border: 0; cursor: pointer; background: #fff; color: #111; }
+  .ask button.alt { background: var(--panel); color: var(--text); border: 1px solid var(--line); }
+  .job { margin-top: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .phrase { font-weight: 600; flex: 1 1 auto; }
+  .timer { font: 600 28px ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+  .stages { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 12px; }
+  .stage { font-size: 13px; padding: 3px 10px; border-radius: 12px; background: #262a33; color: var(--dim); }
+  .stage.now { background: var(--accent); color: #111; }
+  .stage.done { color: var(--ok); }
+  .stage.bad { background: var(--bad); color: #111; }
+  pre { margin: 0; max-height: 46vh; overflow: auto; background: #0f1115; border-radius: 10px; padding: 12px; font: 12.5px/1.5 ui-monospace, Menlo, monospace; color: #c9d1e0; white-space: pre-wrap; }
+  .log { margin-top: 10px; color: var(--dim); font: 13px ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+  .history { margin-top: 24px; }
+  .history div { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--dim); }
+  .history b { color: var(--text); font-weight: 500; flex: 1; }
+  .conn { font-size: 13px; color: var(--dim); margin-top: 8px; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f4f5f7; --panel:#fff; --line:#e2e4e9; --text:#15171c; --dim:#6b7280; } pre { background:#f0f2f5; color:#1d2330; } .ask button { background:#15171c; color:#fff; } .stage { background:#eceef2; } }
+</style>
+<main>
+  <h1>Punto · задание в эмулятор</h1>
+  <div class="ask">
+    <input id="phrase" autofocus placeholder="Например: аквариум с рыбками вокруг меня">
+    <button id="make">Сделать</button>
+    <button id="change" class="alt">Изменить</button>
+  </div>
+  <div class="conn" id="conn">подключаюсь…</div>
+  <section class="job" id="job" hidden>
+    <div class="head"><span class="phrase" id="jobPhrase"></span><span class="timer" id="timer">0.0 с</span></div>
+    <div class="stages" id="stages"></div>
+    <pre id="code"></pre>
+    <div class="log" id="log"></div>
+  </section>
+  <section class="history" id="history"></section>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const STAGES = [['sent', 'отправлено'], ['writing', 'пишет код'], ['typecheck', 'проверка типов'], ['repair', 'починка'], ['coded', 'код готов'], ['running', 'в комнате']];
+  let job = null, tick = null;
+
+  function stageName(s) { return s.startsWith('repair') ? 'repair' : s; }
+  function drawStages() {
+    $('stages').innerHTML = '';
+    for (const [id, label] of STAGES) {
+      if (id === 'repair' && !job.seen.has('repair')) continue;
+      const el = document.createElement('span');
+      el.className = 'stage' + (job.failed && job.now === id ? ' bad' : job.now === id ? ' now' : job.seen.has(id) ? ' done' : '');
+      el.textContent = label + (job.times[id] != null ? ` · ${job.times[id].toFixed(1)} с` : '');
+      $('stages').appendChild(el);
+    }
+  }
+  function setStage(s) {
+    if (!job) return;
+    const id = stageName(s);
+    job.times[job.now] ??= (performance.now() - job.started) / 1000;
+    job.now = id; job.seen.add(id);
+    drawStages();
+  }
+  function begin(phrase) {
+    clearInterval(tick);
+    job = { phrase, started: performance.now(), now: 'sent', seen: new Set(['sent']), times: {}, failed: false };
+    $('job').hidden = false; $('jobPhrase').textContent = phrase; $('code').textContent = ''; $('log').textContent = '';
+    drawStages();
+    tick = setInterval(() => { $('timer').textContent = ((performance.now() - job.started) / 1000).toFixed(1) + ' с'; }, 100);
+  }
+  function finish(ok, note) {
+    if (!job) return;
+    clearInterval(tick);
+    const total = (performance.now() - job.started) / 1000;
+    $('timer').textContent = total.toFixed(1) + ' с';
+    if (!ok) { job.failed = true; drawStages(); }
+    const row = document.createElement('div');
+    row.innerHTML = `<span>${ok ? '✓' : '✗'}</span><b></b><span>${total.toFixed(1)} с</span>`;
+    row.querySelector('b').textContent = job.phrase + (note ? ` — ${note}` : '');
+    $('history').prepend(row);
+  }
+  async function send(kind) {
+    const phrase = $('phrase').value.trim();
+    if (!phrase) return;
+    begin(phrase);
+    $('phrase').value = '';
+    const r = await fetch('/ask', { method: 'POST', body: JSON.stringify({ phrase, kind }) }).then((r) => r.json()).catch((e) => ({ error: String(e) }));
+    if (r.error) { $('log').textContent = '✗ ' + r.error; finish(false, r.error); }
+  }
+  $('make').onclick = () => send('make');
+  $('change').onclick = () => send('change');
+  $('phrase').addEventListener('keydown', (e) => { if (e.key === 'Enter') send('make'); });
+
+  const events = new EventSource('/events');
+  events.onopen = () => ($('conn').textContent = 'сервер кодера на связи · Sonnet по подписке');
+  events.onerror = () => ($('conn').textContent = 'нет связи с сервером кодера — запусти ./dev.sh');
+  events.onmessage = (m) => {
+    const e = JSON.parse(m.data);
+    if (e.t === 'begin') { if (e.route === 'repair' && job) setStage('repair'); else if (!job || job.phrase !== e.phrase || job.now !== 'sent') begin(e.phrase); }
+    if (!job) return;
+    if (e.t === 'stage') setStage(e.stage);
+    if (e.t === 'code') { if (job.now !== 'writing' && !job.now.startsWith('repair')) setStage('writing'); const pre = $('code'); const end = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30; pre.textContent += e.text; if (end) pre.scrollTop = pre.scrollHeight; }
+    if (e.t === 'log') $('log').textContent += e.line + '\n';
+    if (e.t === 'done') setStage('coded');
+    if (e.t === 'fail') { $('log').textContent += '✗ ' + e.error + '\n'; finish(false, 'не вышло'); }
+    if (e.t === 'ran') { if (e.error) { $('log').textContent += '✗ в эмуляторе: ' + e.error + '\n'; } else { setStage('running'); finish(true); } }
+  };
+</script>
+</html>
