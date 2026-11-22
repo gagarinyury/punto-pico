@@ -80,6 +80,10 @@ export const TOPICS = {
   model: { about: "a downloaded model file (only when the director's note names one)", modules: ['../models.js', '../hand.js'], signs: /loadGLTF|\bmodels\.js/ },
   planets: { about: 'the real planets of the solar system by name, with their real maps', modules: ['../planets.js'], signs: /\bplanets\.js/ },
 };
+// Punto on PICO: people are the figures only (no walking creature yet)
+TOPICS.people.modules = ['../figures.js'];
+TOPICS.people.about = 'people of any kind (a zombie, a knight, a villager, a crowd) as ready figures that walk, wave, fight';
+TOPICS.people.signs = /\bfigures\.js/;
 // Punto on PICO: a topic is offered only when every module it needs has been ported (tools/coder-api.mjs MODULES)
 for (const [id, topic] of Object.entries(TOPICS)) if (id === 'panels' || !topic.modules.every((spec) => spec in MODULES)) delete TOPICS[id]; // panels: UIKit, not on PICO yet
 

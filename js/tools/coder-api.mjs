@@ -19,6 +19,7 @@ export const MODULES = {
   '../score.js': ['src/host/score.ts'],
   '../sfx.js': ['src/host/sfx.ts'],
   '../style.js': ['src/punto/style.ts', 'src/punto/style/base.ts', 'src/punto/splash/models/kit.ts'],
+  '../figures.js': ['src/host/figures.ts'],
 };
 const OUT = `${ROOT}tools/coder-api.d.ts`;
 // Exported but not offered — the name of another module's helper, or the host's own business:

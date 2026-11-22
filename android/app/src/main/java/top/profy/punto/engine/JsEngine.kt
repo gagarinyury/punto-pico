@@ -37,7 +37,29 @@ class JsEngine(context: Context) : AutoCloseable {
         return error
     }
 
+    private val watchdog = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { Thread(it, "draft-watchdog") }
+
+    /**
+     * Shows a draft of the game being written (js/src/host/draft.ts). A draft is cut anywhere and may stop inside an
+     * endless loop — the reason Punto turned drafts off on Quest (18.11, the page froze three times): here a watchdog
+     * ends a draft that runs longer than [limitMs] (V8's terminateExecution) and the frame loop goes on.
+     */
+    fun draft(js: String, limitMs: Long = 250) {
+        val guard = watchdog.schedule({ runtime.terminateExecution() }, limitMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+        try {
+            punto.invokeObject<Any>("draft", js)
+        } catch (e: Exception) {
+            Log.w(TAG, "draft stopped: ${e.javaClass.simpleName} ${e.message?.take(160)}")
+        } finally {
+            guard.cancel(false)
+            if (runtime.isExecutionTerminating) runtime.cancelTerminateExecution()
+        }
+    }
+
+    fun endDraft() { punto.invokeObject<Any>("endDraft") }
+
     override fun close() {
+        watchdog.shutdownNow()
         punto.close()
         runtime.close()
     }

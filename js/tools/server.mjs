@@ -15,6 +15,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { compileGame } from './compile.mjs';
+import { codeOf, draftOf } from './draft.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.argv.includes('--port') ? process.argv[process.argv.indexOf('--port') + 1] : 8797);
@@ -28,6 +29,13 @@ function broadcast(event) {
   const line = `data: ${JSON.stringify(event)}\n\n`;
   for (const res of listeners) res.write(line);
 }
+// The app listens on GET /app-events: drafts of the game being written, to show it growing part by part
+// (tools/draft.mjs, js/src/host/draft.ts — Punto's drafts).
+const apps = new Set();
+function toApp(event) {
+  const line = `data: ${JSON.stringify(event)}\n\n`;
+  for (const res of apps) res.write(line);
+}
 
 /** Runs the coder; resolves with the file it wrote, or rejects with what went wrong. Its work goes to the page live:
  *  `@@code` pieces of the answer, `@@stage` (typecheck, repair N), every other line as a log line. */
@@ -36,15 +44,37 @@ function coder(name, phrase, extra = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn('node', ['tools/coder.mjs', name, phrase], { cwd: ROOT, env });
     const timer = setTimeout(() => child.kill('SIGKILL'), 400_000);
-    let buffer = '', log = '';
+    let buffer = '', log = '', reply = '', drafted = 0, lastDraft = 0;
+    // a draft at most every 400 ms, and only when a statement more is whole
+    const draftNow = (closed = false) => {
+      const code = codeOf(reply);
+      if (!code) return;
+      const draft = draftOf(code.text, closed || code.closed);
+      if (!draft || draft.statements <= drafted) return;
+      drafted = draft.statements;
+      lastDraft = Date.now();
+      toApp({ t: 'draft', js: draft.js, statements: draft.statements });
+      broadcast({ t: 'log', line: `draft: ${draft.statements} statements` });
+    };
     const take = (chunk) => {
       buffer += chunk;
       let at;
       while ((at = buffer.indexOf('\n')) >= 0) {
         const line = buffer.slice(0, at);
         buffer = buffer.slice(at + 1);
-        if (line.startsWith('@@code ')) broadcast({ t: 'code', text: JSON.parse(line.slice(7)) });
-        else if (line.startsWith('@@start ')) broadcast({ t: 'stage', stage: 'writing', model: line.slice(8) });
+        if (line.startsWith('@@code ')) {
+          const text = JSON.parse(line.slice(7));
+          reply += text;
+          broadcast({ t: 'code', text });
+          if (Date.now() - lastDraft > 400) draftNow();
+        } else if (line.startsWith('@@start ')) {
+          if (reply) drafted = 0; // a repair writes the file again
+          reply = '';
+          broadcast({ t: 'stage', stage: 'writing', model: line.slice(8) });
+        } else if (line.startsWith('@@stage typecheck')) {
+          draftNow(true); // the whole file: its last statements too
+          broadcast({ t: 'stage', stage: 'typecheck' });
+        }
         else if (line.startsWith('@@stage ')) broadcast({ t: 'stage', stage: line.slice(8) });
         else if (line.startsWith('@@edits ')) broadcast({ t: 'stage', stage: 'writing' });
         else if (line.trim()) {
@@ -111,6 +141,14 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(readFileSync(PAGE_FILE));
   }
+  if (req.method === 'GET' && req.url === '/app-events') {
+    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
+    res.write(': hello app\n\n');
+    apps.add(res);
+    console.log(`  app connected (${apps.size})`);
+    req.on('close', () => apps.delete(res));
+    return;
+  }
   if (req.method === 'GET' && req.url === '/events') {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
     res.write(': hello\n\n');
@@ -154,6 +192,7 @@ createServer(async (req, res) => {
   } catch (error) {
     console.log(`  ✗ ${error.message}`);
     broadcast({ t: 'fail', error: error.message });
+    toApp({ t: 'end' });
     send(500, { error: error.message, ms: Date.now() - started });
   } finally {
     busy = false;

@@ -3,6 +3,7 @@
 //   __punto.frame(dt, input)  — every SceneEvents.Update; input: head pose [x y z qx qy qz qw]
 //   __punto.run(js, name)     — a made game, compiled to CommonJS by the server (or tools/push.mjs)
 import './host/timers.js';
+import { DraftStage } from './host/draft.js';
 import { World } from './host/iwsdk.js';
 import { runGame, startLive, stopGame } from './host/live.js';
 import { type FrameOut, mirror } from './host/mirror.js';
@@ -30,6 +31,7 @@ function safe(a: unknown): string {
 
 export const world = new World();
 startLive(world);
+const drafts = new DraftStage(world);
 
 function frame(dt: number, input?: ArrayLike<number>) {
   if (input && input.length >= 7) {
@@ -38,6 +40,7 @@ function frame(dt: number, input?: ArrayLike<number>) {
   }
   tickTimers(dt);
   world.step(dt);
+  drafts.update(dt);
   const out = mirror(world.scene);
   const score = takeScore(); // undefined: no change (the key is left out), null: hide the board
   return { ...out, sounds: takeSounds(), ...(score !== undefined && { score: score ?? { hide: true } }), log: logs.splice(0) };
@@ -47,6 +50,7 @@ function frame(dt: number, input?: ArrayLike<number>) {
 function run(js: string, name: string): string {
   const missing = missingModules(js);
   if (missing.length) return `missing host modules: ${missing.join(', ')}`;
+  drafts.end(); // the real thing comes in place of its draft
   try {
     runGame(js, name, requireHost);
     return '';
@@ -57,4 +61,9 @@ function run(js: string, name: string): string {
   }
 }
 
-(globalThis as any).__punto = { frame, run, stop: stopGame };
+/** A draft of the game being written (the server's tools/draft.mjs): shown part by part, never run as a game. */
+function draft(js: string): void {
+  drafts.show(js);
+}
+
+(globalThis as any).__punto = { frame, run, draft, endDraft: () => drafts.end(), stop: stopGame };

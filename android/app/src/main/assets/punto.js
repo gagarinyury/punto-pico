@@ -3328,10 +3328,10 @@
     setFromMatrixScale(m) {
       const sx = this.setFromMatrixColumn(m, 0).length();
       const sy = this.setFromMatrixColumn(m, 1).length();
-      const sz = this.setFromMatrixColumn(m, 2).length();
+      const sz2 = this.setFromMatrixColumn(m, 2).length();
       this.x = sx;
       this.y = sy;
-      this.z = sz;
+      this.z = sz2;
       return this;
     }
     /**
@@ -6536,7 +6536,7 @@
       const xx = x * x2, xy = x * y2, xz = x * z2;
       const yy = y * y2, yz = y * z2, zz = z * z2;
       const wx = w * x2, wy = w * y2, wz = w * z2;
-      const sx = scale.x, sy = scale.y, sz = scale.z;
+      const sx = scale.x, sy = scale.y, sz2 = scale.z;
       te[0] = (1 - (yy + zz)) * sx;
       te[1] = (xy + wz) * sx;
       te[2] = (xz - wy) * sx;
@@ -6545,9 +6545,9 @@
       te[5] = (1 - (xx + zz)) * sy;
       te[6] = (yz + wx) * sy;
       te[7] = 0;
-      te[8] = (xz + wy) * sz;
-      te[9] = (yz - wx) * sz;
-      te[10] = (1 - (xx + yy)) * sz;
+      te[8] = (xz + wy) * sz2;
+      te[9] = (yz - wx) * sz2;
+      te[10] = (1 - (xx + yy)) * sz2;
       te[11] = 0;
       te[12] = position.x;
       te[13] = position.y;
@@ -6581,12 +6581,12 @@
       }
       let sx = _v1$7.set(te[0], te[1], te[2]).length();
       const sy = _v1$7.set(te[4], te[5], te[6]).length();
-      const sz = _v1$7.set(te[8], te[9], te[10]).length();
+      const sz2 = _v1$7.set(te[8], te[9], te[10]).length();
       if (det < 0) sx = -sx;
       _m1$2.copy(this);
       const invSX = 1 / sx;
       const invSY = 1 / sy;
-      const invSZ = 1 / sz;
+      const invSZ = 1 / sz2;
       _m1$2.elements[0] *= invSX;
       _m1$2.elements[1] *= invSX;
       _m1$2.elements[2] *= invSX;
@@ -6599,7 +6599,7 @@
       quaternion.setFromRotationMatrix(_m1$2);
       scale.x = sx;
       scale.y = sy;
-      scale.z = sz;
+      scale.z = sz2;
       return this;
     }
     /**
@@ -7924,9 +7924,9 @@
           object.boundingBox = this.boundingBox.toJSON();
         }
       }
-      function serialize(library, element) {
-        if (library[element.uuid] === void 0) {
-          library[element.uuid] = element.toJSON(meta);
+      function serialize(library2, element) {
+        if (library2[element.uuid] === void 0) {
+          library2[element.uuid] = element.toJSON(meta);
         }
         return element.uuid;
       }
@@ -9305,7 +9305,7 @@
      * @param {Vector3} target - The target vector that is used to store the method's result.
      * @return {?Vector3} The interpolated value.
      */
-    static getInterpolation(point, p1, p2, p3, v1, v2, v3, target) {
+    static getInterpolation(point, p1, p2, p3, v1, v2, v32, target) {
       if (this.getBarycoord(point, p1, p2, p3, _v3$2) === null) {
         target.x = 0;
         target.y = 0;
@@ -9316,7 +9316,7 @@
       target.setScalar(0);
       target.addScaledVector(v1, _v3$2.x);
       target.addScaledVector(v2, _v3$2.y);
-      target.addScaledVector(v3, _v3$2.z);
+      target.addScaledVector(v32, _v3$2.z);
       return target;
     }
     /**
@@ -9480,8 +9480,8 @@
      * @param {Vector3} target - The target vector that is used to store the method's result.
      * @return {?Vector3} The interpolated value.
      */
-    getInterpolation(point, v1, v2, v3, target) {
-      return _Triangle.getInterpolation(point, this.a, this.b, this.c, v1, v2, v3, target);
+    getInterpolation(point, v1, v2, v32, target) {
+      return _Triangle.getInterpolation(point, this.a, this.b, this.c, v1, v2, v32, target);
     }
     /**
      * Returns `true` if the given point, when projected onto the plane of the
@@ -13944,15 +13944,15 @@
           intersection.normal.multiplyScalar(-1);
         }
       }
-      const face = {
+      const face2 = {
         a,
         b,
         c,
         normal: new Vector3(),
         materialIndex: 0
       };
-      Triangle.getNormal(_vA, _vB, _vC, face.normal);
-      intersection.face = face;
+      Triangle.getNormal(_vA, _vB, _vC, face2.normal);
+      intersection.face = face2;
       intersection.barycoord = barycoord;
     }
     return intersection;
@@ -14182,9 +14182,9 @@
      * @param {Array<Matrix4>} [boneInverses] - An array of bone inverse matrices.
      * If not provided, these matrices will be computed automatically via {@link Skeleton#calculateInverses}.
      */
-    constructor(bones = [], boneInverses = []) {
+    constructor(bones2 = [], boneInverses = []) {
       this.uuid = generateUUID();
-      this.bones = bones.slice(0);
+      this.bones = bones2.slice(0);
       this.boneInverses = boneInverses;
       this.boneMatrices = null;
       this.boneTexture = null;
@@ -14196,13 +14196,13 @@
      * manually.
      */
     init() {
-      const bones = this.bones;
+      const bones2 = this.bones;
       const boneInverses = this.boneInverses;
-      this.boneMatrices = new Float32Array(bones.length * 16);
+      this.boneMatrices = new Float32Array(bones2.length * 16);
       if (boneInverses.length === 0) {
         this.calculateInverses();
       } else {
-        if (bones.length !== boneInverses.length) {
+        if (bones2.length !== boneInverses.length) {
           warn("Skeleton: Number of inverse bone matrices does not match amount of bones.");
           this.boneInverses = [];
           for (let i = 0, il = this.bones.length; i < il; i++) {
@@ -14252,12 +14252,12 @@
      * Resets the skeleton to the base pose.
      */
     update() {
-      const bones = this.bones;
+      const bones2 = this.bones;
       const boneInverses = this.boneInverses;
       const boneMatrices = this.boneMatrices;
       const boneTexture = this.boneTexture;
-      for (let i = 0, il = bones.length; i < il; i++) {
-        const matrix = bones[i] ? bones[i].matrixWorld : _identityMatrix;
+      for (let i = 0, il = bones2.length; i < il; i++) {
+        const matrix = bones2[i] ? bones2[i].matrixWorld : _identityMatrix;
         _offsetMatrix.multiplyMatrices(matrix, boneInverses[i]);
         _offsetMatrix.toArray(boneMatrices, i * 16);
       }
@@ -14323,11 +14323,11 @@
      * @param {Object<string, Bone>} bones - An array of bones.
      * @return {Skeleton} A reference of this instance.
      */
-    fromJSON(json, bones) {
+    fromJSON(json, bones2) {
       this.uuid = json.uuid;
       for (let i = 0, l = json.bones.length; i < l; i++) {
         const uuid = json.bones[i];
-        let bone = bones[uuid];
+        let bone = bones2[uuid];
         if (bone === void 0) {
           warn("Skeleton: No bone found with UUID:", uuid);
           bone = new Bone();
@@ -14355,10 +14355,10 @@
         boneInverses: []
       };
       data.uuid = this.uuid;
-      const bones = this.bones;
+      const bones2 = this.bones;
       const boneInverses = this.boneInverses;
-      for (let i = 0, l = bones.length; i < l; i++) {
-        const bone = bones[i];
+      for (let i = 0, l = bones2.length; i < l; i++) {
+        const bone = bones2[i];
         data.bones.push(bone.uuid);
         const boneInverse = boneInverses[i];
         data.boneInverses.push(boneInverse.toArray());
@@ -15178,13 +15178,13 @@
           index: -1
         });
       }
-      const item = pool[this.index];
-      list.push(item);
+      const item2 = pool[this.index];
+      list.push(item2);
       this.index++;
-      item.start = start;
-      item.count = count;
-      item.z = z;
-      item.index = index;
+      item2.start = start;
+      item2.count = count;
+      item2.z = z;
+      item2.index = index;
     }
     reset() {
       this.list.length = 0;
@@ -16112,10 +16112,10 @@
           customSort.call(this, list, camera2);
         }
         for (let i = 0, l = list.length; i < l; i++) {
-          const item = list[i];
-          multiDrawStarts[multiDrawCount] = item.start * bytesPerElement * multiDrawMultiplier;
-          multiDrawCounts[multiDrawCount] = item.count * multiDrawMultiplier;
-          indirectArray[multiDrawCount] = item.index;
+          const item2 = list[i];
+          multiDrawStarts[multiDrawCount] = item2.start * bytesPerElement * multiDrawMultiplier;
+          multiDrawCounts[multiDrawCount] = item2.count * multiDrawMultiplier;
+          indirectArray[multiDrawCount] = item2.index;
           multiDrawCount++;
         }
         _renderList.reset();
@@ -18439,14 +18439,14 @@
      * @param {Vector2} [v2] - The second control point.
      * @param {Vector2} [v3] - The end point.
      */
-    constructor(v0 = new Vector2(), v1 = new Vector2(), v2 = new Vector2(), v3 = new Vector2()) {
+    constructor(v0 = new Vector2(), v1 = new Vector2(), v2 = new Vector2(), v32 = new Vector2()) {
       super();
       this.isCubicBezierCurve = true;
       this.type = "CubicBezierCurve";
       this.v0 = v0;
       this.v1 = v1;
       this.v2 = v2;
-      this.v3 = v3;
+      this.v3 = v32;
     }
     /**
      * Returns a point on the curve.
@@ -18457,10 +18457,10 @@
      */
     getPoint(t, optionalTarget = new Vector2()) {
       const point = optionalTarget;
-      const v0 = this.v0, v1 = this.v1, v2 = this.v2, v3 = this.v3;
+      const v0 = this.v0, v1 = this.v1, v2 = this.v2, v32 = this.v3;
       point.set(
-        CubicBezier(t, v0.x, v1.x, v2.x, v3.x),
-        CubicBezier(t, v0.y, v1.y, v2.y, v3.y)
+        CubicBezier(t, v0.x, v1.x, v2.x, v32.x),
+        CubicBezier(t, v0.y, v1.y, v2.y, v32.y)
       );
       return point;
     }
@@ -18498,14 +18498,14 @@
      * @param {Vector3} [v2] - The second control point.
      * @param {Vector3} [v3] - The end point.
      */
-    constructor(v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3(), v3 = new Vector3()) {
+    constructor(v0 = new Vector3(), v1 = new Vector3(), v2 = new Vector3(), v32 = new Vector3()) {
       super();
       this.isCubicBezierCurve3 = true;
       this.type = "CubicBezierCurve3";
       this.v0 = v0;
       this.v1 = v1;
       this.v2 = v2;
-      this.v3 = v3;
+      this.v3 = v32;
     }
     /**
      * Returns a point on the curve.
@@ -18516,11 +18516,11 @@
      */
     getPoint(t, optionalTarget = new Vector3()) {
       const point = optionalTarget;
-      const v0 = this.v0, v1 = this.v1, v2 = this.v2, v3 = this.v3;
+      const v0 = this.v0, v1 = this.v1, v2 = this.v2, v32 = this.v3;
       point.set(
-        CubicBezier(t, v0.x, v1.x, v2.x, v3.x),
-        CubicBezier(t, v0.y, v1.y, v2.y, v3.y),
-        CubicBezier(t, v0.z, v1.z, v2.z, v3.z)
+        CubicBezier(t, v0.x, v1.x, v2.x, v32.x),
+        CubicBezier(t, v0.y, v1.y, v2.y, v32.y),
+        CubicBezier(t, v0.z, v1.z, v2.z, v32.z)
       );
       return point;
     }
@@ -19488,12 +19488,12 @@
     } while (p !== outerNode);
     if (!m) return null;
     const stop = m;
-    const mx = m.x;
+    const mx2 = m.x;
     const my = m.y;
     let tanMin = Infinity;
     p = m;
     do {
-      if (hx >= p.x && p.x >= mx && hx !== p.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p.x, p.y)) {
+      if (hx >= p.x && p.x >= mx2 && hx !== p.x && pointInTriangle(hy < my ? hx : qx, hy, mx2, my, hy < my ? qx : hx, hy, p.x, p.y)) {
         const tan = Math.abs(hy - p.y) / (hx - p.x);
         if (locallyInside(p, hole) && (tan < tanMin || tan === tanMin && (p.x > m.x || p.x === m.x && sectorContainsSector(m, p)))) {
           m = p;
@@ -20035,23 +20035,23 @@
             let layer = 0;
             let offset = vlen * layer;
             for (let i = 0; i < flen; i++) {
-              const face = faces[i];
-              f3(face[2] + offset, face[1] + offset, face[0] + offset);
+              const face2 = faces[i];
+              f3(face2[2] + offset, face2[1] + offset, face2[0] + offset);
             }
             layer = steps + bevelSegments * 2;
             offset = vlen * layer;
             for (let i = 0; i < flen; i++) {
-              const face = faces[i];
-              f3(face[0] + offset, face[1] + offset, face[2] + offset);
+              const face2 = faces[i];
+              f3(face2[0] + offset, face2[1] + offset, face2[2] + offset);
             }
           } else {
             for (let i = 0; i < flen; i++) {
-              const face = faces[i];
-              f3(face[2], face[1], face[0]);
+              const face2 = faces[i];
+              f3(face2[2], face2[1], face2[0]);
             }
             for (let i = 0; i < flen; i++) {
-              const face = faces[i];
-              f3(face[0] + vlen * steps, face[1] + vlen * steps, face[2] + vlen * steps);
+              const face2 = faces[i];
+              f3(face2[0] + vlen * steps, face2[1] + vlen * steps, face2[2] + vlen * steps);
             }
           }
           scope.addGroup(start, verticesArray.length / 3 - start, 0);
@@ -20737,10 +20737,10 @@
           uvs.push(vertex2.x, vertex2.y);
         }
         for (let i = 0, l = faces.length; i < l; i++) {
-          const face = faces[i];
-          const a = face[0] + indexOffset;
-          const b = face[1] + indexOffset;
-          const c = face[2] + indexOffset;
+          const face2 = faces[i];
+          const a = face2[0] + indexOffset;
+          const b = face2[1] + indexOffset;
+          const c = face2[2] + indexOffset;
           indices.push(a, b, c);
           groupCount += 3;
         }
@@ -22647,11 +22647,11 @@
             break validate_interval;
           }
           while (i1 < right) {
-            const mid = i1 + right >>> 1;
-            if (t < pp[mid]) {
-              right = mid;
+            const mid2 = i1 + right >>> 1;
+            if (t < pp[mid2]) {
+              right = mid2;
             } else {
-              i1 = mid + 1;
+              i1 = mid2 + 1;
             }
           }
           t1 = pp[i1];
@@ -26068,13 +26068,13 @@
     }
     parseSkeletons(json, object) {
       const skeletons = {};
-      const bones = {};
+      const bones2 = {};
       object.traverse(function(child) {
-        if (child.isBone) bones[child.uuid] = child;
+        if (child.isBone) bones2[child.uuid] = child;
       });
       if (json !== void 0) {
         for (let i = 0, l = json.length; i < l; i++) {
-          const skeleton = new Skeleton().fromJSON(json[i], bones);
+          const skeleton = new Skeleton().fromJSON(json[i], bones2);
           skeletons[skeleton.uuid] = skeleton;
         }
       }
@@ -27880,8 +27880,8 @@
         currentWeight = weight;
       } else {
         currentWeight += weight;
-        const mix2 = weight / currentWeight;
-        this._mixBufferRegion(buffer, offset, 0, mix2, stride);
+        const mix3 = weight / currentWeight;
+        this._mixBufferRegion(buffer, offset, 0, mix3, stride);
       }
       this.cumulativeWeight = currentWeight;
     }
@@ -30777,12 +30777,12 @@
      * can be used if it represents a hierarchy of bones (see {@link Bone}).
      */
     constructor(object) {
-      const bones = getBoneList(object);
+      const bones2 = getBoneList(object);
       const geometry = new BufferGeometry();
       const vertices = [];
       const colors = [];
-      for (let i = 0; i < bones.length; i++) {
-        const bone = bones[i];
+      for (let i = 0; i < bones2.length; i++) {
+        const bone = bones2[i];
         if (bone.parent && bone.parent.isBone) {
           vertices.push(0, 0, 0);
           vertices.push(0, 0, 0);
@@ -30797,7 +30797,7 @@
       this.isSkeletonHelper = true;
       this.type = "SkeletonHelper";
       this.root = object;
-      this.bones = bones;
+      this.bones = bones2;
       this.matrix = object.matrixWorld;
       this.matrixAutoUpdate = false;
       const color1 = new Color(255);
@@ -30805,12 +30805,12 @@
       this.setColors(color1, color2);
     }
     updateMatrixWorld(force) {
-      const bones = this.bones;
+      const bones2 = this.bones;
       const geometry = this.geometry;
       const position = geometry.getAttribute("position");
       _matrixWorldInv.copy(this.root.matrixWorld).invert();
-      for (let i = 0, j = 0; i < bones.length; i++) {
-        const bone = bones[i];
+      for (let i = 0, j = 0; i < bones2.length; i++) {
+        const bone = bones2[i];
         if (bone.parent && bone.parent.isBone) {
           _boneMatrix.multiplyMatrices(_matrixWorldInv, bone.matrixWorld);
           _vector$2.setFromMatrixPosition(_boneMatrix);
@@ -34181,9 +34181,9 @@
       const position = new Float32Array(positionSize * vertices * cubeFaces);
       const uv = new Float32Array(uvSize * vertices * cubeFaces);
       const faceIndex = new Float32Array(faceIndexSize * vertices * cubeFaces);
-      for (let face = 0; face < cubeFaces; face++) {
-        const x = face % 3 * 2 / 3 - 1;
-        const y = face > 2 ? 0 : -1;
+      for (let face2 = 0; face2 < cubeFaces; face2++) {
+        const x = face2 % 3 * 2 / 3 - 1;
+        const y = face2 > 2 ? 0 : -1;
         const coordinates = [
           x,
           y,
@@ -34204,10 +34204,10 @@
           y + 1,
           0
         ];
-        position.set(coordinates, positionSize * vertices * face);
-        uv.set(uv1, uvSize * vertices * face);
-        const fill2 = [face, face, face, face, face, face];
-        faceIndex.set(fill2, faceIndexSize * vertices * face);
+        position.set(coordinates, positionSize * vertices * face2);
+        uv.set(uv1, uvSize * vertices * face2);
+        const fill2 = [face2, face2, face2, face2, face2, face2];
+        faceIndex.set(fill2, faceIndexSize * vertices * face2);
       }
       const planes = new BufferGeometry();
       planes.setAttribute("position", new BufferAttribute(position, positionSize));
@@ -38024,16 +38024,16 @@
           shadow.camera.updateProjectionMatrix();
         }
         const faceCount = shadow.map.isWebGLCubeRenderTarget ? 6 : 1;
-        for (let face = 0; face < faceCount; face++) {
+        for (let face2 = 0; face2 < faceCount; face2++) {
           if (shadow.map.isWebGLCubeRenderTarget) {
-            renderer.setRenderTarget(shadow.map, face);
+            renderer.setRenderTarget(shadow.map, face2);
             renderer.clear();
           } else {
-            if (face === 0) {
+            if (face2 === 0) {
               renderer.setRenderTarget(shadow.map);
               renderer.clear();
             }
-            const viewport = shadow.getViewport(face);
+            const viewport = shadow.getViewport(face2);
             _viewport.set(
               _viewportSize.x * viewport.x,
               _viewportSize.y * viewport.y,
@@ -38053,8 +38053,8 @@
             _lightPositionWorld2.setFromMatrixPosition(light.matrixWorld);
             camera3.position.copy(_lightPositionWorld2);
             _lookTarget2.copy(camera3.position);
-            _lookTarget2.add(_cubeDirections[face]);
-            camera3.up.copy(_cubeUps[face]);
+            _lookTarget2.add(_cubeDirections[face2]);
+            camera3.up.copy(_cubeUps[face2]);
             camera3.lookAt(_lookTarget2);
             camera3.updateMatrixWorld();
             shadowMatrix.makeTranslation(-_lightPositionWorld2.x, -_lightPositionWorld2.y, -_lightPositionWorld2.z);
@@ -40241,7 +40241,7 @@
           const textures = renderTarget.textures;
           const width = renderTarget.width;
           const height = renderTarget.height;
-          let mask = _gl.COLOR_BUFFER_BIT;
+          let mask2 = _gl.COLOR_BUFFER_BIT;
           const depthStyle = renderTarget.stencilBuffer ? _gl.DEPTH_STENCIL_ATTACHMENT : _gl.DEPTH_ATTACHMENT;
           const renderTargetProperties = properties.get(renderTarget);
           const isMultipleRenderTargets = textures.length > 1;
@@ -40262,15 +40262,15 @@
           }
           for (let i = 0; i < textures.length; i++) {
             if (renderTarget.resolveDepthBuffer) {
-              if (renderTarget.depthBuffer) mask |= _gl.DEPTH_BUFFER_BIT;
-              if (renderTarget.stencilBuffer && renderTarget.resolveStencilBuffer) mask |= _gl.STENCIL_BUFFER_BIT;
+              if (renderTarget.depthBuffer) mask2 |= _gl.DEPTH_BUFFER_BIT;
+              if (renderTarget.stencilBuffer && renderTarget.resolveStencilBuffer) mask2 |= _gl.STENCIL_BUFFER_BIT;
             }
             if (isMultipleRenderTargets) {
               _gl.framebufferRenderbuffer(_gl.READ_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, _gl.RENDERBUFFER, renderTargetProperties.__webglColorRenderbuffer[i]);
               const webglTexture = properties.get(textures[i]).__webglTexture;
               _gl.framebufferTexture2D(_gl.DRAW_FRAMEBUFFER, _gl.COLOR_ATTACHMENT0, _gl.TEXTURE_2D, webglTexture, 0);
             }
-            _gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, mask, _gl.NEAREST);
+            _gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, mask2, _gl.NEAREST);
             if (supportsInvalidateFramebuffer === true) {
               invalidationArrayRead.length = 0;
               invalidationArrayDraw.length = 0;
@@ -44005,178 +44005,4571 @@ void main() {
     }
   };
 
-  // src/host/live.ts
-  var live_exports = {};
-  __export(live_exports, {
-    feature: () => feature,
-    runGame: () => runGame,
-    startLive: () => startLive,
-    stopGame: () => stopGame,
-    whenGameStops: () => whenGameStops
+  // src/host/figures.ts
+  var figures_exports = {};
+  __export(figures_exports, {
+    FIGURE_NAMES: () => FIGURE_NAMES2,
+    animate: () => animate2,
+    defineFigure: () => defineFigure2,
+    figure: () => figure2,
+    lookAt: () => lookAt2,
+    verbs: () => verbs2
   });
-  var world;
-  var onStop = [];
-  function whenGameStops(run2) {
-    onStop.push(run2);
-  }
-  var current;
-  function startLive(w) {
-    world = w;
-  }
-  function feature(meta, setup) {
-    if (!world) throw new Error("[live] feature() before startLive");
-    const w = world;
-    const scope = current;
-    const owner2 = scope?.owner ?? { entities: /* @__PURE__ */ new Set(), systems: /* @__PURE__ */ new Set() };
-    const result = withOwner(owner2, () => setup(w));
-    const keep = (cleanup) => {
-      if (typeof cleanup === "function") scope?.undo.push(cleanup);
-    };
-    if (result instanceof Promise) {
-      result.then(keep, (e) => console.error(`[live] ${scope?.name}: async setup failed`, e));
-    } else keep(result);
-    meta?.hot?.dispose?.(() => {
-    });
-  }
-  function stopGame() {
-    const game = current;
-    current = void 0;
-    if (!game || !world) return;
-    for (const undo of game.undo.reverse()) {
-      try {
-        undo();
-      } catch (e) {
-        console.error(e);
+
+  // node_modules/three/examples/jsm/math/ConvexHull.js
+  var Visible = 0;
+  var Deleted = 1;
+  var _v12 = new Vector3();
+  var _line3 = new Line3();
+  var _plane = new Plane();
+  var _closestPoint = new Vector3();
+  var _triangle2 = new Triangle();
+  var ConvexHull = class {
+    /**
+     * Constructs a new convex hull.
+     */
+    constructor() {
+      this.tolerance = -1;
+      this.faces = [];
+      this.newFaces = [];
+      this.assigned = new VertexList();
+      this.unassigned = new VertexList();
+      this.vertices = [];
+    }
+    /**
+     * Computes to convex hull for the given array of points.
+     *
+     * @param {Array<Vector3>} points - The array of points in 3D space.
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    setFromPoints(points) {
+      if (points.length >= 4) {
+        this.makeEmpty();
+        for (let i = 0, l = points.length; i < l; i++) {
+          this.vertices.push(new VertexNode(points[i]));
+        }
+        this._compute();
+      }
+      return this;
+    }
+    /**
+     * Computes the convex hull of the given 3D object (including its descendants),
+     * accounting for the world transforms of both the 3D object and its descendants.
+     *
+     * @param {Object3D} object - The 3D object to compute the convex hull for.
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    setFromObject(object) {
+      const points = [];
+      object.updateMatrixWorld(true);
+      object.traverse(function(node) {
+        const geometry = node.geometry;
+        if (geometry !== void 0) {
+          const attribute = geometry.attributes.position;
+          if (attribute !== void 0) {
+            for (let i = 0, l = attribute.count; i < l; i++) {
+              const point = new Vector3();
+              point.fromBufferAttribute(attribute, i).applyMatrix4(node.matrixWorld);
+              points.push(point);
+            }
+          }
+        }
+      });
+      return this.setFromPoints(points);
+    }
+    /**
+     * Returns `true` if the given point lies in the convex hull.
+     *
+     * @param {Vector3} point - The point to test.
+     * @return {boolean} Whether the given point lies in the convex hull or not.
+     */
+    containsPoint(point) {
+      const faces = this.faces;
+      for (let i = 0, l = faces.length; i < l; i++) {
+        const face2 = faces[i];
+        if (face2.distanceToPoint(point) > this.tolerance) return false;
+      }
+      return true;
+    }
+    /**
+     * Computes the intersections point of the given ray and this convex hull.
+     *
+     * @param {Ray} ray - The ray to test.
+     * @param {Vector3} target - The target vector that is used to store the method's result.
+     * @return {?Vector3} The intersection point. Returns `null` if not intersection was detected.
+     */
+    intersectRay(ray, target) {
+      const faces = this.faces;
+      let tNear = -Infinity;
+      let tFar = Infinity;
+      for (let i = 0, l = faces.length; i < l; i++) {
+        const face2 = faces[i];
+        const vN = face2.distanceToPoint(ray.origin);
+        const vD = face2.normal.dot(ray.direction);
+        if (vN > 0 && vD >= 0) return null;
+        const t = vD !== 0 ? -vN / vD : 0;
+        if (t <= 0) continue;
+        if (vD > 0) {
+          tFar = Math.min(t, tFar);
+        } else {
+          tNear = Math.max(t, tNear);
+        }
+        if (tNear > tFar) {
+          return null;
+        }
+      }
+      if (tNear !== -Infinity) {
+        ray.at(tNear, target);
+      } else {
+        ray.at(tFar, target);
+      }
+      return target;
+    }
+    /**
+     * Returns `true` if the given ray intersects with this convex hull.
+     *
+     * @param {Ray} ray - The ray to test.
+     * @return {boolean} Whether the given ray intersects with this convex hull or not.
+     */
+    intersectsRay(ray) {
+      return this.intersectRay(ray, _v12) !== null;
+    }
+    /**
+     * Makes the convex hull empty.
+     *
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    makeEmpty() {
+      this.faces = [];
+      this.vertices = [];
+      return this;
+    }
+    // private
+    /**
+     * Adds a vertex to the 'assigned' list of vertices and assigns it to the given face.
+     *
+     * @private
+     * @param {VertexNode} vertex - The vertex to add.
+     * @param {Face} face - The target face.
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _addVertexToFace(vertex2, face2) {
+      vertex2.face = face2;
+      if (face2.outside === null) {
+        this.assigned.append(vertex2);
+      } else {
+        this.assigned.insertBefore(face2.outside, vertex2);
+      }
+      face2.outside = vertex2;
+      return this;
+    }
+    /**
+     * Removes a vertex from the 'assigned' list of vertices and from the given face.
+     * It also makes sure that the link from 'face' to the first vertex it sees in 'assigned'
+     * is linked correctly after the removal.
+     *
+     * @private
+     * @param {VertexNode} vertex - The vertex to remove.
+     * @param {Face} face - The target face.
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _removeVertexFromFace(vertex2, face2) {
+      if (vertex2 === face2.outside) {
+        if (vertex2.next !== null && vertex2.next.face === face2) {
+          face2.outside = vertex2.next;
+        } else {
+          face2.outside = null;
+        }
+      }
+      this.assigned.remove(vertex2);
+      return this;
+    }
+    /**
+     * Removes all the visible vertices that a given face is able to see which are stored in
+     * the 'assigned' vertex list.
+     *
+     * @private
+     * @param {Face} face - The target face.
+     * @return {VertexNode|undefined} A reference to this convex hull.
+     */
+    _removeAllVerticesFromFace(face2) {
+      if (face2.outside !== null) {
+        const start = face2.outside;
+        let end = face2.outside;
+        while (end.next !== null && end.next.face === face2) {
+          end = end.next;
+        }
+        this.assigned.removeSubList(start, end);
+        start.prev = end.next = null;
+        face2.outside = null;
+        return start;
       }
     }
-    for (const s of [...game.owner.systems]) world.removeSystem(s);
-    for (const e of game.owner.entities) e.destroy();
-    for (const run2 of onStop) run2();
-    console.log(`[live] stopped ${game.name}`);
+    /**
+     * Removes all the visible vertices that `face` is able to see.
+     *
+     * - If `absorbingFace` doesn't exist, then all the removed vertices will be added to the 'unassigned' vertex list.
+     * - If `absorbingFace` exists, then this method will assign all the vertices of 'face' that can see 'absorbingFace'.
+     * - If a vertex cannot see `absorbingFace`, it's added to the 'unassigned' vertex list.
+     *
+     * @private
+     * @param {Face} face - The given face.
+     * @param {Face} [absorbingFace] - An optional face that tries to absorb the vertices of the first face.
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _deleteFaceVertices(face2, absorbingFace) {
+      const faceVertices = this._removeAllVerticesFromFace(face2);
+      if (faceVertices !== void 0) {
+        if (absorbingFace === void 0) {
+          this.unassigned.appendChain(faceVertices);
+        } else {
+          let vertex2 = faceVertices;
+          do {
+            const nextVertex = vertex2.next;
+            const distance = absorbingFace.distanceToPoint(vertex2.point);
+            if (distance > this.tolerance) {
+              this._addVertexToFace(vertex2, absorbingFace);
+            } else {
+              this.unassigned.append(vertex2);
+            }
+            vertex2 = nextVertex;
+          } while (vertex2 !== null);
+        }
+      }
+      return this;
+    }
+    /**
+     * Reassigns as many vertices as possible from the unassigned list to the new faces.
+     *
+     * @private
+     * @param {Array<Face>} newFaces - The new faces.
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _resolveUnassignedPoints(newFaces) {
+      if (this.unassigned.isEmpty() === false) {
+        let vertex2 = this.unassigned.first();
+        do {
+          const nextVertex = vertex2.next;
+          let maxDistance = this.tolerance;
+          let maxFace = null;
+          for (let i = 0; i < newFaces.length; i++) {
+            const face2 = newFaces[i];
+            if (face2.mark === Visible) {
+              const distance = face2.distanceToPoint(vertex2.point);
+              if (distance > maxDistance) {
+                maxDistance = distance;
+                maxFace = face2;
+              }
+              if (maxDistance > 1e3 * this.tolerance) break;
+            }
+          }
+          if (maxFace !== null) {
+            this._addVertexToFace(vertex2, maxFace);
+          }
+          vertex2 = nextVertex;
+        } while (vertex2 !== null);
+      }
+      return this;
+    }
+    /**
+     * Computes the extremes values (min/max vectors) which will be used to
+     * compute the initial hull.
+     *
+     * @private
+     * @return {Object} The extremes.
+     */
+    _computeExtremes() {
+      const min = new Vector3();
+      const max = new Vector3();
+      const minVertices = [];
+      const maxVertices = [];
+      for (let i = 0; i < 3; i++) {
+        minVertices[i] = maxVertices[i] = this.vertices[0];
+      }
+      min.copy(this.vertices[0].point);
+      max.copy(this.vertices[0].point);
+      for (let i = 0, l = this.vertices.length; i < l; i++) {
+        const vertex2 = this.vertices[i];
+        const point = vertex2.point;
+        for (let j = 0; j < 3; j++) {
+          if (point.getComponent(j) < min.getComponent(j)) {
+            min.setComponent(j, point.getComponent(j));
+            minVertices[j] = vertex2;
+          }
+        }
+        for (let j = 0; j < 3; j++) {
+          if (point.getComponent(j) > max.getComponent(j)) {
+            max.setComponent(j, point.getComponent(j));
+            maxVertices[j] = vertex2;
+          }
+        }
+      }
+      this.tolerance = 3 * Number.EPSILON * (Math.max(Math.abs(min.x), Math.abs(max.x)) + Math.max(Math.abs(min.y), Math.abs(max.y)) + Math.max(Math.abs(min.z), Math.abs(max.z)));
+      return { min: minVertices, max: maxVertices };
+    }
+    /**
+     * Computes the initial simplex assigning to its faces all the points that are
+     * candidates to form part of the hull.
+     *
+     * @private
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _computeInitialHull() {
+      const vertices = this.vertices;
+      const extremes = this._computeExtremes();
+      const min = extremes.min;
+      const max = extremes.max;
+      let maxDistance = 0;
+      let index = 0;
+      for (let i = 0; i < 3; i++) {
+        const distance = max[i].point.getComponent(i) - min[i].point.getComponent(i);
+        if (distance > maxDistance) {
+          maxDistance = distance;
+          index = i;
+        }
+      }
+      const v0 = min[index];
+      const v1 = max[index];
+      let v2;
+      let v32;
+      maxDistance = 0;
+      _line3.set(v0.point, v1.point);
+      for (let i = 0, l = this.vertices.length; i < l; i++) {
+        const vertex2 = vertices[i];
+        if (vertex2 !== v0 && vertex2 !== v1) {
+          _line3.closestPointToPoint(vertex2.point, true, _closestPoint);
+          const distance = _closestPoint.distanceToSquared(vertex2.point);
+          if (distance > maxDistance) {
+            maxDistance = distance;
+            v2 = vertex2;
+          }
+        }
+      }
+      maxDistance = -1;
+      _plane.setFromCoplanarPoints(v0.point, v1.point, v2.point);
+      for (let i = 0, l = this.vertices.length; i < l; i++) {
+        const vertex2 = vertices[i];
+        if (vertex2 !== v0 && vertex2 !== v1 && vertex2 !== v2) {
+          const distance = Math.abs(_plane.distanceToPoint(vertex2.point));
+          if (distance > maxDistance) {
+            maxDistance = distance;
+            v32 = vertex2;
+          }
+        }
+      }
+      const faces = [];
+      if (_plane.distanceToPoint(v32.point) < 0) {
+        faces.push(
+          Face.create(v0, v1, v2),
+          Face.create(v32, v1, v0),
+          Face.create(v32, v2, v1),
+          Face.create(v32, v0, v2)
+        );
+        for (let i = 0; i < 3; i++) {
+          const j = (i + 1) % 3;
+          faces[i + 1].getEdge(2).setTwin(faces[0].getEdge(j));
+          faces[i + 1].getEdge(1).setTwin(faces[j + 1].getEdge(0));
+        }
+      } else {
+        faces.push(
+          Face.create(v0, v2, v1),
+          Face.create(v32, v0, v1),
+          Face.create(v32, v1, v2),
+          Face.create(v32, v2, v0)
+        );
+        for (let i = 0; i < 3; i++) {
+          const j = (i + 1) % 3;
+          faces[i + 1].getEdge(2).setTwin(faces[0].getEdge((3 - i) % 3));
+          faces[i + 1].getEdge(0).setTwin(faces[j + 1].getEdge(1));
+        }
+      }
+      for (let i = 0; i < 4; i++) {
+        this.faces.push(faces[i]);
+      }
+      for (let i = 0, l = vertices.length; i < l; i++) {
+        const vertex2 = vertices[i];
+        if (vertex2 !== v0 && vertex2 !== v1 && vertex2 !== v2 && vertex2 !== v32) {
+          maxDistance = this.tolerance;
+          let maxFace = null;
+          for (let j = 0; j < 4; j++) {
+            const distance = this.faces[j].distanceToPoint(vertex2.point);
+            if (distance > maxDistance) {
+              maxDistance = distance;
+              maxFace = this.faces[j];
+            }
+          }
+          if (maxFace !== null) {
+            this._addVertexToFace(vertex2, maxFace);
+          }
+        }
+      }
+      return this;
+    }
+    /**
+     * Removes inactive (e.g. deleted) faces from the internal face list.
+     *
+     * @private
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _reindexFaces() {
+      const activeFaces = [];
+      for (let i = 0; i < this.faces.length; i++) {
+        const face2 = this.faces[i];
+        if (face2.mark === Visible) {
+          activeFaces.push(face2);
+        }
+      }
+      this.faces = activeFaces;
+      return this;
+    }
+    /**
+     * Finds the next vertex to create faces with the current hull.
+     *
+     * - Let the initial face be the first face existing in the 'assigned' vertex list.
+     * - If a face doesn't exist then return since there're no vertices left.
+     * - Otherwise for each vertex that face sees find the one furthest away from it.
+     *
+     * @private
+     * @return {?VertexNode} The next vertex to add.
+     */
+    _nextVertexToAdd() {
+      if (this.assigned.isEmpty() === false) {
+        let eyeVertex, maxDistance = 0;
+        const eyeFace = this.assigned.first().face;
+        let vertex2 = eyeFace.outside;
+        do {
+          const distance = eyeFace.distanceToPoint(vertex2.point);
+          if (distance > maxDistance) {
+            maxDistance = distance;
+            eyeVertex = vertex2;
+          }
+          vertex2 = vertex2.next;
+        } while (vertex2 !== null && vertex2.face === eyeFace);
+        return eyeVertex;
+      }
+    }
+    /**
+     * Computes a chain of half edges in CCW order called the 'horizon'. For an edge
+     * to be part of the horizon it must join a face that can see 'eyePoint' and a face
+     * that cannot see 'eyePoint'.
+     *
+     * @private
+     * @param {Vector3} eyePoint - The 3D-coordinates of a point.
+     * @param {HalfEdge} crossEdge - The edge used to jump to the current face.
+     * @param {Face} face - The current face being tested.
+     * @param {Array<HalfEdge>} horizon - The edges that form part of the horizon in CCW order.
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _computeHorizon(eyePoint, crossEdge, face2, horizon) {
+      this._deleteFaceVertices(face2);
+      face2.mark = Deleted;
+      let edge;
+      if (crossEdge === null) {
+        edge = crossEdge = face2.getEdge(0);
+      } else {
+        edge = crossEdge.next;
+      }
+      do {
+        const twinEdge = edge.twin;
+        const oppositeFace = twinEdge.face;
+        if (oppositeFace.mark === Visible) {
+          if (oppositeFace.distanceToPoint(eyePoint) > this.tolerance) {
+            this._computeHorizon(eyePoint, twinEdge, oppositeFace, horizon);
+          } else {
+            horizon.push(edge);
+          }
+        }
+        edge = edge.next;
+      } while (edge !== crossEdge);
+      return this;
+    }
+    /**
+     * Creates a face with the vertices 'eyeVertex.point', 'horizonEdge.tail' and 'horizonEdge.head'
+     * in CCW order. All the half edges are created in CCW order thus the face is always pointing
+     * outside the hull.
+     *
+     * @private
+     * @param {VertexNode} eyeVertex - The vertex that is added to the hull.
+     * @param {HalfEdge} horizonEdge - A single edge of the horizon.
+     * @return {HalfEdge} The half edge whose vertex is the eyeVertex.
+     */
+    _addAdjoiningFace(eyeVertex, horizonEdge) {
+      const face2 = Face.create(eyeVertex, horizonEdge.tail(), horizonEdge.head());
+      this.faces.push(face2);
+      face2.getEdge(-1).setTwin(horizonEdge.twin);
+      return face2.getEdge(0);
+    }
+    /**
+     * Adds 'horizon.length' faces to the hull, each face will be linked with the horizon
+     * opposite face and the face on the left/right.
+     *
+     * @private
+     * @param {VertexNode} eyeVertex - The vertex that is added to the hull.
+     * @param {Array<HalfEdge>} horizon - The horizon.
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _addNewFaces(eyeVertex, horizon) {
+      this.newFaces = [];
+      let firstSideEdge = null;
+      let previousSideEdge = null;
+      for (let i = 0; i < horizon.length; i++) {
+        const horizonEdge = horizon[i];
+        const sideEdge = this._addAdjoiningFace(eyeVertex, horizonEdge);
+        if (firstSideEdge === null) {
+          firstSideEdge = sideEdge;
+        } else {
+          sideEdge.next.setTwin(previousSideEdge);
+        }
+        this.newFaces.push(sideEdge.face);
+        previousSideEdge = sideEdge;
+      }
+      firstSideEdge.next.setTwin(previousSideEdge);
+      return this;
+    }
+    /**
+     * Adds a vertex to the hull with the following algorithm:
+     *
+     * - Compute the 'horizon' which is a chain of half edges. For an edge to belong to this group
+     * it must be the edge connecting a face that can see 'eyeVertex' and a face which cannot see 'eyeVertex'.
+     * - All the faces that can see 'eyeVertex' have its visible vertices removed from the assigned vertex list.
+     * - A new set of faces is created with each edge of the 'horizon' and 'eyeVertex'. Each face is connected
+     * with the opposite horizon face and the face on the left/right.
+     * - The vertices removed from all the visible faces are assigned to the new faces if possible.
+     *
+     * @private
+     * @param {VertexNode} eyeVertex - The vertex to add.
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _addVertexToHull(eyeVertex) {
+      const horizon = [];
+      this.unassigned.clear();
+      this._removeVertexFromFace(eyeVertex, eyeVertex.face);
+      this._computeHorizon(eyeVertex.point, null, eyeVertex.face, horizon);
+      this._addNewFaces(eyeVertex, horizon);
+      this._resolveUnassignedPoints(this.newFaces);
+      return this;
+    }
+    /**
+     * Cleans up internal properties after computing the convex hull.
+     *
+     * @private
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _cleanup() {
+      this.assigned.clear();
+      this.unassigned.clear();
+      this.newFaces = [];
+      return this;
+    }
+    /**
+     * Starts the execution of the quick hull algorithm.
+     *
+     * @private
+     * @return {ConvexHull} A reference to this convex hull.
+     */
+    _compute() {
+      let vertex2;
+      this._computeInitialHull();
+      while ((vertex2 = this._nextVertexToAdd()) !== void 0) {
+        this._addVertexToHull(vertex2);
+      }
+      this._reindexFaces();
+      this._cleanup();
+      return this;
+    }
+  };
+  var Face = class _Face {
+    /**
+     * Constructs a new face.
+     */
+    constructor() {
+      this.normal = new Vector3();
+      this.midpoint = new Vector3();
+      this.area = 0;
+      this.constant = 0;
+      this.outside = null;
+      this.mark = Visible;
+      this.edge = null;
+    }
+    /**
+     * Creates a face from the given vertex nodes.
+     *
+     * @private
+     * @param {VertexNode} a - The first vertex node.
+     * @param {VertexNode} b - The second vertex node.
+     * @param {VertexNode} c - The third vertex node.
+     * @return {Face} The created face.
+     */
+    static create(a, b, c) {
+      const face2 = new _Face();
+      const e0 = new HalfEdge(a, face2);
+      const e1 = new HalfEdge(b, face2);
+      const e2 = new HalfEdge(c, face2);
+      e0.next = e2.prev = e1;
+      e1.next = e0.prev = e2;
+      e2.next = e1.prev = e0;
+      face2.edge = e0;
+      return face2.compute();
+    }
+    /**
+     * Returns an edge by the given index.
+     *
+     * @private
+     * @param {number} i - The edge index.
+     * @return {HalfEdge} The edge.
+     */
+    getEdge(i) {
+      let edge = this.edge;
+      while (i > 0) {
+        edge = edge.next;
+        i--;
+      }
+      while (i < 0) {
+        edge = edge.prev;
+        i++;
+      }
+      return edge;
+    }
+    /**
+     * Computes all properties of the face.
+     *
+     * @private
+     * @return {Face} A reference to this face.
+     */
+    compute() {
+      const a = this.edge.tail();
+      const b = this.edge.head();
+      const c = this.edge.next.head();
+      _triangle2.set(a.point, b.point, c.point);
+      _triangle2.getNormal(this.normal);
+      _triangle2.getMidpoint(this.midpoint);
+      this.area = _triangle2.getArea();
+      this.constant = this.normal.dot(this.midpoint);
+      return this;
+    }
+    /**
+     * Returns the signed distance from a given point to the plane representation of this face.
+     *
+     * @private
+     * @param {Vector3} point - The point to compute the distance to.
+     * @return {number} The distance.
+     */
+    distanceToPoint(point) {
+      return this.normal.dot(point) - this.constant;
+    }
+  };
+  var HalfEdge = class {
+    /**
+     * Constructs a new half edge.
+     *
+     * @param {VertexNode} vertex - A reference to its destination vertex.
+     * @param {Face} face - A reference to its face.
+     */
+    constructor(vertex2, face2) {
+      this.vertex = vertex2;
+      this.prev = null;
+      this.next = null;
+      this.twin = null;
+      this.face = face2;
+    }
+    /**
+     * Returns the destination vertex.
+     *
+     * @private
+     * @return {VertexNode} The destination vertex.
+     */
+    head() {
+      return this.vertex;
+    }
+    /**
+     * Returns the origin vertex.
+     *
+     * @private
+     * @return {?VertexNode} The destination vertex.
+     */
+    tail() {
+      return this.prev ? this.prev.vertex : null;
+    }
+    /**
+     * Returns the Euclidean length (straight-line length) of the edge.
+     *
+     * @private
+     * @return {number} The edge's length.
+     */
+    length() {
+      const head2 = this.head();
+      const tail = this.tail();
+      if (tail !== null) {
+        return tail.point.distanceTo(head2.point);
+      }
+      return -1;
+    }
+    /**
+     * Returns the square of the Euclidean length (straight-line length) of the edge.
+     *
+     * @private
+     * @return {number} The square of the edge's length.
+     */
+    lengthSquared() {
+      const head2 = this.head();
+      const tail = this.tail();
+      if (tail !== null) {
+        return tail.point.distanceToSquared(head2.point);
+      }
+      return -1;
+    }
+    /**
+     * Sets the twin edge of this half-edge. It also ensures that the twin reference
+     * of the given half-edge is correctly set.
+     *
+     * @private
+     * @param {HalfEdge} edge - The twin edge to set.
+     * @return {HalfEdge} A reference to this edge.
+     */
+    setTwin(edge) {
+      this.twin = edge;
+      edge.twin = this;
+      return this;
+    }
+  };
+  var VertexNode = class {
+    /**
+     * Constructs a new vertex node.
+     *
+     * @param {Vector3} point - A point in 3D space.
+     */
+    constructor(point) {
+      this.point = point;
+      this.prev = null;
+      this.next = null;
+      this.face = null;
+    }
+  };
+  var VertexList = class {
+    /**
+     * Constructs a new vertex list.
+     */
+    constructor() {
+      this.head = null;
+      this.tail = null;
+    }
+    /**
+     * Returns the head reference.
+     *
+     * @private
+     * @return {VertexNode} The head reference.
+     */
+    first() {
+      return this.head;
+    }
+    /**
+     * Returns the tail reference.
+     *
+     * @private
+     * @return {VertexNode} The tail reference.
+     */
+    last() {
+      return this.tail;
+    }
+    /**
+     * Clears the linked list.
+     *
+     * @private
+     * @return {VertexList} A reference to this vertex list.
+     */
+    clear() {
+      this.head = this.tail = null;
+      return this;
+    }
+    /**
+     * Inserts a vertex before a target vertex.
+     *
+     * @private
+     * @param {VertexNode} target - The target.
+     * @param {VertexNode} vertex - The vertex to insert.
+     * @return {VertexList} A reference to this vertex list.
+     */
+    insertBefore(target, vertex2) {
+      vertex2.prev = target.prev;
+      vertex2.next = target;
+      if (vertex2.prev === null) {
+        this.head = vertex2;
+      } else {
+        vertex2.prev.next = vertex2;
+      }
+      target.prev = vertex2;
+      return this;
+    }
+    /**
+     * Inserts a vertex after a target vertex.
+     *
+     * @private
+     * @param {VertexNode} target - The target.
+     * @param {VertexNode} vertex - The vertex to insert.
+     * @return {VertexList} A reference to this vertex list.
+     */
+    insertAfter(target, vertex2) {
+      vertex2.prev = target;
+      vertex2.next = target.next;
+      if (vertex2.next === null) {
+        this.tail = vertex2;
+      } else {
+        vertex2.next.prev = vertex2;
+      }
+      target.next = vertex2;
+      return this;
+    }
+    /**
+     * Appends a vertex to this vertex list.
+     *
+     * @private
+     * @param {VertexNode} vertex - The vertex to append.
+     * @return {VertexList} A reference to this vertex list.
+     */
+    append(vertex2) {
+      if (this.head === null) {
+        this.head = vertex2;
+      } else {
+        this.tail.next = vertex2;
+      }
+      vertex2.prev = this.tail;
+      vertex2.next = null;
+      this.tail = vertex2;
+      return this;
+    }
+    /**
+     * Appends a chain of vertices where the given vertex is the head.
+     *
+     * @private
+     * @param {VertexNode} vertex - The head vertex of a chain of vertices.
+     * @return {VertexList} A reference to this vertex list.
+     */
+    appendChain(vertex2) {
+      if (this.head === null) {
+        this.head = vertex2;
+      } else {
+        this.tail.next = vertex2;
+      }
+      vertex2.prev = this.tail;
+      while (vertex2.next !== null) {
+        vertex2 = vertex2.next;
+      }
+      this.tail = vertex2;
+      return this;
+    }
+    /**
+     * Removes a vertex from the linked list.
+     *
+     * @private
+     * @param {VertexNode} vertex - The vertex to remove.
+     * @return {VertexList} A reference to this vertex list.
+     */
+    remove(vertex2) {
+      if (vertex2.prev === null) {
+        this.head = vertex2.next;
+      } else {
+        vertex2.prev.next = vertex2.next;
+      }
+      if (vertex2.next === null) {
+        this.tail = vertex2.prev;
+      } else {
+        vertex2.next.prev = vertex2.prev;
+      }
+      return this;
+    }
+    /**
+     * Removes a sublist of vertices from the linked list.
+     *
+     * @private
+     * @param {VertexNode} a - The head of the sublist.
+     * @param {VertexNode} b - The tail of the sublist.
+     * @return {VertexList} A reference to this vertex list.
+     */
+    removeSubList(a, b) {
+      if (a.prev === null) {
+        this.head = b.next;
+      } else {
+        a.prev.next = b.next;
+      }
+      if (b.next === null) {
+        this.tail = a.prev;
+      } else {
+        b.next.prev = a.prev;
+      }
+      return this;
+    }
+    /**
+     * Returns `true` if the linked list is empty.
+     *
+     * @private
+     * @return {boolean} Whether the linked list is empty or not.
+     */
+    isEmpty() {
+      return this.head === null;
+    }
+  };
+
+  // node_modules/three/examples/jsm/geometries/ConvexGeometry.js
+  var ConvexGeometry = class extends BufferGeometry {
+    /**
+     * Constructs a new convex geometry.
+     *
+     * @param {Array<Vector3>} points - An array of points in 3D space which should be enclosed by the convex hull.
+     */
+    constructor(points = []) {
+      super();
+      const vertices = [];
+      const normals = [];
+      const convexHull = new ConvexHull().setFromPoints(points);
+      const faces = convexHull.faces;
+      for (let i = 0; i < faces.length; i++) {
+        const face2 = faces[i];
+        let edge = face2.edge;
+        do {
+          const point = edge.head().point;
+          vertices.push(point.x, point.y, point.z);
+          normals.push(face2.normal.x, face2.normal.y, face2.normal.z);
+          edge = edge.next;
+        } while (edge !== face2.edge);
+      }
+      this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+      this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
+    }
+  };
+
+  // node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+  function mergeGeometries(geometries, useGroups = false) {
+    const isIndexed = geometries[0].index !== null;
+    const attributesUsed = new Set(Object.keys(geometries[0].attributes));
+    const morphAttributesUsed = new Set(Object.keys(geometries[0].morphAttributes));
+    const attributes = {};
+    const morphAttributes = {};
+    const morphTargetsRelative = geometries[0].morphTargetsRelative;
+    const mergedGeometry = new BufferGeometry();
+    let offset = 0;
+    for (let i = 0; i < geometries.length; ++i) {
+      const geometry = geometries[i];
+      let attributesCount = 0;
+      if (isIndexed !== (geometry.index !== null)) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.");
+        return null;
+      }
+      for (const name in geometry.attributes) {
+        if (!attributesUsed.has(name)) {
+          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + '. All geometries must have compatible attributes; make sure "' + name + '" attribute exists among all geometries, or in none of them.');
+          return null;
+        }
+        if (attributes[name] === void 0) attributes[name] = [];
+        attributes[name].push(geometry.attributes[name]);
+        attributesCount++;
+      }
+      if (attributesCount !== attributesUsed.size) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". Make sure all geometries have the same number of attributes.");
+        return null;
+      }
+      if (morphTargetsRelative !== geometry.morphTargetsRelative) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". .morphTargetsRelative must be consistent throughout all geometries.");
+        return null;
+      }
+      for (const name in geometry.morphAttributes) {
+        if (!morphAttributesUsed.has(name)) {
+          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ".  .morphAttributes must be consistent throughout all geometries.");
+          return null;
+        }
+        if (morphAttributes[name] === void 0) morphAttributes[name] = [];
+        morphAttributes[name].push(geometry.morphAttributes[name]);
+      }
+      if (useGroups) {
+        let count;
+        if (isIndexed) {
+          count = geometry.index.count;
+        } else if (geometry.attributes.position !== void 0) {
+          count = geometry.attributes.position.count;
+        } else {
+          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". The geometry must have either an index or a position attribute");
+          return null;
+        }
+        mergedGeometry.addGroup(offset, count, i);
+        offset += count;
+      }
+    }
+    if (isIndexed) {
+      let indexOffset = 0;
+      const mergedIndex = [];
+      for (let i = 0; i < geometries.length; ++i) {
+        const index = geometries[i].index;
+        for (let j = 0; j < index.count; ++j) {
+          mergedIndex.push(index.getX(j) + indexOffset);
+        }
+        indexOffset += geometries[i].attributes.position.count;
+      }
+      mergedGeometry.setIndex(mergedIndex);
+    }
+    for (const name in attributes) {
+      const mergedAttribute = mergeAttributes(attributes[name]);
+      if (!mergedAttribute) {
+        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " attribute.");
+        return null;
+      }
+      mergedGeometry.setAttribute(name, mergedAttribute);
+    }
+    for (const name in morphAttributes) {
+      const numMorphTargets = morphAttributes[name][0].length;
+      if (numMorphTargets === 0) continue;
+      mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
+      mergedGeometry.morphAttributes[name] = [];
+      for (let i = 0; i < numMorphTargets; ++i) {
+        const morphAttributesToMerge = [];
+        for (let j = 0; j < morphAttributes[name].length; ++j) {
+          morphAttributesToMerge.push(morphAttributes[name][j][i]);
+        }
+        const mergedMorphAttribute = mergeAttributes(morphAttributesToMerge);
+        if (!mergedMorphAttribute) {
+          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " morphAttribute.");
+          return null;
+        }
+        mergedGeometry.morphAttributes[name].push(mergedMorphAttribute);
+      }
+    }
+    return mergedGeometry;
   }
-  function runGame(js, name, require2) {
-    stopGame();
-    current = { name, owner: { entities: /* @__PURE__ */ new Set(), systems: /* @__PURE__ */ new Set() }, undo: [] };
-    const meta = {
-      url: `punto://features/${name}.ts`,
-      hot: { data: {}, accept() {
-      }, prune() {
-      }, dispose() {
-      } }
-    };
-    const owner2 = current.owner;
-    withOwner(owner2, () => new Function("require", "exports", "__meta", js)(require2, {}, meta));
-    console.log(`[live] running ${name}: ${owner2.entities.size} entities, ${owner2.systems.size} systems`);
+  function mergeAttributes(attributes) {
+    let TypedArray;
+    let itemSize;
+    let normalized;
+    let gpuType = -1;
+    let arrayLength = 0;
+    for (let i = 0; i < attributes.length; ++i) {
+      const attribute = attributes[i];
+      if (TypedArray === void 0) TypedArray = attribute.array.constructor;
+      if (TypedArray !== attribute.array.constructor) {
+        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.");
+        return null;
+      }
+      if (itemSize === void 0) itemSize = attribute.itemSize;
+      if (itemSize !== attribute.itemSize) {
+        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.");
+        return null;
+      }
+      if (normalized === void 0) normalized = attribute.normalized;
+      if (normalized !== attribute.normalized) {
+        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.");
+        return null;
+      }
+      if (gpuType === -1) gpuType = attribute.gpuType;
+      if (gpuType !== attribute.gpuType) {
+        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.");
+        return null;
+      }
+      arrayLength += attribute.count * itemSize;
+    }
+    const array = new TypedArray(arrayLength);
+    const result = new BufferAttribute(array, itemSize, normalized);
+    let offset = 0;
+    for (let i = 0; i < attributes.length; ++i) {
+      const attribute = attributes[i];
+      if (attribute.isInterleavedBufferAttribute) {
+        const tupleOffset = offset / itemSize;
+        for (let j = 0, l = attribute.count; j < l; j++) {
+          for (let c = 0; c < itemSize; c++) {
+            const value = attribute.getComponent(j, c);
+            result.setComponent(j + tupleOffset, c, value);
+          }
+        }
+      } else {
+        array.set(attribute.array, offset);
+      }
+      offset += attribute.count * itemSize;
+    }
+    if (gpuType !== void 0) {
+      result.gpuType = gpuType;
+    }
+    return result;
+  }
+  function mergeVertices(geometry, tolerance = 1e-4) {
+    tolerance = Math.max(tolerance, Number.EPSILON);
+    const hashToIndex = {};
+    const indices = geometry.getIndex();
+    const positions = geometry.getAttribute("position");
+    const vertexCount = indices ? indices.count : positions.count;
+    let nextIndex = 0;
+    const attributeNames = Object.keys(geometry.attributes);
+    const tmpAttributes = {};
+    const tmpMorphAttributes = {};
+    const newIndices = [];
+    const getters = ["getX", "getY", "getZ", "getW"];
+    const setters = ["setX", "setY", "setZ", "setW"];
+    for (let i = 0, l = attributeNames.length; i < l; i++) {
+      const name = attributeNames[i];
+      const attr = geometry.attributes[name];
+      tmpAttributes[name] = new attr.constructor(
+        new attr.array.constructor(attr.count * attr.itemSize),
+        attr.itemSize,
+        attr.normalized
+      );
+      const morphAttributes = geometry.morphAttributes[name];
+      if (morphAttributes) {
+        if (!tmpMorphAttributes[name]) tmpMorphAttributes[name] = [];
+        morphAttributes.forEach((morphAttr, i2) => {
+          const array = new morphAttr.array.constructor(morphAttr.count * morphAttr.itemSize);
+          tmpMorphAttributes[name][i2] = new morphAttr.constructor(array, morphAttr.itemSize, morphAttr.normalized);
+        });
+      }
+    }
+    const halfTolerance = tolerance * 0.5;
+    const exponent = Math.log10(1 / tolerance);
+    const hashMultiplier = Math.pow(10, exponent);
+    const hashAdditive = halfTolerance * hashMultiplier;
+    for (let i = 0; i < vertexCount; i++) {
+      const index = indices ? indices.getX(i) : i;
+      let hash = "";
+      for (let j = 0, l = attributeNames.length; j < l; j++) {
+        const name = attributeNames[j];
+        const attribute = geometry.getAttribute(name);
+        const itemSize = attribute.itemSize;
+        for (let k = 0; k < itemSize; k++) {
+          hash += `${~~(attribute[getters[k]](index) * hashMultiplier + hashAdditive)},`;
+        }
+      }
+      if (hash in hashToIndex) {
+        newIndices.push(hashToIndex[hash]);
+      } else {
+        for (let j = 0, l = attributeNames.length; j < l; j++) {
+          const name = attributeNames[j];
+          const attribute = geometry.getAttribute(name);
+          const morphAttributes = geometry.morphAttributes[name];
+          const itemSize = attribute.itemSize;
+          const newArray = tmpAttributes[name];
+          const newMorphArrays = tmpMorphAttributes[name];
+          for (let k = 0; k < itemSize; k++) {
+            const getterFunc = getters[k];
+            const setterFunc = setters[k];
+            newArray[setterFunc](nextIndex, attribute[getterFunc](index));
+            if (morphAttributes) {
+              for (let m = 0, ml = morphAttributes.length; m < ml; m++) {
+                newMorphArrays[m][setterFunc](nextIndex, morphAttributes[m][getterFunc](index));
+              }
+            }
+          }
+        }
+        hashToIndex[hash] = nextIndex;
+        newIndices.push(nextIndex);
+        nextIndex++;
+      }
+    }
+    const result = geometry.clone();
+    for (const name in geometry.attributes) {
+      const tmpAttribute = tmpAttributes[name];
+      result.setAttribute(name, new tmpAttribute.constructor(
+        tmpAttribute.array.slice(0, nextIndex * tmpAttribute.itemSize),
+        tmpAttribute.itemSize,
+        tmpAttribute.normalized
+      ));
+      if (!(name in tmpMorphAttributes)) continue;
+      for (let j = 0; j < tmpMorphAttributes[name].length; j++) {
+        const tmpMorphAttribute = tmpMorphAttributes[name][j];
+        result.morphAttributes[name][j] = new tmpMorphAttribute.constructor(
+          tmpMorphAttribute.array.slice(0, nextIndex * tmpMorphAttribute.itemSize),
+          tmpMorphAttribute.itemSize,
+          tmpMorphAttribute.normalized
+        );
+      }
+    }
+    result.setIndex(newIndices);
+    return result;
   }
 
-  // src/host/mirror.ts
-  var sent = /* @__PURE__ */ new Map();
-  var nextId2 = 1;
-  var _p = new Vector3();
-  var _q = new Quaternion();
-  var _s = new Vector3();
-  var _m2 = new Matrix4();
-  function floats(a, size) {
-    const n = a.count;
-    const out = new Float32Array(n * size);
-    for (let i = 0; i < n; i++) {
-      out[i * size] = a.getX(i);
-      if (size > 1) out[i * size + 1] = a.getY(i);
-      if (size > 2) out[i * size + 2] = a.getZ(i);
-      if (size > 3) out[i * size + 3] = a.itemSize > 3 ? a.getW(i) : 1;
+  // src/punto/style/figures/costumes/library.js
+  function library(FIG2) {
+    const {
+      makeFigure: makeFigure2,
+      defineCostume: defineCostume2,
+      setFace: setFace2,
+      wear: wear2,
+      COSTUMES: COSTUMES2,
+      FACES: FACES2,
+      dress: dress2,
+      ears: ears2,
+      alias: alias2,
+      ALIASES: ALIASES2,
+      lookAtPoint: lookAtPoint2,
+      clampJoints: clampJoints2,
+      shirt: shirt2,
+      pants: pants2,
+      boots: boots2,
+      skin: skin2,
+      beltColor: beltColor2,
+      coat: coat2,
+      vest: vest2,
+      skirt: skirt2,
+      sleeves: sleeves2,
+      gloves: gloves2,
+      apron: apron2,
+      scarf: scarf2,
+      pads: pads2,
+      kneepads: kneepads2,
+      stripes: stripes2,
+      hat: hat2,
+      helmet: helmet2,
+      hair: hair2,
+      lashes: lashes2,
+      beard: beard2,
+      mustache: mustache2,
+      mask: mask2,
+      glasses: glasses2,
+      badge: badge2,
+      item: item2,
+      pouch: pouch2,
+      face: face2,
+      walk: walk2,
+      ANCHORS: ANCHORS2,
+      ITEMS: ITEMS2,
+      NAMED: NAMED2
+    } = FIG2;
+    const C = (name, ...wear3) => defineCostume2(name, { wear: wear3 });
+    const HAIR_BLOND = 14266986, HAIR_BLACK = 2827296, HAIR_GINGER = 12608814, HAIR_GREY = 12172480;
+    C(
+      "\u043F\u043E\u0436\u0430\u0440\u043D\u044B\u0439",
+      shirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      coat2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439", closed: true }),
+      stripes2({ on: "\u043F\u0430\u043B\u044C\u0442\u043E", color: "\u0436\u0451\u043B\u0442\u044B\u0439" }),
+      helmet2({ shape: "\u043A\u0443\u043F\u043E\u043B", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439", brim: "\u0441\u0437\u0430\u0434\u0438" }),
+      gloves2({ color: "\u0436\u0451\u043B\u0442\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0442\u043E\u043F\u043E\u0440"),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0431\u0430\u043B\u043B\u043E\u043D"),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u0440\u0430\u0446\u0438\u044F")
+    );
+    C(
+      "\u043C\u0435\u0434\u0441\u0435\u0441\u0442\u0440\u0430",
+      shirt2({ color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439" }),
+      pants2({ color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439" }),
+      boots2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      coat2({ color: "\u0431\u0435\u043B\u044B\u0439", closed: true }),
+      hat2({ shape: "\u0448\u0430\u043F\u043E\u0447\u043A\u0430", color: "\u0431\u0435\u043B\u044B\u0439" }),
+      hair2({ style: "\u043A\u0430\u0440\u0435", color: HAIR_BLOND }),
+      lashes2(),
+      badge2("\u0448\u0430\u043F\u043E\u0447\u043A\u0430" in {} ? "\u043B\u043E\u0431" : "\u0433\u0440\u0443\u0434\u044C \u0441\u043F\u0440\u0430\u0432\u0430", { shape: "\u043A\u0440\u0443\u0433", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439", size: "\u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043F\u043B\u0430\u043D\u0448\u0435\u0442")
+    );
+    C(
+      "\u043F\u043E\u043B\u0438\u0446\u0435\u0439\u0441\u043A\u0438\u0439",
+      shirt2({ color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      beltColor2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      vest2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439", closed: true }),
+      stripes2({ on: "\u0436\u0438\u043B\u0435\u0442", color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" }),
+      hat2({ shape: "\u0444\u0443\u0440\u0430\u0436\u043A\u0430", color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430", { shape: "\u0437\u0432\u0435\u0437\u0434\u0430", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0434\u0443\u0431\u0438\u043D\u043A\u0430"),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u0440\u0430\u0446\u0438\u044F"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0444\u043E\u043D\u0430\u0440\u0438\u043A")
+    );
+    C(
+      "\u0432\u043E\u0434\u043E\u043B\u0430\u0437",
+      shirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      sleeves2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      stripes2({ on: "\u0442\u043E\u0440\u0441", color: "\u0436\u0451\u043B\u0442\u044B\u0439" }),
+      gloves2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      helmet2({ shape: "\u0441\u0444\u0435\u0440\u0430", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439", visor: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439" }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0431\u0430\u043B\u043B\u043E\u043D"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0444\u043E\u043D\u0430\u0440\u0438\u043A")
+    );
+    C(
+      "\u043F\u043E\u0447\u0442\u0430\u043B\u044C\u043E\u043D",
+      shirt2({ color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      hat2({ shape: "\u0444\u0443\u0440\u0430\u0436\u043A\u0430", color: "\u0441\u0438\u043D\u0438\u0439" }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0441\u0443\u043C\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 \u043F\u043B\u0435\u0447\u043E", { color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430", { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: "\u0436\u0451\u043B\u0442\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0441\u0432\u0438\u0442\u043E\u043A", { color: "\u0431\u0435\u043B\u044B\u0439" })
+    );
+    C(
+      "\u0443\u0447\u0438\u0442\u0435\u043B\u044C",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      boots2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      vest2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      glasses2({ type: "\u043E\u0431\u044B\u0447\u043D\u044B\u0435" }),
+      item2("\u0448\u0435\u044F", "\u0433\u0430\u043B\u0441\u0442\u0443\u043A", { color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0443\u043A\u0430\u0437\u043A\u0430"),
+      hair2({ style: "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435", color: HAIR_GREY })
+    );
+    C(
+      "\u0443\u0447\u0438\u0442\u0435\u043B\u044C\u043D\u0438\u0446\u0430",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      dress2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439", hem: "\u043A\u043E\u043B\u0435\u043D\u043E" }),
+      hair2({ style: "\u043F\u0443\u0447\u043E\u043A", color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      lashes2(),
+      glasses2({ type: "\u043E\u0431\u044B\u0447\u043D\u044B\u0435" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043A\u043D\u0438\u0433\u0430" in {} ? "\u0443\u043A\u0430\u0437\u043A\u0430" : "\u0443\u043A\u0430\u0437\u043A\u0430"),
+      boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" })
+    );
+    C("\u043F\u0440\u043E\u0434\u0430\u0432\u0435\u0446", shirt2({ color: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }), apron2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }), hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }), badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043F\u0440\u0430\u0432\u0430", { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: "\u0431\u0435\u043B\u044B\u0439" }));
+    C(
+      "\u043E\u0444\u0438\u0446\u0438\u0430\u043D\u0442",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      vest2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u0448\u0435\u044F", "\u0431\u0430\u0431\u043E\u0447\u043A\u0430"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043F\u043E\u0434\u043D\u043E\u0441"),
+      hair2({ style: "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435", color: HAIR_BLACK })
+    );
+    C(
+      "\u043E\u0444\u0438\u0446\u0438\u0430\u043D\u0442\u043A\u0430",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      dress2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439", hem: "\u043A\u043E\u043B\u0435\u043D\u043E" }),
+      apron2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      hair2({ style: "\u0445\u0432\u043E\u0441\u0442", color: HAIR_GINGER }),
+      lashes2(),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043F\u043E\u0434\u043D\u043E\u0441")
+    );
+    C(
+      "\u043F\u0438\u043B\u043E\u0442",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      coat2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439", hem: "\u0431\u0435\u0434\u0440\u043E", closed: true }),
+      hat2({ shape: "\u0444\u0443\u0440\u0430\u0436\u043A\u0430", color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430", { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      item2("\u0448\u0435\u044F", "\u0433\u0430\u043B\u0441\u0442\u0443\u043A", { color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0447\u0435\u043C\u043E\u0434\u0430\u043D", { color: "\u0447\u0451\u0440\u043D\u044B\u0439" })
+    );
+    C(
+      "\u0441\u0442\u044E\u0430\u0440\u0434\u0435\u0441\u0441\u0430",
+      dress2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439", hem: "\u043A\u043E\u043B\u0435\u043D\u043E" }),
+      scarf2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      hat2({ shape: "\u0448\u0430\u043F\u043E\u0447\u043A\u0430", color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      hair2({ style: "\u043F\u0443\u0447\u043E\u043A", color: HAIR_BLOND }),
+      lashes2(),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430", { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439", size: "\u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439" }),
+      boots2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" })
+    );
+    C(
+      "\u043C\u043E\u0440\u044F\u043A",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      stripes2({ on: "\u0442\u043E\u0440\u0441", color: "\u0441\u0438\u043D\u0438\u0439" }),
+      hat2({ shape: "\u0431\u0435\u0441\u043A\u043E\u0437\u044B\u0440\u043A\u0430", color: "\u0431\u0435\u043B\u044B\u0439", band: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      item2("\u0448\u0435\u044F", "\u0433\u0430\u043B\u0441\u0442\u0443\u043A", { color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" })
+    );
+    C(
+      "\u043A\u0430\u043F\u0438\u0442\u0430\u043D",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pants2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      coat2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439", cuff: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439", hem: "\u0431\u0435\u0434\u0440\u043E", closed: true }),
+      hat2({ shape: "\u0444\u0443\u0440\u0430\u0436\u043A\u0430", color: "\u0431\u0435\u043B\u044B\u0439" }),
+      beard2({ color: HAIR_GREY }),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430", { shape: "\u0437\u0432\u0435\u0437\u0434\u0430", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      item2("\u0433\u0440\u0443\u0434\u044C", "\u0431\u0438\u043D\u043E\u043A\u043B\u044C")
+    );
+    C("\u0442\u0430\u043A\u0441\u0438\u0441\u0442", shirt2({ color: "\u0436\u0451\u043B\u0442\u044B\u0439" }), pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }), hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u0447\u0451\u0440\u043D\u044B\u0439" }), vest2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }), glasses2({ type: "\u0442\u0451\u043C\u043D\u044B\u0435" }), mustache2({ color: HAIR_BLACK }));
+    C(
+      "\u0441\u0430\u0434\u043E\u0432\u043D\u0438\u043A",
+      shirt2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      boots2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      apron2({ color: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      hat2({ shape: "\u0448\u043B\u044F\u043F\u0430", color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      gloves2({ color: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043B\u043E\u043F\u0430\u0442\u0430")
+    );
+    C(
+      "\u0441\u0430\u043D\u0442\u0435\u0445\u043D\u0438\u043A",
+      shirt2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      pants2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      mustache2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0433\u0430\u0435\u0447\u043D\u044B\u0439 \u043A\u043B\u044E\u0447"),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u0441\u0443\u043C\u043A\u0430", { color: "\u0447\u0451\u0440\u043D\u044B\u0439" })
+    );
+    C(
+      "\u0432\u0435\u0442\u0435\u0440\u0438\u043D\u0430\u0440",
+      shirt2({ color: "\u0431\u0438\u0440\u044E\u0437\u043E\u0432\u044B\u0439" }),
+      pants2({ color: "\u0431\u0438\u0440\u044E\u0437\u043E\u0432\u044B\u0439" }),
+      coat2({ color: "\u0431\u0435\u043B\u044B\u0439", hem: "\u0431\u0435\u0434\u0440\u043E" }),
+      hair2({ style: "\u0445\u0432\u043E\u0441\u0442", color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      lashes2(),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430", { shape: "\u043A\u0440\u0443\u0433", color: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439", size: "\u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043F\u043B\u0430\u043D\u0448\u0435\u0442")
+    );
+    C("\u0441\u0443\u0434\u044C\u044F", shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }), coat2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439", hem: "\u043F\u043E\u043B", closed: true }), glasses2({ type: "\u043E\u0431\u044B\u0447\u043D\u044B\u0435" }), hair2({ style: "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435", color: HAIR_GREY }), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043C\u043E\u043B\u043E\u0442\u043E\u043A", { color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }));
+    C(
+      "\u0431\u0438\u0431\u043B\u0438\u043E\u0442\u0435\u043A\u0430\u0440\u044C",
+      shirt2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      coat2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439", hem: "\u0431\u0435\u0434\u0440\u043E" }),
+      glasses2({ type: "\u043E\u0431\u044B\u0447\u043D\u044B\u0435" }),
+      hair2({ style: "\u043F\u0443\u0447\u043E\u043A", color: HAIR_GREY }),
+      lashes2(),
+      dress2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439", hem: "\u0433\u043E\u043B\u0435\u043D\u044C" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0441\u0432\u0438\u0442\u043E\u043A")
+    );
+    C(
+      "\u0448\u0430\u0445\u0442\u0451\u0440",
+      shirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }),
+      helmet2({ shape: "\u043A\u0443\u043F\u043E\u043B", color: "\u0436\u0451\u043B\u0442\u044B\u0439" }),
+      stripes2({ on: "\u0442\u043E\u0440\u0441", color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      gloves2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043A\u0438\u0440\u043A\u0430"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043B\u0435\u0432\u0430", "\u0444\u043E\u043D\u0430\u0440\u044C")
+    );
+    C(
+      "\u043B\u0435\u0441\u043E\u0440\u0443\u0431",
+      shirt2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      pants2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      boots2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      beard2({ color: HAIR_GINGER }),
+      hat2({ shape: "\u0448\u0430\u043F\u043A\u0430", color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439", band: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      vest2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0442\u043E\u043F\u043E\u0440")
+    );
+    C(
+      "\u0440\u044B\u0431\u0430\u043A",
+      shirt2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      boots2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      vest2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      hat2({ shape: "\u0448\u043B\u044F\u043F\u0430", color: "\u0441\u0432\u0435\u0442\u043B\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      beard2({ color: HAIR_GREY }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0443\u0434\u043E\u0447\u043A\u0430"),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u0441\u0443\u043C\u043A\u0430")
+    );
+    C("\u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444", shirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }), vest2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }), hat2({ shape: "\u0431\u0435\u0440\u0435\u0442", color: "\u0447\u0451\u0440\u043D\u044B\u0439" }), item2("\u0433\u0440\u0443\u0434\u044C", "\u0444\u043E\u0442\u043E\u0430\u043F\u043F\u0430\u0440\u0430\u0442"), glasses2({ type: "\u043E\u0431\u044B\u0447\u043D\u044B\u0435" }));
+    C("\u0436\u0443\u0440\u043D\u0430\u043B\u0438\u0441\u0442", shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }), coat2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439", hem: "\u0431\u0435\u0434\u0440\u043E" }), hair2({ style: "\u043A\u0430\u0440\u0435", color: HAIR_BLACK }), lashes2(), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D"), item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u0441\u0443\u043C\u043A\u0430"));
+    C("\u0443\u0431\u043E\u0440\u0449\u0438\u043A", shirt2({ color: "\u0441\u0438\u043D\u0438\u0439" }), pants2({ color: "\u0441\u0438\u043D\u0438\u0439" }), apron2({ color: "\u0441\u0435\u0440\u044B\u0439" }), hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u0441\u0438\u043D\u0438\u0439" }), gloves2({ color: "\u0436\u0451\u043B\u0442\u044B\u0439" }), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043C\u0435\u0442\u043B\u0430"));
+    C(
+      "\u043E\u0445\u0440\u0430\u043D\u043D\u0438\u043A",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      coat2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439", hem: "\u0431\u0435\u0434\u0440\u043E" }),
+      glasses2({ type: "\u0442\u0451\u043C\u043D\u044B\u0435" }),
+      item2("\u0448\u0435\u044F", "\u0433\u0430\u043B\u0441\u0442\u0443\u043A", { color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u0440\u0430\u0446\u0438\u044F"),
+      hair2({ style: "\u043B\u044B\u0441\u044B\u0439" }),
+      face2("\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439")
+    );
+    C("\u0434\u0435\u0442\u0435\u043A\u0442\u0438\u0432", shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }), coat2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439", hem: "\u043A\u043E\u043B\u0435\u043D\u043E", closed: true }), hat2({ shape: "\u0448\u043B\u044F\u043F\u0430", color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043B\u0443\u043F\u0430"), mustache2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }));
+    C(
+      "\u043C\u0435\u0445\u0430\u043D\u0438\u043A",
+      shirt2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      pants2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      gloves2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      badge2("\u0436\u0438\u0432\u043E\u0442", { shape: "\u0437\u0430\u043F\u043B\u0430\u0442\u043A\u0430", color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0433\u0430\u0435\u0447\u043D\u044B\u0439 \u043A\u043B\u044E\u0447"),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u043A\u043B\u044E\u0447\u0438")
+    );
+    C(
+      "\u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0438\u0441\u0442",
+      shirt2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      coat2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439", hem: "\u0431\u0435\u0434\u0440\u043E", closed: true }),
+      glasses2({ type: "\u043E\u0431\u044B\u0447\u043D\u044B\u0435" }),
+      hat2({ shape: "\u043D\u0430\u0443\u0448\u043D\u0438\u043A\u0438", color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0442\u0435\u043B\u0435\u0444\u043E\u043D")
+    );
+    C("\u043A\u043E\u043D\u0434\u0438\u0442\u0435\u0440", shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }), apron2({ color: "\u0440\u043E\u0437\u043E\u0432\u044B\u0439" }), hat2({ shape: "\u043F\u043E\u0432\u0430\u0440\u0441\u043A\u043E\u0439 \u043A\u043E\u043B\u043F\u0430\u043A", color: "\u0431\u0435\u043B\u044B\u0439" }), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043F\u043E\u043B\u043E\u0432\u043D\u0438\u043A"), item2("\u0448\u0435\u044F", "\u0431\u0430\u0431\u043E\u0447\u043A\u0430", { color: "\u0440\u043E\u0437\u043E\u0432\u044B\u0439" }));
+    C(
+      "\u0444\u0435\u0440\u043C\u0435\u0440",
+      shirt2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      boots2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      vest2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      sleeves2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      scarf2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      hat2({ shape: "\u0448\u043B\u044F\u043F\u0430", color: "\u0441\u0432\u0435\u0442\u043B\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439", band: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0432\u0438\u043B\u044B")
+    );
+    C(
+      "\u043F\u0447\u0435\u043B\u043E\u0432\u043E\u0434",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pants2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      coat2({ color: "\u0431\u0435\u043B\u044B\u0439", closed: true }),
+      sleeves2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      gloves2({ color: "\u0441\u0432\u0435\u0442\u043B\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      hat2({ shape: "\u0448\u043B\u044F\u043F\u0430", color: "\u0431\u0435\u043B\u044B\u0439", band: "\u0441\u0435\u0440\u044B\u0439", veil: true }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0444\u043E\u043D\u0430\u0440\u044C")
+    );
+    C(
+      "\u0433\u043D\u043E\u043C",
+      shirt2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      vest2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439", closed: true }),
+      hat2({ shape: "\u043A\u043E\u043B\u043F\u0430\u043A", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439", band: "\u0431\u0435\u043B\u044B\u0439" }),
+      beard2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      mustache2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043A\u0438\u0440\u043A\u0430"),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0440\u044E\u043A\u0437\u0430\u043A"),
+      { scale: 0.8 }
+    );
+    C(
+      "\u043A\u043E\u0440\u043E\u043B\u044C",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      beltColor2({ color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      coat2({ color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439", cuff: "\u0431\u0435\u043B\u044B\u0439", hem: "\u043F\u043E\u043B" }),
+      pads2({ color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      hat2({ shape: "\u043A\u043E\u0440\u043E\u043D\u0430", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      beard2({ color: HAIR_GREY }),
+      mustache2({ color: HAIR_GREY }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0441\u043A\u0438\u043F\u0435\u0442\u0440")
+    );
+    C(
+      "\u043A\u043E\u0440\u043E\u043B\u0435\u0432\u0430",
+      dress2({ color: "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439" }),
+      coat2({ color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439", cuff: "\u0431\u0435\u043B\u044B\u0439", hem: "\u043F\u043E\u043B" }),
+      hat2({ shape: "\u043A\u043E\u0440\u043E\u043D\u0430", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      hair2({ style: "\u043F\u0443\u0447\u043E\u043A", color: HAIR_GINGER }),
+      lashes2(),
+      item2("\u0448\u0435\u044F", "\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0441\u043A\u0438\u043F\u0435\u0442\u0440")
+    );
+    C(
+      "\u043F\u0440\u0438\u043D\u0446\u0435\u0441\u0441\u0430",
+      dress2({ color: "\u0440\u043E\u0437\u043E\u0432\u044B\u0439" }),
+      gloves2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      hair2({ style: "\u0434\u043B\u0438\u043D\u043D\u044B\u0435", color: HAIR_BLOND }),
+      lashes2(),
+      hat2({ shape: "\u0434\u0438\u0430\u0434\u0435\u043C\u0430", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      item2("\u0448\u0435\u044F", "\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D")
+    );
+    C(
+      "\u043F\u0440\u0438\u043D\u0446",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pants2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      boots2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      vest2({ color: "\u0441\u0438\u043D\u0438\u0439", closed: true }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u043F\u043B\u0430\u0449", { color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      hat2({ shape: "\u0434\u0438\u0430\u0434\u0435\u043C\u0430", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u043D\u043E\u0436\u043D\u044B"),
+      hair2({ style: "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435", color: HAIR_BLOND })
+    );
+    C(
+      "\u0448\u0443\u0442",
+      shirt2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      pants2({ color: "\u0436\u0451\u043B\u0442\u044B\u0439" }),
+      vest2({ color: "\u0436\u0451\u043B\u0442\u044B\u0439", closed: true }),
+      hat2({ shape: "\u043A\u043E\u043B\u043F\u0430\u043A", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439", band: "\u0436\u0451\u043B\u0442\u044B\u0439" }),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043F\u0440\u0430\u0432\u0430", { shape: "\u043A\u0440\u0443\u0433", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430", { shape: "\u043A\u0440\u0443\u0433", color: "\u0441\u0438\u043D\u0438\u0439" }),
+      face2("\u0440\u0430\u0434\u043E\u0441\u0442\u044C")
+    );
+    C(
+      "\u0432\u0435\u0434\u044C\u043C\u0430",
+      dress2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      hat2({ shape: "\u043A\u043E\u043D\u0443\u0441", color: "\u0447\u0451\u0440\u043D\u044B\u0439", band: "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439" }),
+      hair2({ style: "\u0434\u043B\u0438\u043D\u043D\u044B\u0435", color: HAIR_BLACK }),
+      lashes2(),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043C\u0435\u0442\u043B\u0430"),
+      skin2({ color: 13031848 }),
+      item2("\u0448\u0435\u044F", "\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D", { color: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439" })
+    );
+    C(
+      "\u043D\u0435\u043A\u0440\u043E\u043C\u0430\u043D\u0442",
+      coat2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439", cuff: "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439", hem: "\u043F\u043E\u043B", closed: true }),
+      hat2({ shape: "\u043A\u0430\u043F\u044E\u0448\u043E\u043D", color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      face2("\u0447\u0435\u0440\u0435\u043F"),
+      skin2({ color: 14276300 }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043F\u043E\u0441\u043E\u0445", { color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      gloves2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" })
+    );
+    C(
+      "\u043F\u0430\u043B\u0430\u0434\u0438\u043D",
+      helmet2({ shape: "\u0432\u0435\u0434\u0440\u043E", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      vest2({ color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439", closed: true }),
+      pads2({ color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      gloves2({ color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043C\u0435\u0447"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043B\u0435\u0432\u0430", "\u0449\u0438\u0442", { color: "\u0431\u0435\u043B\u044B\u0439" }),
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      boots2({ color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" }),
+      badge2("\u0433\u0440\u0443\u0434\u044C", { shape: "\u0437\u0432\u0435\u0437\u0434\u0430", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439", size: "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" })
+    );
+    C(
+      "\u0432\u0430\u0440\u0432\u0430\u0440",
+      skin2({ color: 14263162 }),
+      shirt2({ color: 14263162 }),
+      pants2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      boots2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      beard2({ color: HAIR_GINGER }),
+      hair2({ style: "\u0434\u043B\u0438\u043D\u043D\u044B\u0435", color: HAIR_GINGER }),
+      pads2({ color: "\u0441\u0432\u0435\u0442\u043B\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0442\u043E\u043F\u043E\u0440"),
+      face2("\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439")
+    );
+    C(
+      "\u0434\u0440\u0443\u0438\u0434",
+      coat2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439", hem: "\u043F\u043E\u043B", closed: true }),
+      hat2({ shape: "\u043A\u0430\u043F\u044E\u0448\u043E\u043D", color: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      beard2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043F\u043E\u0441\u043E\u0445"),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u0441\u0443\u043C\u043A\u0430", { color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" })
+    );
+    C("\u043C\u043E\u043D\u0430\u0445", coat2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439", hem: "\u043F\u043E\u043B", closed: true }), hat2({ shape: "\u043A\u0430\u043F\u044E\u0448\u043E\u043D", color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0444\u043E\u043D\u0430\u0440\u044C"), item2("\u0448\u0435\u044F", "\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D", { color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }));
+    C(
+      "\u0430\u043B\u0445\u0438\u043C\u0438\u043A",
+      shirt2({ color: "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439" }),
+      apron2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      glasses2({ type: "\u0437\u0430\u0449\u0438\u0442\u043D\u044B\u0435" }),
+      beard2({ color: HAIR_GREY }),
+      gloves2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u0444\u043B\u044F\u0433\u0430"),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043A\u043D\u0438\u0433\u0430"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0441\u0432\u0438\u0442\u043E\u043A")
+    );
+    C(
+      "\u0440\u044B\u0446\u0430\u0440\u044C \u0442\u044C\u043C\u044B",
+      helmet2({ shape: "\u0432\u0435\u0434\u0440\u043E", color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      vest2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439", closed: true }),
+      pads2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      gloves2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      shirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043C\u0435\u0447", { color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u043F\u043B\u0430\u0449", { color: "\u0447\u0451\u0440\u043D\u044B\u0439" })
+    );
+    C(
+      "\u043E\u0440\u043A",
+      skin2({ color: 8364886 }),
+      shirt2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      pads2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0442\u043E\u043F\u043E\u0440"),
+      hair2({ style: "\u043B\u044B\u0441\u044B\u0439" }),
+      face2("\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439"),
+      beltColor2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" })
+    );
+    C(
+      "\u044D\u043B\u044C\u0444",
+      shirt2({ color: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      pants2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      boots2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      ears2(),
+      hair2({ style: "\u0434\u043B\u0438\u043D\u043D\u044B\u0435", color: HAIR_BLOND }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u043A\u043E\u043B\u0447\u0430\u043D"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043B\u0443\u043A"),
+      vest2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" })
+    );
+    C(
+      "\u043B\u0443\u0447\u043D\u0438\u043A",
+      shirt2({ color: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      pants2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      hat2({ shape: "\u043A\u0430\u043F\u044E\u0448\u043E\u043D", color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u043A\u043E\u043B\u0447\u0430\u043D"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043B\u0443\u043A"),
+      gloves2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" })
+    );
+    C(
+      "\u0444\u0435\u044F",
+      dress2({ color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439", hem: "\u043A\u043E\u043B\u0435\u043D\u043E" }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u043A\u0440\u044B\u043B\u044C\u044F", { color: "\u0431\u0435\u043B\u044B\u0439" }),
+      hair2({ style: "\u0445\u0432\u043E\u0441\u0442", color: HAIR_BLOND }),
+      lashes2(),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043F\u0430\u043B\u043E\u0447\u043A\u0430"),
+      hat2({ shape: "\u0434\u0438\u0430\u0434\u0435\u043C\u0430", color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" }),
+      { scale: 0.75 }
+    );
+    C("\u0430\u043D\u0433\u0435\u043B", dress2({ color: "\u0431\u0435\u043B\u044B\u0439" }), item2("\u0441\u043F\u0438\u043D\u0430", "\u043A\u0440\u044B\u043B\u044C\u044F", { color: "\u0431\u0435\u043B\u044B\u0439" }), hat2({ shape: "\u043D\u0438\u043C\u0431", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }), hair2({ style: "\u043A\u0430\u0440\u0435", color: HAIR_BLOND }), face2("\u0440\u0430\u0434\u043E\u0441\u0442\u044C"));
+    C(
+      "\u0447\u0435\u0440\u0442\u0451\u043D\u043E\u043A",
+      skin2({ color: 14243658 }),
+      shirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      hat2({ shape: "\u0440\u043E\u0436\u043A\u0438", color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u0437\u0430\u0434\u0438", "\u0445\u0432\u043E\u0441\u0442", { color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      hair2({ style: "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435", color: HAIR_BLACK }),
+      face2("\u0440\u0430\u0434\u043E\u0441\u0442\u044C"),
+      { scale: 0.8 }
+    );
+    C(
+      "\u0430\u0440\u0445\u0435\u043E\u043B\u043E\u0433",
+      shirt2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u0441\u0432\u0435\u0442\u043B\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      vest2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      hat2({ shape: "\u0448\u043B\u044F\u043F\u0430", color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0444\u0430\u043A\u0435\u043B"),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u0441\u0443\u043C\u043A\u0430")
+    );
+    C(
+      "\u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u0435\u043B\u044C",
+      shirt2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      hat2({ shape: "\u0448\u043B\u044F\u043F\u0430", color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439", band: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      item2("\u0433\u0440\u0443\u0434\u044C", "\u0431\u0438\u043D\u043E\u043A\u043B\u044C"),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0440\u044E\u043A\u0437\u0430\u043A"),
+      mustache2({ color: HAIR_GINGER })
+    );
+    C(
+      "\u043E\u0445\u043E\u0442\u043D\u0438\u043A",
+      shirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      pants2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      vest2({ color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0440\u044E\u043A\u0437\u0430\u043A", { color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043B\u0443\u043A")
+    );
+    C(
+      "\u0430\u043B\u044C\u043F\u0438\u043D\u0438\u0441\u0442",
+      shirt2({ color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      helmet2({ shape: "\u043A\u0443\u043F\u043E\u043B", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      glasses2({ type: "\u0442\u0451\u043C\u043D\u044B\u0435" }),
+      gloves2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0440\u044E\u043A\u0437\u0430\u043A", { color: "\u0441\u0438\u043D\u0438\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043A\u0438\u0440\u043A\u0430")
+    );
+    C(
+      "\u0442\u0443\u0440\u0438\u0441\u0442",
+      shirt2({ color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439" }),
+      pants2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u0431\u0435\u043B\u044B\u0439" }),
+      item2("\u0433\u0440\u0443\u0434\u044C", "\u0444\u043E\u0442\u043E\u0430\u043F\u043F\u0430\u0440\u0430\u0442"),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0440\u044E\u043A\u0437\u0430\u043A", { color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      glasses2({ type: "\u0442\u0451\u043C\u043D\u044B\u0435" })
+    );
+    C(
+      "\u043F\u0440\u0438\u0448\u0435\u043B\u0435\u0446",
+      skin2({ color: 9425290 }),
+      shirt2({ color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" }),
+      pants2({ color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" }),
+      boots2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      hat2({ shape: "\u0430\u043D\u0442\u0435\u043D\u043A\u0438", color: "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439" }),
+      hair2({ style: "\u043B\u044B\u0441\u044B\u0439" }),
+      face2("\u0443\u0434\u0438\u0432\u043B\u0435\u043D\u0438\u0435")
+    );
+    C(
+      "\u043A\u0438\u0431\u043E\u0440\u0433",
+      shirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      vest2({ color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439", closed: true }),
+      sleeves2({ color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" }),
+      gloves2({ color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" }),
+      glasses2({ type: "\u0442\u0451\u043C\u043D\u044B\u0435" }),
+      hair2({ style: "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435", color: HAIR_BLACK }),
+      face2("\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0431\u043B\u0430\u0441\u0442\u0435\u0440")
+    );
+    C(
+      "\u043A\u043E\u0441\u043C\u043E\u0434\u0435\u0441\u0430\u043D\u0442\u043D\u0438\u043A",
+      helmet2({ shape: "\u0441\u0444\u0435\u0440\u0430", color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439", visor: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      vest2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439", closed: true }),
+      pads2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }),
+      gloves2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      shirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0431\u043B\u0430\u0441\u0442\u0435\u0440"),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0440\u044E\u043A\u0437\u0430\u043A", { color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" })
+    );
+    C(
+      "\u043F\u0438\u043B\u043E\u0442 \u0437\u0432\u0435\u0437\u0434\u043E\u043B\u0451\u0442\u0430",
+      shirt2({ color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      helmet2({ shape: "\u0441\u0444\u0435\u0440\u0430", color: "\u0431\u0435\u043B\u044B\u0439", visor: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439" }),
+      gloves2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      badge2("\u043F\u043B\u0435\u0447\u043E \u0441\u043F\u0440\u0430\u0432\u0430", { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: "\u0441\u0438\u043D\u0438\u0439" }),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430", { shape: "\u0437\u0432\u0435\u0437\u0434\u0430", color: "\u0441\u0438\u043D\u0438\u0439" }),
+      boots2({ color: "\u0431\u0435\u043B\u044B\u0439" })
+    );
+    C("\u0430\u043D\u0434\u0440\u043E\u0438\u0434", skin2({ color: 13489114 }), shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }), pants2({ color: "\u0431\u0435\u043B\u044B\u0439" }), boots2({ color: "\u0441\u0435\u0440\u044B\u0439" }), hair2({ style: "\u043B\u044B\u0441\u044B\u0439" }), badge2("\u043B\u043E\u0431", { shape: "\u043A\u0440\u0443\u0433", color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439", size: "\u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439" }));
+    C(
+      "\u0432\u0430\u043C\u043F\u0438\u0440",
+      skin2({ color: 15262428 }),
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      vest2({ color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439", closed: true }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u043F\u043B\u0430\u0449", { color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0432\u043E\u0440\u043E\u0442\u043D\u0438\u043A", { color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      hair2({ style: "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435", color: HAIR_BLACK }),
+      face2("\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439")
+    );
+    C(
+      "\u043C\u0443\u043C\u0438\u044F",
+      skin2({ color: 14735036 }),
+      shirt2({ color: 14735036 }),
+      pants2({ color: 14735036 }),
+      boots2({ color: 14735036 }),
+      hair2({ style: "\u043B\u044B\u0441\u044B\u0439" }),
+      face2("\u0437\u043E\u043C\u0431\u0438"),
+      walk2("\u043A\u043E\u0432\u044B\u043B\u044F\u0435\u0442"),
+      ...["\u0433\u0440\u0443\u0434\u044C", "\u0436\u0438\u0432\u043E\u0442", "\u0441\u043F\u0438\u043D\u0430", "\u0431\u0435\u0434\u0440\u043E \u0441\u043F\u0440\u0430\u0432\u0430", "\u0431\u0435\u0434\u0440\u043E \u0441\u043B\u0435\u0432\u0430", "\u043A\u043E\u043B\u0435\u043D\u043E \u0441\u043F\u0440\u0430\u0432\u0430", "\u043A\u043E\u043B\u0435\u043D\u043E \u0441\u043B\u0435\u0432\u0430", "\u043B\u043E\u0431"].map((a) => badge2(a, { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: 12168592, size: "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" }))
+    );
+    C(
+      "\u0441\u043A\u0435\u043B\u0435\u0442",
+      skin2({ color: 15855074 }),
+      shirt2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      hair2({ style: "\u043B\u044B\u0441\u044B\u0439" }),
+      face2("\u0447\u0435\u0440\u0435\u043F"),
+      ...["\u0433\u0440\u0443\u0434\u044C", "\u0436\u0438\u0432\u043E\u0442"].map((a) => badge2(a, { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: 15855074, size: "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" })),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043F\u0440\u0430\u0432\u0430", { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: 15855074 }),
+      badge2("\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430", { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: 15855074 })
+    );
+    C(
+      "\u043E\u0431\u043E\u0440\u043E\u0442\u0435\u043D\u044C",
+      skin2({ color: 9071178 }),
+      shirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      pants2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      beard2({ color: 5914672 }),
+      hair2({ style: "\u0434\u043B\u0438\u043D\u043D\u044B\u0435", color: 5914672 }),
+      badge2("\u0433\u0440\u0443\u0434\u044C", { shape: "\u0437\u0430\u043F\u043B\u0430\u0442\u043A\u0430", color: 5914672 }),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u0437\u0430\u0434\u0438", "\u0445\u0432\u043E\u0441\u0442", { color: 5914672 }),
+      face2("\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439")
+    );
+    C("\u043F\u0440\u0438\u0437\u0440\u0430\u043A", dress2({ color: "\u0431\u0435\u043B\u044B\u0439" }), hat2({ shape: "\u043A\u0430\u043F\u044E\u0448\u043E\u043D", color: "\u0431\u0435\u043B\u044B\u0439" }), skin2({ color: 15987436 }), sleeves2({ color: "\u0431\u0435\u043B\u044B\u0439" }), gloves2({ color: "\u0431\u0435\u043B\u044B\u0439" }), face2("\u0443\u0434\u0438\u0432\u043B\u0435\u043D\u0438\u0435"));
+    C("\u0442\u044B\u043A\u0432\u043E\u0433\u043E\u043B\u043E\u0432\u044B\u0439", hat2({ shape: "\u0442\u044B\u043A\u0432\u0430", color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }), shirt2({ color: "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439" }), pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }), item2("\u0441\u043F\u0438\u043D\u0430", "\u043F\u043B\u0430\u0449", { color: "\u0447\u0451\u0440\u043D\u044B\u0439" }), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0444\u043E\u043D\u0430\u0440\u044C"));
+    C("\u0444\u0443\u0442\u0431\u043E\u043B\u0438\u0441\u0442", shirt2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }), pants2({ color: "\u0431\u0435\u043B\u044B\u0439" }), boots2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }), badge2("\u0441\u043F\u0438\u043D\u0430", { shape: "\u043A\u0440\u0443\u0433", color: "\u0431\u0435\u043B\u044B\u0439", size: "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" }), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043C\u044F\u0447"));
+    C(
+      "\u0431\u0430\u0441\u043A\u0435\u0442\u0431\u043E\u043B\u0438\u0441\u0442",
+      shirt2({ color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      boots2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      hat2({ shape: "\u0431\u0430\u043D\u0434\u0430\u043D\u0430", color: "\u0431\u0435\u043B\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043C\u044F\u0447", { color: "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439" }),
+      badge2("\u0433\u0440\u0443\u0434\u044C", { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: "\u0431\u0435\u043B\u044B\u0439" })
+    );
+    C("\u0431\u043E\u043A\u0441\u0451\u0440", shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }), pants2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }), gloves2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439", size: "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" }), hair2({ style: "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435", color: HAIR_BLACK }), face2("\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439"));
+    C("\u0442\u0435\u043D\u043D\u0438\u0441\u0438\u0441\u0442", shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }), pants2({ color: "\u0431\u0435\u043B\u044B\u0439" }), boots2({ color: "\u0431\u0435\u043B\u044B\u0439" }), hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u0431\u0435\u043B\u044B\u0439" }), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0440\u0430\u043A\u0435\u0442\u043A\u0430"));
+    C(
+      "\u0442\u0435\u043D\u043D\u0438\u0441\u0438\u0441\u0442\u043A\u0430",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      skirt2({ color: "\u0431\u0435\u043B\u044B\u0439", hem: "\u0431\u0435\u0434\u0440\u043E" }),
+      boots2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      hat2({ shape: "\u0431\u0430\u043D\u0434\u0430\u043D\u0430", color: "\u0440\u043E\u0437\u043E\u0432\u044B\u0439" }),
+      hair2({ style: "\u0445\u0432\u043E\u0441\u0442", color: HAIR_BLOND }),
+      lashes2(),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0440\u0430\u043A\u0435\u0442\u043A\u0430", { color: "\u0440\u043E\u0437\u043E\u0432\u044B\u0439" })
+    );
+    C(
+      "\u043B\u044B\u0436\u043D\u0438\u043A",
+      shirt2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      sleeves2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      hat2({ shape: "\u0448\u0430\u043F\u043A\u0430", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439", band: "\u0431\u0435\u043B\u044B\u0439" }),
+      glasses2({ type: "\u0437\u0430\u0449\u0438\u0442\u043D\u044B\u0435" }),
+      gloves2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0442\u0440\u043E\u0441\u0442\u044C", { color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043B\u0435\u0432\u0430", "\u0442\u0440\u043E\u0441\u0442\u044C", { color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" })
+    );
+    C("\u0431\u0435\u0433\u0443\u043D", shirt2({ color: "\u0436\u0451\u043B\u0442\u044B\u0439" }), pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }), boots2({ color: "\u0431\u0435\u043B\u044B\u0439" }), hat2({ shape: "\u0431\u0430\u043D\u0434\u0430\u043D\u0430", color: "\u0441\u0438\u043D\u0438\u0439" }), badge2("\u0433\u0440\u0443\u0434\u044C", { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: "\u0431\u0435\u043B\u044B\u0439", size: "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" }));
+    C(
+      "\u0445\u043E\u043A\u043A\u0435\u0438\u0441\u0442",
+      shirt2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      pants2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      helmet2({ shape: "\u043A\u0443\u043F\u043E\u043B", color: "\u0431\u0435\u043B\u044B\u0439" }),
+      pads2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      gloves2({ color: "\u0441\u0438\u043D\u0438\u0439", size: "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" }),
+      kneepads2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043A\u043B\u044E\u0448\u043A\u0430")
+    );
+    C("\u0432\u0435\u043B\u043E\u0441\u0438\u043F\u0435\u0434\u0438\u0441\u0442", shirt2({ color: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }), pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }), helmet2({ shape: "\u043A\u0443\u043F\u043E\u043B", color: "\u0437\u0435\u043B\u0451\u043D\u044B\u0439" }), glasses2({ type: "\u0442\u0451\u043C\u043D\u044B\u0435" }), gloves2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }));
+    C("\u0442\u0440\u0435\u043D\u0435\u0440", shirt2({ color: "\u0441\u0438\u043D\u0438\u0439" }), pants2({ color: "\u0441\u0438\u043D\u0438\u0439" }), sleeves2({ color: "\u0441\u0438\u043D\u0438\u0439" }), hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u0441\u0438\u043D\u0438\u0439" }), item2("\u0433\u0440\u0443\u0434\u044C", "\u0441\u0432\u0438\u0441\u0442\u043E\u043A"), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043F\u043B\u0430\u043D\u0448\u0435\u0442"));
+    C(
+      "\u0434\u0435\u0434\u0443\u0448\u043A\u0430",
+      shirt2({ color: "\u0431\u0435\u0436\u0435\u0432\u044B\u0439" }),
+      pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }),
+      vest2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      glasses2({ type: "\u043E\u0431\u044B\u0447\u043D\u044B\u0435" }),
+      hair2({ style: "\u043B\u044B\u0441\u044B\u0439" }),
+      mustache2({ color: HAIR_GREY }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0442\u0440\u043E\u0441\u0442\u044C"),
+      { stride: 0.35 }
+    );
+    C(
+      "\u0431\u0430\u0431\u0443\u0448\u043A\u0430",
+      dress2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439", hem: "\u0433\u043E\u043B\u0435\u043D\u044C" }),
+      scarf2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      glasses2({ type: "\u043E\u0431\u044B\u0447\u043D\u044B\u0435" }),
+      hair2({ style: "\u043F\u0443\u0447\u043E\u043A", color: HAIR_GREY }),
+      lashes2(),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u0441\u0443\u043C\u043A\u0430", { color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      { stride: 0.35 }
+    );
+    C("\u0448\u043A\u043E\u043B\u044C\u043D\u0438\u043A", shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }), pants2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439" }), hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }), item2("\u0441\u043F\u0438\u043D\u0430", "\u0440\u044E\u043A\u0437\u0430\u043A", { color: "\u0441\u0438\u043D\u0438\u0439" }), face2("\u0440\u0430\u0434\u043E\u0441\u0442\u044C"), { scale: 0.75 });
+    C(
+      "\u0448\u043A\u043E\u043B\u044C\u043D\u0438\u0446\u0430",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      skirt2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439", hem: "\u0431\u0435\u0434\u0440\u043E" }),
+      hair2({ style: "\u0445\u0432\u043E\u0441\u0442", color: HAIR_GINGER }),
+      lashes2(),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u0440\u044E\u043A\u0437\u0430\u043A", { color: "\u0440\u043E\u0437\u043E\u0432\u044B\u0439" }),
+      item2("\u0448\u0435\u044F", "\u0431\u0430\u0431\u043E\u0447\u043A\u0430", { color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      face2("\u0440\u0430\u0434\u043E\u0441\u0442\u044C"),
+      { scale: 0.75 }
+    );
+    C("\u043C\u0430\u043B\u044B\u0448", shirt2({ color: "\u0436\u0451\u043B\u0442\u044B\u0439" }), pants2({ color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439" }), hat2({ shape: "\u0448\u0430\u043F\u043A\u0430", color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439", band: "\u0431\u0435\u043B\u044B\u0439" }), face2("\u0440\u0430\u0434\u043E\u0441\u0442\u044C"), { scale: 0.6 });
+    C("\u043C\u0443\u0437\u044B\u043A\u0430\u043D\u0442", shirt2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }), pants2({ color: "\u0441\u0438\u043D\u0438\u0439" }), coat2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439", hem: "\u0431\u0435\u0434\u0440\u043E" }), item2("\u0441\u043F\u0438\u043D\u0430", "\u0433\u0438\u0442\u0430\u0440\u0430"), hair2({ style: "\u0434\u043B\u0438\u043D\u043D\u044B\u0435", color: HAIR_BLACK }), glasses2({ type: "\u0442\u0451\u043C\u043D\u044B\u0435" }));
+    C(
+      "\u0445\u0443\u0434\u043E\u0436\u043D\u0438\u043A",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      apron2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      hat2({ shape: "\u0431\u0435\u0440\u0435\u0442", color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      mustache2({ color: HAIR_BLACK }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043A\u0438\u0441\u0442\u044C"),
+      badge2("\u0436\u0438\u0432\u043E\u0442", { shape: "\u0437\u0430\u043F\u043B\u0430\u0442\u043A\u0430", color: "\u0436\u0451\u043B\u0442\u044B\u0439", size: "\u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439" })
+    );
+    C("\u0434\u0438\u0434\u0436\u0435\u0439", shirt2({ color: "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439" }), pants2({ color: "\u0447\u0451\u0440\u043D\u044B\u0439" }), hat2({ shape: "\u043D\u0430\u0443\u0448\u043D\u0438\u043A\u0438", color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439" }), glasses2({ type: "\u0442\u0451\u043C\u043D\u044B\u0435" }), item2("\u0448\u0435\u044F", "\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D"));
+    C("\u0431\u043B\u043E\u0433\u0435\u0440", shirt2({ color: "\u0440\u043E\u0437\u043E\u0432\u044B\u0439" }), pants2({ color: "\u0433\u043E\u043B\u0443\u0431\u043E\u0439" }), hat2({ shape: "\u043A\u0435\u043F\u043A\u0430", color: "\u0436\u0451\u043B\u0442\u044B\u0439" }), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0442\u0435\u043B\u0435\u0444\u043E\u043D"), face2("\u0440\u0430\u0434\u043E\u0441\u0442\u044C"));
+    C("\u043F\u0435\u0432\u0438\u0446\u0430", dress2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }), hair2({ style: "\u0434\u043B\u0438\u043D\u043D\u044B\u0435", color: HAIR_BLACK }), lashes2(), item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D"), item2("\u0448\u0435\u044F", "\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D"));
+    C("\u0431\u0430\u043B\u0435\u0440\u0438\u043D\u0430", dress2({ color: "\u0440\u043E\u0437\u043E\u0432\u044B\u0439", hem: "\u0431\u0435\u0434\u0440\u043E" }), hair2({ style: "\u043F\u0443\u0447\u043E\u043A", color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }), lashes2(), boots2({ color: "\u0440\u043E\u0437\u043E\u0432\u044B\u0439" }), hat2({ shape: "\u0434\u0438\u0430\u0434\u0435\u043C\u0430", color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439" }));
+    C("\u043D\u0435\u0432\u0435\u0441\u0442\u0430", dress2({ color: "\u0431\u0435\u043B\u044B\u0439" }), gloves2({ color: "\u0431\u0435\u043B\u044B\u0439" }), hair2({ style: "\u043F\u0443\u0447\u043E\u043A", color: HAIR_BLOND }), lashes2(), hat2({ shape: "\u0434\u0438\u0430\u0434\u0435\u043C\u0430", color: "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439", veil: "\u0444\u0430\u0442\u0430" }), face2("\u0440\u0430\u0434\u043E\u0441\u0442\u044C"));
+    C(
+      "\u043A\u043E\u0432\u0431\u043E\u0439\u0448\u0430",
+      shirt2({ color: "\u0440\u043E\u0437\u043E\u0432\u044B\u0439" }),
+      pants2({ color: "\u0441\u0438\u043D\u0438\u0439" }),
+      boots2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      vest2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      hat2({ shape: "\u0448\u043B\u044F\u043F\u0430", color: "\u0441\u0432\u0435\u0442\u043B\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }),
+      hair2({ style: "\u0445\u0432\u043E\u0441\u0442", color: HAIR_BLOND }),
+      lashes2(),
+      scarf2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u043A\u043E\u0431\u0443\u0440\u0430")
+    );
+    C(
+      "\u0441\u0430\u043C\u0443\u0440\u0430\u0439",
+      coat2({ color: "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439", cuff: "\u0431\u0435\u043B\u044B\u0439", hem: "\u0433\u043E\u043B\u0435\u043D\u044C", closed: true }),
+      pads2({ color: "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      hair2({ style: "\u043F\u0443\u0447\u043E\u043A", color: HAIR_BLACK }),
+      item2("\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430", "\u043D\u043E\u0436\u043D\u044B", { color: "\u0447\u0451\u0440\u043D\u044B\u0439" }),
+      item2("\u0441\u043F\u0438\u043D\u0430", "\u043C\u0435\u0447 \u0437\u0430 \u0441\u043F\u0438\u043D\u043E\u0439"),
+      face2("\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439")
+    );
+    C(
+      "\u043B\u0435\u0433\u0438\u043E\u043D\u0435\u0440",
+      shirt2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      skirt2({ color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439", hem: "\u0431\u0435\u0434\u0440\u043E" }),
+      vest2({ color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439", closed: true }),
+      helmet2({ shape: "\u043A\u0443\u043F\u043E\u043B", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u043A\u043E\u043F\u044C\u0451"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043B\u0435\u0432\u0430", "\u0449\u0438\u0442", { color: "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }),
+      boots2({ color: "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" })
+    );
+    C(
+      "\u0444\u0430\u0440\u0430\u043E\u043D",
+      shirt2({ color: "\u0431\u0435\u043B\u044B\u0439" }),
+      skirt2({ color: "\u0431\u0435\u043B\u044B\u0439", hem: "\u043A\u043E\u043B\u0435\u043D\u043E" }),
+      hat2({ shape: "\u0442\u044E\u0440\u0431\u0430\u043D", color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" }),
+      item2("\u0448\u0435\u044F", "\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D"),
+      item2("\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430", "\u0441\u043A\u0438\u043F\u0435\u0442\u0440"),
+      badge2("\u0433\u0440\u0443\u0434\u044C", { shape: "\u043F\u043E\u043B\u043E\u0441\u0430", color: "\u0441\u0438\u043D\u0438\u0439", size: "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" }),
+      boots2({ color: "\u0437\u043E\u043B\u043E\u0442\u043E\u0439" })
+    );
+    alias2(["\u0441\u0442\u0440\u043E\u0438\u0442\u0435\u043B\u044C", "\u043F\u0440\u043E\u0440\u0430\u0431"], "\u0440\u0430\u0431\u043E\u0447\u0438\u0439");
+    alias2(["\u043C\u0430\u0433", "\u0447\u0430\u0440\u043E\u0434\u0435\u0439", "\u043A\u043E\u043B\u0434\u0443\u043D"], "\u0432\u043E\u043B\u0448\u0435\u0431\u043D\u0438\u043A");
+    alias2(["\u0434\u043E\u043A\u0442\u043E\u0440", "\u043C\u0435\u0434\u0438\u043A"], "\u0432\u0440\u0430\u0447");
+    alias2(["\u043C\u0435\u0434\u0431\u0440\u0430\u0442", "\u0441\u0430\u043D\u0438\u0442\u0430\u0440\u043A\u0430"], "\u043C\u0435\u0434\u0441\u0435\u0441\u0442\u0440\u0430");
+    alias2(["\u0448\u0435\u0440\u0438\u0444"], "\u043A\u043E\u0432\u0431\u043E\u0439");
+    alias2(["\u043E\u0444\u0438\u0441\u043D\u044B\u0439 \u0440\u0430\u0431\u043E\u0442\u043D\u0438\u043A", "\u043C\u0435\u043D\u0435\u0434\u0436\u0435\u0440"], "\u043A\u043B\u0435\u0440\u043A");
+    alias2(["\u043A\u043E\u043A", "\u0448\u0435\u0444-\u043F\u043E\u0432\u0430\u0440"], "\u043F\u043E\u0432\u0430\u0440");
+    alias2(["\u043A\u043E\u0440\u0441\u0430\u0440", "\u0444\u043B\u0438\u0431\u0443\u0441\u0442\u044C\u0435\u0440"], "\u043F\u0438\u0440\u0430\u0442");
+    alias2(["\u0430\u0441\u0442\u0440\u043E\u043D\u0430\u0432\u0442"], "\u043A\u043E\u0441\u043C\u043E\u043D\u0430\u0432\u0442");
+    alias2(["\u043C\u0435\u0440\u0442\u0432\u0435\u0446"], "\u0437\u043E\u043C\u0431\u0438");
+    alias2(["\u043F\u043E\u043B\u0438\u0446\u0435\u0439\u0441\u043A\u0430\u044F"], "\u043F\u043E\u043B\u0438\u0446\u0435\u0439\u0441\u043A\u0438\u0439");
+    alias2(["\u043F\u043E\u0436\u0430\u0440\u043D\u0438\u043A"], "\u043F\u043E\u0436\u0430\u0440\u043D\u044B\u0439");
+    alias2(["\u0443\u0447\u0451\u043D\u0430\u044F"], "\u0443\u0447\u0451\u043D\u044B\u0439");
+    alias2(["\u0448\u043A\u043E\u043B\u044C\u043D\u0438\u043A \u043C\u043B\u0430\u0434\u0448\u0438\u0439", "\u0440\u0435\u0431\u0451\u043D\u043E\u043A"], "\u0448\u043A\u043E\u043B\u044C\u043D\u0438\u043A");
+    alias2(["\u0431\u0430\u0431\u0443\u043B\u044F"], "\u0431\u0430\u0431\u0443\u0448\u043A\u0430");
+    alias2(["\u0434\u0435\u0434"], "\u0434\u0435\u0434\u0443\u0448\u043A\u0430");
+    alias2(["\u0441\u0442\u0440\u0430\u0436\u043D\u0438\u043A"], "\u043E\u0445\u0440\u0430\u043D\u043D\u0438\u043A");
+    alias2(["\u043C\u043E\u0440\u044F\u0447\u043E\u043A", "\u043C\u0430\u0442\u0440\u043E\u0441"], "\u043C\u043E\u0440\u044F\u043A");
+    alias2(["\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u0435\u043B\u044C", "\u0441\u044B\u0449\u0438\u043A"], "\u0434\u0435\u0442\u0435\u043A\u0442\u0438\u0432");
+    alias2(["\u0432\u0435\u0434\u044C\u043C\u043E\u0447\u043A\u0430", "\u043A\u043E\u043B\u0434\u0443\u043D\u044C\u044F"], "\u0432\u0435\u0434\u044C\u043C\u0430");
+    alias2(["\u0444\u0435\u044F-\u043A\u0440\u0451\u0441\u0442\u043D\u0430\u044F"], "\u0444\u0435\u044F");
+    alias2(["\u0447\u0451\u0440\u0442", "\u0431\u0435\u0441\u0451\u043D\u043E\u043A"], "\u0447\u0435\u0440\u0442\u0451\u043D\u043E\u043A");
+    alias2(["\u043A\u043E\u0441\u043C\u0438\u0447\u0435\u0441\u043A\u0438\u0439 \u043F\u0435\u0445\u043E\u0442\u0438\u043D\u0435\u0446"], "\u043A\u043E\u0441\u043C\u043E\u0434\u0435\u0441\u0430\u043D\u0442\u043D\u0438\u043A");
+    alias2(["\u0441\u043A\u0435\u043B\u0435\u0442\u043E\u043D"], "\u0441\u043A\u0435\u043B\u0435\u0442");
+    alias2(["\u043F\u0440\u0438\u0432\u0438\u0434\u0435\u043D\u0438\u0435"], "\u043F\u0440\u0438\u0437\u0440\u0430\u043A");
+  }
+
+  // src/punto/style/figures/look.js
+  var SHADE = 2758712;
+  var MAT = new iwsdk_exports.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.88, metalness: 0 });
+  var WHITE = new iwsdk_exports.Color(16777215);
+  var SHADE_C = new iwsdk_exports.Color(SHADE);
+  var HSL = { h: 0, s: 0, l: 0 };
+  var mix = (a, b, t) => new iwsdk_exports.Color(a).lerp(new iwsdk_exports.Color(b), Math.min(1, Math.max(0, t))).getHex();
+  function deepen(hex) {
+    const c = new iwsdk_exports.Color(hex);
+    c.getHSL(HSL, iwsdk_exports.SRGBColorSpace);
+    const r = c.clone().convertLinearToSRGB(), chroma = Math.max(r.r, r.g, r.b) - Math.min(r.r, r.g, r.b);
+    if (chroma > 0.15 && HSL.l > 0.78) c.setHSL(HSL.h, Math.min(1, HSL.s * 1.15), 0.7, iwsdk_exports.SRGBColorSpace);
+    return c.getHex();
+  }
+  function facetColor(hex, n, seed, out) {
+    const base = deepen(hex);
+    out.setHex(n.y > 0.5 ? base : mix(base, SHADE, n.y < -0.5 ? 0.35 : 0.2));
+    const h = Math.sin(Math.round(n.x * 20) * 12.9898 + Math.round(n.y * 20) * 78.233 + Math.round(n.z * 20) * 37.719 + (seed + 1) * 4.1) * 43758.5453;
+    const t = (h - Math.floor(h) - 0.5) * 0.07 * 2;
+    return out.lerp(t > 0 ? WHITE : SHADE_C, Math.abs(t));
+  }
+
+  // src/punto/style/figures/figures.js
+  var S = 500;
+  var AX = 605;
+  var SZ = 1365;
+  var GROUND = 1168;
+  var fx = (x) => (x - AX) / S;
+  var fy = (y) => (GROUND - y) / S;
+  var sz = (x) => (SZ - x) / S;
+  var mirrorX = (pts) => pts.map(([x, y]) => [2 * AX - x, y]);
+  var COL = {
+    // палитра Punto (merci-start src/style/base.ts PALETTE, концепт research/concepts/things/03-people.png): сочнее, чем на чертеже
+    skin: 15843994,
+    skinDark: 13209442,
+    hair: 9132595,
+    shirt: 6272306,
+    cuff: 8177724,
+    jeans: 4158660,
+    jeansCuff: 6000600,
+    belt: 8014379,
+    boot: 9065776,
+    sole: 5911840,
+    buckle: 15129803
+  };
+  var PARTS = [];
+  var HEAD = [
+    // блок головы: лицо (передняя грань), боковые грани, подбородок; фаски между ними — сами
+    ["\u0433\u043E\u043B\u043E\u0432\u0430", "hull", [
+      // лицо — прямоугольник с фасками у подбородка; верх прямой и прячется за чёлкой
+      [518, 326, 1262],
+      [699, 326, 1262],
+      [699, 462, 1266],
+      [518, 462, 1266],
+      [668, 477, 1268],
+      [542, 477, 1268],
+      [605, 326, 1251],
+      [605, 477, 1257],
+      [605, 497, 1282],
+      // ребро посередине лица
+      [505, 330, 1290],
+      [707, 330, 1290],
+      [505, 460, 1290],
+      [707, 460, 1290],
+      // боковые фаски (скулы)
+      [530, 300, 1440],
+      [680, 300, 1440],
+      [505, 332, 1466],
+      [707, 332, 1466],
+      [505, 449, 1466],
+      [707, 449, 1466],
+      // затылок; верхние углы срезаны (под волосами/шляпой)
+      [542, 497, 1290],
+      [668, 497, 1290],
+      [668, 480, 1466],
+      [542, 480, 1466]
+    ], COL.skin],
+    // низ
+    // шапка волос — явная развёртка: вершины [x спереди, y, x сбоку] и грани как на чертеже (линии = края граней)
+    ["\u0432\u043E\u043B\u043E\u0441\u044B", "poly", {
+      v: [
+        [633, 219, 1251],
+        [623, 292, 1225],
+        [605, 347, 1247],
+        [697, 284, 1268],
+        [690, 323, 1260],
+        [701, 246, 1268],
+        [701, 245, 1313],
+        [701, 255, 1448],
+        [711, 275, 1310],
+        [711, 272, 1451],
+        [722, 300, 1328],
+        [722, 295, 1466],
+        [687, 292, 1481],
+        [721, 326, 1290],
+        [721, 337, 1318],
+        [602, 242, 1268],
+        [605, 235, 1290],
+        [507, 269, 1313],
+        [516, 283, 1268],
+        [519, 326, 1260],
+        [495, 305, 1310],
+        [488, 303, 1328],
+        [489, 326, 1290],
+        [489, 337, 1318],
+        [507, 278, 1448],
+        [495, 300, 1451],
+        [488, 305, 1466],
+        [523, 300, 1481]
+      ],
+      // 0 пик, 1 кончик чёлки, 2 линия роста по центру, 3–14 правая сторона, 15–27 левая и затылок
+      f: [
+        [0, 5, 3, 1],
+        [18, 15, 0, 1, 19],
+        [17, 16, 15, 18],
+        [19, 1, 2],
+        [1, 3, 4, 2],
+        // чёлка спереди, полоса над лбом
+        [0, 16, 15],
+        [0, 6, 5],
+        [0, 16, 17, 24, 7, 6],
+        // макушка
+        [5, 6, 8],
+        [5, 8, 13, 4, 3],
+        [6, 7, 9, 8],
+        [8, 9, 11, 10],
+        [8, 10, 14, 13],
+        // правый бок: две фаски и висок
+        [17, 18, 20],
+        [18, 19, 22, 21, 20],
+        [17, 24, 25, 20],
+        [20, 25, 26, 21],
+        [21, 26, 23, 22],
+        // левый бок
+        [7, 9, 11, 12],
+        [24, 7, 12, 27],
+        [24, 27, 26, 25],
+        // затылок со срезанными углами
+        [2, 4, 13, 14, 10, 11, 12, 27, 26, 21, 23, 22, 19]
+      ]
+      // низ (под шапкой, не виден)
+    }, COL.hair],
+    // пряди по бокам ниже шапки: силуэт вида сбоку с вырезом под ухо, толщина от головы наружу
+    ["\u043F\u0440\u044F\u0434\u0438", "slab", [
+      [1328, 300],
+      [1466, 295],
+      [1464, 444],
+      [1423, 442],
+      [1418, 425],
+      [1414, 400],
+      [1410, 385],
+      [1403, 375],
+      [1391, 369],
+      [1378, 374],
+      [1372, 388],
+      [1371, 404],
+      [1341, 405],
+      [1336, 367],
+      [1318, 337]
+    ], [509, 488], COL.hair, true],
+    ["\u0437\u0430\u0442\u044B\u043B\u043E\u043A", "hull", [
+      [488, 300, 1466],
+      [722, 295, 1466],
+      [488, 447, 1466],
+      [722, 447, 1466],
+      [523, 300, 1481],
+      [687, 292, 1481],
+      [523, 447, 1473],
+      [687, 447, 1473]
+    ], COL.hair],
+    ["\u0443\u0445\u043E", "slab", [[1374, 404], [1376, 383], [1384, 372], [1395, 370], [1405, 377], [1411, 390], [1414, 410], [1412, 425], [1400, 431], [1385, 431], [1376, 425]], [505, 484], COL.skin, true]
+  ];
+  var BONES = {
+    root: { p: [605, 1168, 1365] },
+    hips: { parent: "root", p: [605, 790, 1365] },
+    // таз (ремень)
+    torso: { parent: "hips", p: [605, 770, 1365] },
+    head: { parent: "torso", p: [605, 505, 1376] },
+    // шея
+    armR: { parent: "torso", p: [447, 565, 1376] },
+    // плечо
+    armL: { parent: "torso", p: [763, 565, 1376] },
+    forearmR: { parent: "armR", p: [398, 712, 1378] },
+    // локоть — внутри отворота рукава
+    forearmL: { parent: "armL", p: [812, 712, 1378] },
+    legR: { parent: "hips", p: [537, 850, 1363] },
+    // бедро
+    legL: { parent: "hips", p: [673, 850, 1363] },
+    shinR: { parent: "legR", p: [524, 980, 1338] },
+    // колено — на линии излома штанины
+    shinL: { parent: "legL", p: [686, 980, 1338] },
+    // полы и юбка: висят у бедра и повторяют шаг ноги с коэффициентом (нога не вылезает, ткань запаздывает)
+    coatR: { parent: "hips", p: [537, 850, 1363], follow: ["legR", 0.85] },
+    coatL: { parent: "hips", p: [673, 850, 1363], follow: ["legL", 0.85] },
+    skirtR: { parent: "hips", p: [537, 850, 1363], follow: ["legR", 0.55] },
+    skirtL: { parent: "hips", p: [673, 850, 1363], follow: ["legL", 0.55] }
+  };
+  var MIRROR_BONE = { armR: "armL", legR: "legL", coatR: "coatL", skirtR: "skirtL", forearmR: "forearmL", shinR: "shinL" };
+  var ELBOW_Y = 712;
+  var KNEE_Y = 980;
+  function jointFor(bone, cy) {
+    if ((bone === "armR" || bone === "armL") && cy > ELBOW_Y + 25) return bone === "armR" ? "forearmR" : "forearmL";
+    if ((bone === "legR" || bone === "legL") && cy > KNEE_Y - 12) return bone === "legR" ? "shinR" : "shinL";
+    return bone;
+  }
+  var octo = (x, y, z, r) => Array.from({ length: 8 }, (_, k) => {
+    const a = (k + 0.5) * Math.PI / 4;
+    return [x, y + r * Math.sin(a), z + r * Math.cos(a)];
+  });
+  function beam(endA, endB, s0, s1, c) {
+    const out = [];
+    for (const [o, i] of [endA, endB]) {
+      const L = Math.hypot(i[0] - o[0], i[1] - o[1]), ux = (i[0] - o[0]) / L, uy = (i[1] - o[1]) / L;
+      const o2 = [o[0] + ux * c, o[1] + uy * c], i2 = [i[0] - ux * c, i[1] - uy * c];
+      out.push([...o, s0 + c], [...o, s1 - c], [...i, s0 + c], [...i, s1 - c], [...o2, s0], [...o2, s1], [...i2, s0], [...i2, s1]);
     }
     return out;
   }
-  function geometryOut(source, flat2) {
-    let g2 = source;
-    if (flat2 && g2.index) g2 = g2.toNonIndexed();
-    if (flat2 || !g2.getAttribute("normal")) {
-      if (g2 === source) g2 = source.clone();
-      g2.deleteAttribute("normal");
-      g2.computeVertexNormals();
-    }
-    const pos = g2.getAttribute("position");
-    const color = g2.getAttribute("color");
-    const index = g2.index;
-    const idx = index ? Int32Array.from(index.array) : Int32Array.from({ length: pos.count }, (_, i) => i);
-    return {
-      pos: floats(pos, 3),
-      nrm: floats(g2.getAttribute("normal"), 3),
-      col: color ? floats(color, 4) : null,
-      idx
-    };
-  }
-  var _c = new Color();
-  function matOut(m) {
-    const a = m;
-    const color = a.color instanceof Color ? a.color : _c.set(16777215);
-    const emissive = a.emissive instanceof Color ? a.emissive.clone().multiplyScalar(a.emissiveIntensity ?? 1) : _c.set(0);
-    return {
-      kind: a.isMeshBasicMaterial ? "unlit" : "pbr",
-      color: [color.r, color.g, color.b],
-      emissive: [emissive.r, emissive.g, emissive.b],
-      roughness: a.roughness ?? 0.8,
-      metalness: a.metalness ?? 0,
-      opacity: m.opacity,
-      transparent: m.transparent || m.opacity < 1,
-      additive: m.blending === 2,
-      // AdditiveBlending
-      side: m.side
-    };
-  }
-  var keyOf = (o) => JSON.stringify(o);
-  var firstMaterial = (mesh) => Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-  function isShown(o) {
-    for (let p = o; p; p = p.parent) if (!p.visible) return false;
-    return true;
-  }
-  function mirror(scene) {
-    scene.updateMatrixWorld();
-    const add = [];
-    const mat = [];
-    const del = [];
-    const ids = [];
-    const xf = [];
-    const alive = /* @__PURE__ */ new Set();
-    scene.traverse((o) => {
-      const mesh = o;
-      if (!mesh.isMesh || !isShown(mesh)) return;
-      alive.add(mesh);
-      const material2 = firstMaterial(mesh);
-      const out = matOut(material2);
-      const key = keyOf(out);
-      let s = sent.get(mesh);
-      const geometryChanged = s && (s.geometry !== mesh.geometry || s.geometryVersion !== geometryVersion(mesh.geometry));
-      if (s && (geometryChanged || s.material !== material2)) {
-        del.push(s.id);
-        sent.delete(mesh);
-        s = void 0;
-      }
-      if (!s) {
-        s = { id: nextId2++, geometry: mesh.geometry, geometryVersion: geometryVersion(mesh.geometry), material: material2, matKey: key };
-        sent.set(mesh, s);
-        add.push({ id: s.id, mat: out, ...geometryOut(mesh.geometry, material2.flatShading === true) });
-      } else if (s.matKey !== key) {
-        s.matKey = key;
-        mat.push({ id: s.id, mat: out });
-      }
-      _m2.copy(mesh.matrixWorld).decompose(_p, _q, _s);
-      ids.push(s.id);
-      xf.push(_p.x, _p.y, _p.z, _q.x, _q.y, _q.z, _q.w, _s.x, _s.y, _s.z);
+  function prism(poly, s0, s1, c) {
+    const cx = poly.reduce((a, p) => a + p[0], 0) / poly.length, cy = poly.reduce((a, p) => a + p[1], 0) / poly.length;
+    return poly.flatMap(([x, y]) => {
+      const d = Math.hypot(x - cx, y - cy), k = (d - c) / d;
+      return [[x, y, s0 + c], [x, y, s1 - c], [cx + (x - cx) * k, cy + (y - cy) * k, s0], [cx + (x - cx) * k, cy + (y - cy) * k, s1]];
     });
-    for (const [mesh, s] of sent) {
-      if (!alive.has(mesh)) {
-        del.push(s.id);
-        sent.delete(mesh);
+  }
+  function section(y, xo, xi, zf, zb, co, ci, cz) {
+    const so = Math.sign(xi - xo);
+    return [
+      [xo + so * co, y, zf],
+      [xi - so * ci, y, zf],
+      [xo, y, zf + cz],
+      [xi, y, zf + cz],
+      [xo, y, zb - cz],
+      [xi, y, zb - cz],
+      [xo + so * co, y, zb],
+      [xi - so * ci, y, zb]
+    ];
+  }
+  var BODY = [
+    // ── таз и ремень (сустав hips) ──
+    ["\u0442\u0430\u0437", "hull", [
+      ...section(810, 472, 738, 1272, 1455, 10, 10, 10),
+      ...section(852, 472, 738, 1272, 1455, 10, 10, 10),
+      [590, 891, 1280],
+      [620, 891, 1280],
+      [590, 891, 1440],
+      [620, 891, 1440]
+    ], COL.jeans, "hips"],
+    ["\u0440\u0435\u043C\u0435\u043D\u044C", "hull", [...section(775, 467, 744, 1260, 1466, 8, 8, 8), ...section(812, 467, 744, 1260, 1466, 8, 8, 8)], COL.belt, "hips"],
+    ["\u0448\u043B\u0451\u0432\u043A\u0430", "hull", [...section(772, 517, 540, 1253, 1262, 3, 3, 2), ...section(816, 517, 540, 1253, 1262, 3, 3, 2)], COL.jeans, "hips", true],
+    ["\u0448\u043B\u0451\u0432\u043A\u0430 \u0431\u043E\u043A", "hull", [...section(772, 462, 478, 1256, 1280, 3, 3, 3), ...section(816, 462, 478, 1256, 1280, 3, 3, 3)], COL.jeans, "hips", true],
+    ["\u0448\u043B\u0451\u0432\u043A\u0430 \u0437\u0430\u0434", "hull", [...section(772, 462, 478, 1446, 1470, 3, 3, 3), ...section(816, 462, 478, 1446, 1470, 3, 3, 3)], COL.jeans, "hips", true],
+    ["\u043F\u0440\u044F\u0436\u043A\u0430", "hull", [...section(775, 575, 635, 1251, 1261, 4, 4, 3), ...section(816, 575, 635, 1251, 1261, 4, 4, 3)], COL.buckle, "hips"],
+    ["\u0448\u0432\u044B \u0442\u0430\u0437\u0430", "seam", [
+      [[593, 814, 1271.5], [594, 889, 1279.5]],
+      [[620, 814, 1271.5], [617, 889, 1279.5]],
+      [[510, 816, 1271.5], [509, 840, 1271.5], [482, 852, 1271.5]],
+      [[700, 816, 1271.5], [701, 840, 1271.5], [728, 852, 1271.5]]
+    ], 0, "hips"],
+    // ── нога (сустав legR, бедро): бедро и голень с изломом в колене, отворот, ботинок ──
+    ["\u0431\u0435\u0434\u0440\u043E", "hull", [
+      ...section(846, 472, 602, 1272, 1454, 10, 13, 10),
+      ...section(891, 472, 590, 1274, 1446, 10, 13, 10),
+      ...section(980, 472, 577, 1278, 1398, 10, 13, 10)
+    ], COL.jeans, "legR", true],
+    ["\u0433\u043E\u043B\u0435\u043D\u044C", "hull", [...section(980, 472, 577, 1278, 1398, 10, 13, 10), ...section(1034, 472, 570, 1298, 1405, 10, 13, 10)], COL.jeans, "legR", true],
+    ["\u043E\u0442\u0432\u043E\u0440\u043E\u0442 \u0434\u0436\u0438\u043D\u0441\u043E\u0432", "hull", [...section(1032, 464, 587, 1290, 1418, 15, 19, 10), ...section(1077, 464, 587, 1290, 1418, 15, 19, 10)], COL.jeansCuff, "legR", true],
+    ["\u0433\u043E\u043B\u0435\u043D\u0438\u0449\u0435", "hull", [...section(1077, 475, 578, 1303, 1413, 13, 17, 10), ...section(1152, 475, 578, 1303, 1413, 13, 17, 10)], COL.boot, "legR", true],
+    ["\u043D\u043E\u0441\u043E\u043A", "hull", [
+      [488, 1110, 1307],
+      [561, 1110, 1307],
+      [492, 1118, 1258],
+      [552, 1118, 1258],
+      [486, 1140, 1247],
+      [558, 1140, 1247],
+      [479, 1151, 1246],
+      [561, 1151, 1246],
+      [473, 1132, 1300],
+      [467, 1151, 1300],
+      [578, 1128, 1300],
+      [578, 1151, 1300],
+      [475, 1112, 1330],
+      [578, 1112, 1330],
+      [467, 1151, 1330],
+      [578, 1151, 1330]
+    ], COL.boot, "legR", true],
+    ["\u043F\u043E\u0434\u043E\u0448\u0432\u0430", "hull", [
+      ...section(1151, 467, 578, 1245, 1352, 12, 16, 6),
+      [467, 1168, 1250],
+      [578, 1168, 1250],
+      [467, 1168, 1345],
+      [578, 1168, 1345],
+      [467, 1160, 1360],
+      [578, 1160, 1360]
+    ], COL.sole, "legR", true],
+    ["\u043A\u0430\u0431\u043B\u0443\u043A", "hull", [...section(1151, 467, 578, 1364, 1416, 12, 16, 4), ...section(1168, 467, 578, 1366, 1416, 12, 16, 4)], COL.sole, "legR", true],
+    ["\u0448\u0432\u044B \u043D\u043E\u0433\u0438", "seam", [
+      [[471.5, 852, 1352], [471.5, 915, 1355], [471.5, 980, 1345], [471.5, 1033, 1357]],
+      [[463.5, 1033, 1358], [463.5, 1077, 1359]],
+      [[474.5, 1078, 1360], [474.5, 1151, 1362]]
+    ], 0, "legR", true],
+    // торс: передняя панель ниже линии груди, скос верха груди к кокетке, фаски по бокам, плечи, горловина, спина
+    ["\u0442\u043E\u0440\u0441", "hull", [
+      [487, 768, 1262],
+      [723, 768, 1262],
+      [487, 620, 1262],
+      [723, 620, 1262],
+      [476, 548, 1292],
+      [734, 548, 1292],
+      [550, 530, 1300],
+      [660, 530, 1300],
+      [473, 768, 1278],
+      [737, 768, 1278],
+      [473, 620, 1278],
+      [737, 620, 1278],
+      [472, 540, 1300],
+      [738, 540, 1300],
+      [472, 527, 1320],
+      [738, 527, 1320],
+      [472, 527, 1430],
+      [738, 527, 1430],
+      [542, 507, 1322],
+      [668, 507, 1322],
+      [542, 507, 1430],
+      [668, 507, 1430],
+      [487, 768, 1465],
+      [723, 768, 1465],
+      [487, 545, 1465],
+      [723, 545, 1465],
+      [473, 768, 1449],
+      [737, 768, 1449],
+      [472, 535, 1449],
+      [738, 535, 1449]
+    ], COL.shirt, "torso"],
+    // шея — на торсе (голова вращается на ней, как на штырьке); спереди доходит до груди и переходит в вырез
+    ["\u0448\u0435\u044F", "hull", [...section(486, 542, 668, 1300, 1430, 6, 6, 6), ...section(529, 542, 668, 1300, 1430, 6, 6, 6)], COL.skin, "torso"],
+    ["\u0432\u044B\u0440\u0435\u0437", "poly", { v: [[548, 526, 1299.5], [605, 577, 1278], [662, 526, 1299.5]], f: [[0, 1, 2]] }, COL.skin, "torso"],
+    // рука одной деталью: рукав, закатанный отворот, предплечье — шарнир в плече
+    ["\u0440\u0443\u043A\u0430\u0432", "hull", beam([[420, 548], [472, 527]], [[355, 664], [462, 708]], 1310, 1442, 14), COL.shirt, "armR", true],
+    // втулка плеча: восьмигранник на оси вращения руки (ось x), прячет щель при махе рукой
+    ["\u0432\u0442\u0443\u043B\u043A\u0430", "hull", [436, 474].flatMap((x) => Array.from({ length: 8 }, (_, k) => {
+      const a = (k + 0.5) * Math.PI / 4;
+      return [x, 565 + 40 * Math.sin(a), 1376 + 40 * Math.cos(a)];
+    })), COL.shirt, "armR", true],
+    ["\u043E\u0442\u0432\u043E\u0440\u043E\u0442", "hull", beam([[350, 661], [466, 707]], [[337, 712], [446, 754]], 1304, 1448, 10), COL.cuff, "armR", true],
+    // предплечье и кулак одним блоком (запястье приклеено) — без шва
+    ["\u043F\u0440\u0435\u0434\u043F\u043B\u0435\u0447\u044C\u0435", "hull", prism([[343, 712], [438, 746], [405, 858], [384, 892], [378, 898], [352, 901], [313, 860]], 1322, 1432, 8), COL.skin, "armR", true],
+    ["\u0432\u0442\u0443\u043B\u043A\u0430 \u043B\u043E\u043A\u0442\u044F", "hull", [354, 444].flatMap((x) => octo(x, 712, 1378, 36)), COL.skin, "forearmR", true],
+    ["\u0432\u0442\u0443\u043B\u043A\u0430 \u043A\u043E\u043B\u0435\u043D\u0430", "hull", [476, 572].flatMap((x) => octo(x, 980, 1338, 48)), COL.jeans, "shinR", true],
+    // втулка бедра: восьмигранник на оси ноги, прячет щель при шаге
+    ["\u0432\u0442\u0443\u043B\u043A\u0430 \u0431\u0435\u0434\u0440\u0430", "hull", [476, 600].flatMap((x) => Array.from({ length: 8 }, (_, k) => {
+      const a = (k + 0.5) * Math.PI / 4;
+      return [x, 850 + 38 * Math.sin(a), 1363 + 38 * Math.cos(a)];
+    })), COL.jeans, "legR", true],
+    // выемка у большого пальца — плоская тёмная вставка на передней грани
+    ["\u0432\u044B\u0435\u043C\u043A\u0430", "poly", {
+      v: [[373, 844], [361, 856], [358, 867], [368, 875], [383, 881], [394, 873], [381, 861]].map(([x, y]) => [x, y, 1321.4]),
+      f: [[0, 1, 2, 3, 4, 5, 6]]
+    }, COL.skinDark, "armR", true]
+  ];
+  var v3 = ([x, y, zs]) => new iwsdk_exports.Vector3(fx(x), fy(y), sz(zs));
+  function hullGeo(pts) {
+    return new ConvexGeometry(pts.map(v3));
+  }
+  function slabGeo(side, xa, xb) {
+    const sh = new iwsdk_exports.Shape(side.map(([zs, y]) => new iwsdk_exports.Vector2(sz(zs), fy(y))));
+    const d = Math.abs(fx(xb) - fx(xa));
+    const g2 = new iwsdk_exports.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false });
+    g2.rotateY(-Math.PI / 2);
+    g2.translate(Math.max(fx(xa), fx(xb)), 0, 0);
+    g2.deleteAttribute("uv");
+    return g2;
+  }
+  function frontGeo(poly, s0, s1, bev) {
+    const sh = new iwsdk_exports.Shape(poly.map(([x, y]) => new iwsdk_exports.Vector2(fx(x), fy(y))));
+    const b = bev / S, d = (s1 - s0) / S - 2 * b;
+    const g2 = new iwsdk_exports.ExtrudeGeometry(sh, {
+      depth: d,
+      bevelEnabled: true,
+      bevelThickness: b,
+      bevelSize: b,
+      bevelOffset: -b,
+      bevelSegments: 1
+    });
+    g2.translate(0, 0, sz(s1) + b);
+    g2.deleteAttribute("uv");
+    return g2;
+  }
+  function polyPart(name, { v, f }, color, bone = "root") {
+    const P = v.map(v3), c = P.reduce((a, p) => a.add(p), new iwsdk_exports.Vector3()).divideScalar(P.length);
+    const pos = [], nor = [], seg = [], seen = /* @__PURE__ */ new Set();
+    for (const face2 of f) {
+      const n = new iwsdk_exports.Vector3();
+      face2.forEach((i, k) => {
+        const a = P[i], b = P[face2[(k + 1) % face2.length]];
+        n.x += (a.y - b.y) * (a.z + b.z);
+        n.y += (a.z - b.z) * (a.x + b.x);
+        n.z += (a.x - b.x) * (a.y + b.y);
+      });
+      n.normalize();
+      const fc = face2.reduce((a, i) => a.add(P[i]), new iwsdk_exports.Vector3()).divideScalar(face2.length);
+      let idx = face2;
+      if (n.dot(fc.clone().sub(c)) < 0) {
+        n.negate();
+        idx = [...face2].reverse();
       }
+      for (let k = 1; k < idx.length - 1; k++) for (const i of [idx[0], idx[k], idx[k + 1]]) {
+        pos.push(P[i].x, P[i].y, P[i].z);
+        nor.push(n.x, n.y, n.z);
+      }
+      face2.forEach((i, k) => {
+        const j = face2[(k + 1) % face2.length], key = Math.min(i, j) + "-" + Math.max(i, j);
+        if (!seen.has(key)) {
+          seen.add(key);
+          seg.push(P[i].x, P[i].y, P[i].z, P[j].x, P[j].y, P[j].z);
+        }
+      });
     }
-    return { add, mat, del: Int32Array.from(del), ids: Int32Array.from(ids), xf: Float32Array.from(xf) };
+    const g2 = new iwsdk_exports.BufferGeometry();
+    g2.setAttribute("position", new iwsdk_exports.Float32BufferAttribute(pos, 3));
+    g2.setAttribute("normal", new iwsdk_exports.Float32BufferAttribute(nor, 3));
+    const mesh = new iwsdk_exports.Mesh(g2, new iwsdk_exports.MeshLambertMaterial({
+      color,
+      side: iwsdk_exports.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: 2,
+      polygonOffsetUnits: 2
+    }));
+    mesh.name = name;
+    attach(mesh, bone);
+    mesh.userData.base = color;
+    mesh.userData.edges = seg;
   }
-  function geometryVersion(g2) {
-    let v = g2.index ? g2.index.version : 0;
-    for (const name in g2.attributes) v += g2.attributes[name].version ?? 0;
-    return v;
+  var model = new iwsdk_exports.Group();
+  model.name = "FigureParts";
+  var bones = {};
+  for (const [n, b] of Object.entries(BONES)) {
+    bones[n] = new iwsdk_exports.Group();
+    bones[n].name = n;
   }
+  for (const [n, b] of Object.entries(BONES)) {
+    (b.parent ? bones[b.parent] : model).add(bones[n]);
+    bones[n].position.copy(v3(b.p)).sub(v3(b.parent ? BONES[b.parent].p : BONES.root.p));
+  }
+  var OBJ = {};
+  var CUR = "";
+  var SINK = null;
+  function attach(obj, bone) {
+    obj.position.sub(v3(BONES[bone].p));
+    bones[bone].add(obj);
+    if (SINK) SINK.push(obj);
+    else (OBJ[CUR] ||= []).push(obj);
+  }
+  function addMesh(name, g2, color, bone = "root", thr = 12, thin = false) {
+    const mesh = new iwsdk_exports.Mesh(g2, new iwsdk_exports.MeshLambertMaterial({
+      color,
+      flatShading: true,
+      polygonOffset: true,
+      polygonOffsetFactor: 2,
+      polygonOffsetUnits: 2
+    }));
+    if (color === COL.glass || color === COL.veil) Object.assign(mesh.material, { transparent: true, opacity: color === COL.veil ? 0.55 : 0.35, depthWrite: false });
+    mesh.name = name;
+    mesh.userData.base = color;
+    mesh.userData.edge = thr;
+    if (thin) mesh.userData.thin = true;
+    attach(mesh, bone);
+  }
+  var mx = (pts) => pts.map((p) => [2 * AX - p[0], ...p.slice(1)]);
+  for (const [name, kind, data, a, b, c] of HEAD) {
+    CUR = name;
+    if (kind === "hull") addMesh(name, hullGeo(data), a, "head", 7);
+    else if (kind === "poly") polyPart(name, data, a, "head");
+    else {
+      addMesh(name, slabGeo(data, a[0], a[1]), b, "head");
+      if (c) addMesh(name, slabGeo(data, 2 * AX - a[0], 2 * AX - a[1]), b, "head");
+    }
+  }
+  function buildParts(list) {
+    for (const [name, kind, data, ...rest] of list) {
+      CUR = name;
+      const [arg, color, bone, mirror2] = kind === "front" ? rest : [null, ...rest];
+      const cyOf = (d) => kind === "decal" ? d.at[1] : (kind === "poly" ? d.v : d).reduce((a, p) => a + p[1], 0) / (kind === "poly" ? d.v : d).length;
+      const build = (d, bn0) => {
+        const bn = kind === "seam" ? bn0 : jointFor(bn0, cyOf(d));
+        if (kind === "hull") addMesh(name, hullGeo(d), color, bn, /^arm|^fore|^hand/.test(bn) ? 25 : 12);
+        else if (kind === "poly") polyPart(name, d, color, bn);
+        else if (kind === "decal") addMesh(name, decalGeo(d), color, bn, 1, true);
+        else addMesh(name, frontGeo(d, ...arg), color, bn);
+      };
+      if (kind === "seam") {
+        const add = (lines, bn) => {
+          const byBone = {};
+          for (const l of lines) for (let k = 0; k < l.length - 1; k++) {
+            const b2 = jointFor(bn, (l[k][1] + l[k + 1][1]) / 2), a = v3(l[k]), b = v3(l[k + 1]);
+            (byBone[b2] ||= []).push(a.x, a.y, a.z, b.x, b.y, b.z);
+          }
+          for (const [b2, pos] of Object.entries(byBone)) {
+            const g2 = new iwsdk_exports.BufferGeometry();
+            g2.setAttribute("position", new iwsdk_exports.Float32BufferAttribute(pos, 3));
+            const l = new iwsdk_exports.LineSegments(g2);
+            l.userData.seam = true;
+            attach(l, b2);
+          }
+        };
+        add(data, bone);
+        if (mirror2) add(data.map(mx), MIRROR_BONE[bone] ?? bone);
+        continue;
+      }
+      build(data, bone);
+      const mdata = kind === "poly" ? { ...data, v: mx(data.v) } : kind === "decal" ? { ...data, at: mx([data.at])[0], n: [-data.n[0], data.n[1], data.n[2]], rot: -(data.rot || 0), ...data.a0 !== void 0 ? { a0: 180 - data.a1, a1: 180 - data.a0 } : {} } : mx(data);
+      if (mirror2) build(mdata, MIRROR_BONE[bone] ?? bone);
+    }
+  }
+  buildParts(BODY);
+  for (const [name, front, side, color, mirror2, bone] of PARTS) {
+    addMesh(name, hull(front, side), color, bone);
+    if (mirror2) addMesh(name, hull(mirrorX(front), side), color, MIRROR_BONE[bone]);
+  }
+  var BASEV = {};
+  for (const p of [...HEAD, ...BODY]) if (p[1] === "hull") BASEV[p[0]] = p[2];
+  var mid = (v) => [0, 1, 2].map((i) => (Math.min(...v.map((p) => p[i])) + Math.max(...v.map((p) => p[i]))) / 2);
+  function grow(name, d, dy = 0) {
+    const v = BASEV[name], c = mid(v), h = [0, 1, 2].map((i) => Math.max(...v.map((p) => Math.abs(p[i] - c[i]))));
+    const k = [(h[0] + d) / h[0], (h[1] + dy) / h[1], (h[2] + d) / h[2]];
+    return v.map((p) => p.map((q, i) => c[i] + (q - c[i]) * k[i]));
+  }
+  var split = (v, gap) => v.map(([x, y, z]) => [Math.min(x, z < SZ ? AX - gap : AX), y, z]);
+  function ring(x, y, z, r, h, n = 8, r2 = r, dz = 0) {
+    return Array.from({ length: n }, (_, k) => {
+      const a = (k + 0.5) * 2 * Math.PI / n, c = Math.cos(a), s = Math.sin(a);
+      return [[x + r * c, y, z + r * s], [x + r2 * c, y - h, z + dz + r2 * s]];
+    }).flat();
+  }
+  var SHAPES = {
+    star: (r) => Array.from({ length: 10 }, (_, k) => {
+      const a = Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? r * 0.45 : r;
+      return [q * Math.cos(a), q * Math.sin(a)];
+    }),
+    moon: (r) => [
+      ...Array.from({ length: 13 }, (_, k) => {
+        const a = Math.PI * (0.25 + 1.5 * k / 12);
+        return [r * Math.cos(a), r * Math.sin(a)];
+      }),
+      ...Array.from({ length: 11 }, (_, k) => {
+        const a = Math.PI * (1.62 - 1.24 * k / 10);
+        return [r * 0.38 + r * 0.72 * Math.cos(a), r * 0.72 * Math.sin(a)];
+      })
+    ],
+    patch: (r) => [[-r, -r * 0.8], [r, -r * 0.95], [r * 0.9, r * 0.8], [-r * 0.95, r * 0.9]],
+    rect: (r, h) => [[-r, -h], [r, -h], [r, h], [-r, h]],
+    circle: (r) => Array.from({ length: 12 }, (_, k) => [r * Math.cos(k * Math.PI / 6), r * Math.sin(k * Math.PI / 6)]),
+    ellipse: (r, h) => Array.from({ length: 14 }, (_, k) => [r * Math.cos(k * Math.PI / 7), h * Math.sin(k * Math.PI / 7)]),
+    // дуга-полоса толщиной w от угла a0 до a1 (градусы, 0 — вправо, 90 — вверх); w = r — сектор
+    arc: (r, w, d) => {
+      const A = (t) => (d.a0 + (d.a1 - d.a0) * t) * Math.PI / 180, n = 8;
+      return [
+        ...Array.from({ length: n + 1 }, (_, k) => [r * Math.cos(A(k / n)), r * Math.sin(A(k / n))]),
+        ...Array.from({ length: n + 1 }, (_, k) => [(r - w) * Math.cos(A(1 - k / n)), (r - w) * Math.sin(A(1 - k / n))])
+      ];
+    }
+  };
+  function decalGeo(d) {
+    const { shape, at: at2, n, r, h, rot = 0, lift = 2.5 } = d;
+    const c = Math.cos(rot), s = Math.sin(rot);
+    const g2 = new iwsdk_exports.ShapeGeometry(new iwsdk_exports.Shape(SHAPES[shape](r / S, (h ?? r) / S, d).map(([u, v]) => new iwsdk_exports.Vector2(u * c - v * s, u * s + v * c))));
+    const N = new iwsdk_exports.Vector3(...n).normalize(), up2 = Math.abs(N.y) > 0.95 ? new iwsdk_exports.Vector3(0, 0, -1) : new iwsdk_exports.Vector3(0, 1, 0);
+    const U = new iwsdk_exports.Vector3().crossVectors(up2, N).normalize(), V = new iwsdk_exports.Vector3().crossVectors(N, U);
+    g2.applyMatrix4(new iwsdk_exports.Matrix4().makeBasis(U, V, N).setPosition(v3(at2).add(N.clone().multiplyScalar(lift / S))));
+    return g2;
+  }
+  function band(a, b, w, za, zb, t = 4) {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L * w / 2, ny = (b[0] - a[0]) / L * w / 2;
+    return [[a, za], [b, zb]].flatMap(([p, z]) => [[p[0] + nx, p[1] + ny, z], [p[0] - nx, p[1] - ny, z], [p[0] + nx, p[1] + ny, z + t], [p[0] - nx, p[1] - ny, z + t]]);
+  }
+  var box8 = (y0, y1, x0, x1, z0, z1, c = 4) => [...section(y0, x0, x1, z0, z1, c, c, c), ...section(y1, x0, x1, z0, z1, c, c, c)];
+  Object.assign(COL, {
+    robe: 4016005,
+    robeLight: 5989798,
+    band: 2567518,
+    rope: 14202745,
+    pouch: 9132602,
+    book: 8073007,
+    flask: 7327615,
+    wood: 9067061,
+    crystal: 12577279,
+    gold: 15911244,
+    patch: 8153768,
+    veil: 16514038
+  });
+  function onFace(x, y) {
+    const k = Math.min(1, Math.abs(x - AX) / 87);
+    return { at: [x, y, 1251 + 11 * k + 5 * (y - 326) / 151], n: [Math.sign(x - AX) * 0.125, -0.03, 0.99] };
+  }
+  var INK = 2761504;
+  var MOUTH = 7219754;
+  var eyes = (shape = "ellipse", r = 8, h = 12, y = 392) => [
+    ["\u0433\u043B\u0430\u0437", "decal", { shape, ...onFace(565, y), r, h }, INK, "head", true],
+    ["\u0431\u043B\u0438\u043A", "decal", { shape: "circle", ...onFace(562, y - 5), r: 3, lift: 3.5 }, 16777215, "head", true]
+  ];
+  var brows = (y = 367, rot = 0.12) => [["\u0431\u0440\u043E\u0432\u044C", "decal", { shape: "rect", ...onFace(565, y), r: 11, h: 3, rot }, INK, "head", true]];
+  var mouth = (y, r, w, a0, a1, color = INK) => [
+    // рот из двух половин, сходятся на ребре
+    ["\u0440\u043E\u0442", "decal", { shape: "arc", ...onFace(604.9, y), r, h: w, a0, a1: (a0 + a1) / 2 }, color, "head"],
+    ["\u0440\u043E\u0442", "decal", { shape: "arc", ...onFace(605.1, y), r, h: w, a0: (a0 + a1) / 2, a1 }, color, "head"]
+  ];
+  var FACES = {
+    "\u0443\u043B\u044B\u0431\u043A\u0430": [...eyes(), ...brows(), ...mouth(416, 26, 5, 200, 340)],
+    "\u0440\u0430\u0434\u043E\u0441\u0442\u044C": [
+      ["\u0433\u043B\u0430\u0437", "decal", { shape: "arc", ...onFace(565, 392), r: 11, h: 4, a0: 20, a1: 160 }, INK, "head", true],
+      ...brows(360, 0.05),
+      ...mouth(422, 26, 26, 180, 360, MOUTH)
+    ],
+    "\u0443\u0434\u0438\u0432\u043B\u0435\u043D\u0438\u0435": [
+      ...eyes("circle", 10, 10, 390),
+      ...brows(356, -0.12),
+      ["\u0440\u043E\u0442", "decal", { shape: "ellipse", at: [605, 440, 1254.8], n: [0, -0.03, 1], r: 8, h: 10, lift: 2 }, MOUTH, "head"]
+    ],
+    "\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439": [...eyes("ellipse", 8, 9, 394), ...brows(372, -0.42), ...mouth(452, 24, 5, 20, 160)],
+    "\u0447\u0435\u0440\u0435\u043F": [
+      ["\u0433\u043B\u0430\u0437\u043D\u0438\u0446\u0430", "decal", { shape: "circle", ...onFace(562, 392), r: 15 }, 2761504, "head", true],
+      ["\u043D\u043E\u0441", "decal", { shape: "arc", ...onFace(604.9, 420), r: 10, h: 10, a0: 180, a1: 270 }, 2761504, "head"],
+      ["\u043D\u043E\u0441", "decal", { shape: "arc", ...onFace(605.1, 420), r: 10, h: 10, a0: 270, a1: 360 }, 2761504, "head"],
+      ["\u0437\u0443\u0431\u044B", "decal", { shape: "rect", ...onFace(585, 452), r: 20, h: 6 }, 2761504, "head", true],
+      ...[575, 593].map((x) => ["\u0437\u0443\u0431", "decal", { shape: "rect", ...onFace(x, 452), r: 1.4, h: 7, lift: 3.5 }, 15987436, "head", true])
+    ],
+    "\u0437\u043E\u043C\u0431\u0438": [
+      ["\u0433\u043B\u0430\u0437\u043D\u0438\u0446\u0430", "decal", { shape: "ellipse", ...onFace(563, 393), r: 12, h: 13 }, 3878698, "head", true],
+      ["\u0437\u0440\u0430\u0447\u043E\u043A", "decal", { shape: "circle", ...onFace(558, 389), r: 4, lift: 3.5 }, 16052440, "head"],
+      ["\u0437\u0440\u0430\u0447\u043E\u043A", "decal", { shape: "circle", ...onFace(652, 398), r: 4, lift: 3.5 }, 16052440, "head"],
+      ["\u0440\u043E\u0442", "decal", { shape: "rect", ...onFace(586, 443), r: 19, h: 3 }, INK, "head", true],
+      ...[572, 586, 598].map((x) => ["\u0448\u043E\u0432", "decal", { shape: "rect", ...onFace(x, 443), r: 1.5, h: 8, lift: 3.5 }, INK, "head", true])
+    ]
+  };
+  var FACE_OBJ = {};
+  for (const [nm, parts] of Object.entries(FACES)) {
+    SINK = FACE_OBJ[nm] = [];
+    buildParts(parts);
+    SINK = null;
+  }
+  var FACE = "\u0443\u043B\u044B\u0431\u043A\u0430";
+  function setFace(nm) {
+    FACE = nm;
+    for (const [k, objs] of Object.entries(FACE_OBJ)) for (const o of objs) o.visible = k === nm;
+  }
+  setFace("\u0443\u043B\u044B\u0431\u043A\u0430");
+  var LASHES = [
+    ["\u0440\u0435\u0441\u043D\u0438\u0446\u044B", "decal", { shape: "rect", ...onFace(551, 384), r: 6, h: 1.8, rot: 0.6, lift: 3 }, INK, "head", true],
+    ["\u0440\u0435\u0441\u043D\u0438\u0446\u044B", "decal", { shape: "rect", ...onFace(550, 391), r: 5, h: 1.6, rot: 0.15, lift: 3 }, INK, "head", true]
+  ];
+  function headPoints(only) {
+    const out = [];
+    for (const [name, kind, data, a, b, c] of HEAD) {
+      if (!only.includes(name)) continue;
+      if (kind === "hull") out.push(...data);
+      else if (kind === "poly") out.push(...data.v);
+      else for (const [zs, y] of data) for (const x of c ? [...a, 2 * AX - a[0], 2 * AX - a[1]] : a) out.push([x, y, zs]);
+    }
+    return out;
+  }
+  function fitCrown(y, h, ratio, dz, only = ["\u0433\u043E\u043B\u043E\u0432\u0430", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A"], n = 8, gap = 6) {
+    const P = headPoints(only), Z = P.map((p) => p[2]), cz = (Math.min(...Z) + Math.max(...Z)) / 2, k = Math.cos(Math.PI / n);
+    let rb = 0;
+    for (const [x, py2, z] of P) {
+      const t = Math.max(0, Math.min(1, (y - py2) / h));
+      rb = Math.max(rb, (Math.hypot(x - AX, z - cz - dz * t) + gap) / (k * (1 - (1 - ratio) * t)));
+    }
+    return { cx: AX, cz, y, h, rb, rt: rb * ratio, dz, n };
+  }
+  function onCrown(H, deg, f) {
+    const a = deg * Math.PI / 180, r = (H.rb + (H.rt - H.rb) * f) * Math.cos(Math.PI / H.n);
+    return { at: [H.cx + r * Math.cos(a), H.y - H.h * f, H.cz + H.dz * f + r * Math.sin(a)], n: [Math.cos(a), (H.rb - H.rt) / H.h, -Math.sin(a)] };
+  }
+  var onBrim = (H, deg, R) => ({ at: [H.cx + R * Math.cos(deg * Math.PI / 180), H.y - 12, H.cz + R * Math.sin(deg * Math.PI / 180)], n: [0, 1, 0] });
+  var WHAT = fitCrown(318, 125, 0.6, 22);
+  var COSTUMES = {
+    "\u0432\u043E\u043B\u0448\u0435\u0431\u043D\u0438\u043A": { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B"], stride: 0.3, colors: { shirt: 10110550 }, parts: [
+      ["\u043F\u043E\u043B\u044F \u0448\u043B\u044F\u043F\u044B", "hull", ring(WHAT.cx, WHAT.y, WHAT.cz, WHAT.rb + 55, 12, 10), COL.robe, "head"],
+      ["\u0442\u0443\u043B\u044C\u044F", "hull", ring(WHAT.cx, WHAT.y - 2, WHAT.cz, WHAT.rb, WHAT.h, 8, WHAT.rt, WHAT.dz), COL.robe, "head"],
+      ["\u043A\u043E\u043D\u0447\u0438\u043A", "hull", [...ring(WHAT.cx, WHAT.y - 2 - WHAT.h, WHAT.cz + WHAT.dz, WHAT.rt, 0, 8), [WHAT.cx - 8, WHAT.y - WHAT.h - 150, WHAT.cz + WHAT.dz + 95]], COL.robe, "head"],
+      ["\u043B\u0435\u043D\u0442\u0430", "hull", ring(WHAT.cx, WHAT.y - 2, WHAT.cz, WHAT.rb + 3, 24, 8, WHAT.rb + 3 - 24 * (WHAT.rb - WHAT.rt) / WHAT.h), COL.band, "head"],
+      ["\u043C\u0430\u043D\u0442\u0438\u044F", "hull", split(grow("\u0442\u043E\u0440\u0441", 9), 22), COL.robe, "torso", true],
+      ["\u0440\u0443\u043A\u0430\u0432 \u043C\u0430\u043D\u0442\u0438\u0438", "hull", grow("\u0440\u0443\u043A\u0430\u0432", 10, 8), COL.robe, "armR", true],
+      ["\u043F\u043B\u0435\u0447\u043E \u043C\u0430\u043D\u0442\u0438\u0438", "hull", grow("\u0432\u0442\u0443\u043B\u043A\u0430", 10, 10), COL.robe, "armR", true],
+      ["\u043E\u0442\u0432\u043E\u0440\u043E\u0442 \u043C\u0430\u043D\u0442\u0438\u0438", "hull", grow("\u043E\u0442\u0432\u043E\u0440\u043E\u0442", 9), COL.robeLight, "armR", true],
+      ["\u043F\u043E\u044F\u0441 \u043F\u043E\u0434\u043E\u043B\u0430", "hull", split([...section(770, 455, 755, 1248, 1482, 12, 12, 12), ...section(868, 450, 760, 1245, 1485, 12, 12, 12)], 26), COL.robe, "hips", true],
+      ["\u043F\u043E\u0434\u043E\u043B", "hull", split([...section(852, 451, 759, 1246, 1484, 12, 12, 12), ...section(1030, 432, 778, 1228, 1502, 14, 14, 14)], 26), COL.robe, "coatR", true],
+      ["\u043F\u043E\u044F\u0441", "hull", box8(780, 794, 452, 758, 1243, 1487, 12), COL.rope, "hips"],
+      ["\u0443\u0437\u0435\u043B", "hull", ring(598, 800, 1240, 12, 24, 6), COL.rope, "hips"],
+      ["\u043A\u043E\u043D\u0446\u044B \u043F\u043E\u044F\u0441\u0430", "hull", beam([[590, 800], [598, 800]], [[584, 885], [592, 885]], 1236, 1246, 2), COL.rope, "hips"],
+      ["\u0441\u0443\u043C\u043A\u0430", "hull", box8(800, 852, 660, 712, 1234, 1262, 5), COL.pouch, "hips"],
+      ["\u043A\u043D\u0438\u0433\u0430", "hull", box8(798, 852, 492, 540, 1236, 1254, 3), COL.book, "hips"],
+      ["\u043A\u043E\u043B\u0431\u0430", "hull", ring(738, 868, 1300, 15, 40, 6), COL.flask, "hips"],
+      ["\u0433\u043E\u0440\u043B\u044B\u0448\u043A\u043E", "hull", ring(738, 830, 1300, 6, 16, 6), COL.crystal, "hips"],
+      // звёзды, луна, заплатки (наклейки) и лямка сумки через плечо
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", ...onCrown(WHAT, 270, 0.5), r: 17 }, COL.gold, "head"],
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", ...onCrown(WHAT, 225, 0.35), r: 13, rot: 0.3 }, COL.gold, "head"],
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", ...onCrown(WHAT, 315, 0.65), r: 11, rot: -0.2 }, COL.gold, "head"],
+      ["\u0437\u0430\u043F\u043B\u0430\u0442\u043A\u0430", "decal", { shape: "patch", ...onCrown(WHAT, 180, 0.4), r: 17, rot: 0.2 }, COL.patch, "head"],
+      ["\u0437\u0430\u043F\u043B\u0430\u0442\u043A\u0430", "decal", { shape: "patch", ...onCrown(WHAT, 0, 0.6), r: 12, rot: -0.3 }, COL.patch, "head"],
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", ...onBrim(WHAT, 215, WHAT.rb + 32), r: 11 }, COL.gold, "head"],
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", ...onBrim(WHAT, 330, WHAT.rb + 34), r: 9 }, COL.gold, "head"],
+      ["\u043B\u0443\u043D\u0430", "decal", { shape: "moon", at: [530, 672, 1253], n: [0, 0, 1], r: 18, rot: 0.4 }, COL.gold, "torso"],
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", at: [682, 668, 1253], n: [0, 0, 1], r: 14 }, COL.gold, "torso"],
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", at: [540, 650, 1475], n: [0, 0, -1], r: 14 }, COL.gold, "torso"],
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", at: [672, 705, 1475], n: [0, 0, -1], r: 9 }, COL.gold, "torso"],
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", at: [500, 965, 1234], n: [0, 0.08, 1], r: 12 }, COL.gold, "hips"],
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", at: [556, 1004, 1231], n: [0, 0.08, 1], r: 11 }, COL.gold, "hips"],
+      ["\u0437\u0432\u0435\u0437\u0434\u0430", "decal", { shape: "star", at: [728, 992, 1232], n: [0, 0.08, 1], r: 10 }, COL.gold, "hips"],
+      ["\u043B\u0443\u043D\u0430", "decal", { shape: "moon", at: [690, 905, 1238], n: [0, 0.08, 1], r: 12, rot: 2.6 }, COL.gold, "hips"],
+      ["\u043B\u044F\u043C\u043A\u0430", "hull", band([484, 527], [560, 640], 18, 1283, 1247), COL.pouch, "torso"],
+      ["\u043B\u044F\u043C\u043A\u0430", "hull", band([560, 640], [700, 800], 18, 1247, 1235), COL.pouch, "torso"],
+      ["\u043B\u044F\u043C\u043A\u0430", "hull", box8(516, 530, 474, 494, 1283, 1478, 2), COL.pouch, "torso"],
+      ["\u043B\u044F\u043C\u043A\u0430", "hull", band([484, 527], [700, 800], 18, 1474, 1478), COL.pouch, "torso"],
+      ["\u043F\u043E\u0441\u043E\u0445", "hull", ring(356, 1160, 1378, 9, 610, 6), COL.wood, "armR"],
+      ["\u043A\u0440\u0438\u0441\u0442\u0430\u043B\u043B", "hull", [[356, 505, 1378], [356, 575, 1378], [332, 540, 1378], [380, 540, 1378], [356, 540, 1354], [356, 540, 1402]], COL.crystal, "armR"]
+    ] }
+  };
+  var HH = fitCrown(322, 135, 0.5, 0, void 0, 12);
+  Object.assign(COL, {
+    helmet: 15902001,
+    vest: 15890982,
+    stripe: 14278370,
+    glove: 13936204,
+    gloveCuff: 10976311,
+    pad: 7238521,
+    strap: 4014408,
+    leather: 8014378,
+    metal: 11120565,
+    grip: 14174010
+  });
+  var FIST = [[317, 851], [394, 821], [405, 858], [384, 892], [378, 898], [352, 901], [313, 860]];
+  var fatter = (poly, d) => {
+    const c = mid(poly.map(([x, y]) => [x, y, 0]));
+    return poly.map(([x, y]) => {
+      const L = Math.hypot(x - c[0], y - c[1]);
+      return [x + (x - c[0]) / L * d, y + (y - c[1]) / L * d];
+    });
+  };
+  COSTUMES["\u0440\u0430\u0431\u043E\u0447\u0438\u0439"] = { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B", "\u043F\u0440\u044F\u0436\u043A\u0430"], colors: { shirt: 5210054 }, parts: [
+    // каска: стенка, скат купола, обод, козырёк, гребень
+    ["\u043A\u0430\u0441\u043A\u0430", "hull", ring(HH.cx, HH.y, HH.cz, HH.rb, 70, 12, HH.rb * 0.95), COL.helmet, "head"],
+    ["\u043A\u0430\u0441\u043A\u0430 \u0432\u0435\u0440\u0445", "hull", ring(HH.cx, HH.y - 70, HH.cz, HH.rb * 0.95, 65, 12, HH.rb * 0.5), COL.helmet, "head"],
+    ["\u043E\u0431\u043E\u0434", "hull", ring(HH.cx, HH.y + 3, HH.cz, HH.rb + 10, 8, 12), COL.helmet, "head"],
+    ["\u043A\u043E\u0437\u044B\u0440\u0451\u043A", "hull", [
+      [HH.cx - 60, HH.y + 3, HH.cz - HH.rb * 0.85],
+      [HH.cx + 60, HH.y + 3, HH.cz - HH.rb * 0.85],
+      [HH.cx - 52, HH.y + 9, HH.cz - HH.rb - 42],
+      [HH.cx + 52, HH.y + 9, HH.cz - HH.rb - 42],
+      [HH.cx - 60, HH.y - 5, HH.cz - HH.rb * 0.85],
+      [HH.cx + 60, HH.y - 5, HH.cz - HH.rb * 0.85],
+      [HH.cx - 52, HH.y + 2, HH.cz - HH.rb - 42],
+      [HH.cx + 52, HH.y + 2, HH.cz - HH.rb - 42]
+    ], COL.helmet, "head"],
+    ["\u0433\u0440\u0435\u0431\u0435\u043D\u044C", "hull", box8(HH.y - HH.h - 12, HH.y - HH.h + 6, HH.cx - 11, HH.cx + 11, HH.cz - HH.rb * 0.62, HH.cz + HH.rb * 0.62, 3), COL.helmet, "head"],
+    // жилет без рукавов, распахнут; светоотражающие полосы
+    ["\u0436\u0438\u043B\u0435\u0442", "hull", split(grow("\u0442\u043E\u0440\u0441", 7, 4), 18), COL.vest, "torso", true],
+    ["\u043F\u043E\u043B\u043E\u0441\u0430", "decal", { shape: "rect", at: [530, 695, 1255], n: [0, 0, 1], r: 8, h: 68 }, COL.stripe, "torso", true],
+    ["\u043F\u043E\u043B\u043E\u0441\u0430", "decal", { shape: "rect", at: [528, 742, 1255], n: [0, 0, 1], r: 57, h: 8 }, COL.stripe, "torso", true],
+    ["\u043F\u043E\u043B\u043E\u0441\u0430", "decal", { shape: "rect", at: [530, 690, 1472], n: [0, 0, -1], r: 8, h: 70 }, COL.stripe, "torso", true],
+    ["\u043F\u043E\u043B\u043E\u0441\u0430", "decal", { shape: "rect", at: [605, 742, 1472], n: [0, 0, -1], r: 128, h: 8 }, COL.stripe, "torso"],
+    // перчатки поверх кулаков, манжета на запястье
+    ["\u043F\u0435\u0440\u0447\u0430\u0442\u043A\u0430", "hull", prism(fatter(FIST, 6), 1315, 1440, 8), COL.glove, "armR", true],
+    ["\u043C\u0430\u043D\u0436\u0435\u0442\u0430", "hull", beam([[309, 835], [399, 801]], [[312, 858], [404, 826]], 1311, 1444, 8), COL.gloveCuff, "armR", true],
+    // наколенники с ремешком
+    ["\u0440\u0435\u043C\u0435\u0448\u043E\u043A", "hull", box8(970, 990, 469, 580, 1270, 1404, 6), COL.strap, "legR", true],
+    ["\u043D\u0430\u043A\u043E\u043B\u0435\u043D\u043D\u0438\u043A", "hull", box8(952, 1008, 484, 566, 1258, 1280, 8), COL.pad, "legR", true],
+    // рабочий пояс: ремень, пряжка, подсумки, молоток, отвёртка
+    ["\u0440\u0430\u0431\u043E\u0447\u0438\u0439 \u043F\u043E\u044F\u0441", "hull", box8(772, 818, 459, 751, 1250, 1477, 10), COL.leather, "hips"],
+    ["\u043F\u0440\u044F\u0436\u043A\u0430", "hull", box8(778, 812, 586, 624, 1244, 1252, 3), COL.metal, "hips"],
+    ["\u043F\u043E\u0434\u0441\u0443\u043C\u043E\u043A", "hull", box8(806, 872, 470, 528, 1240, 1282, 5), COL.leather, "hips", true],
+    ["\u043A\u043B\u0430\u043F\u0430\u043D", "hull", box8(800, 822, 466, 532, 1236, 1284, 4), COL.leather, "hips", true],
+    ["\u0440\u0443\u0447\u043A\u0430 \u043C\u043E\u043B\u043E\u0442\u043A\u0430", "hull", ring(752, 900, 1330, 6, 92, 6), COL.wood, "hips"],
+    ["\u0431\u043E\u0451\u043A", "hull", box8(800, 818, 735, 772, 1300, 1362, 3), COL.metal, "hips"],
+    ["\u043E\u0442\u0432\u0451\u0440\u0442\u043A\u0430", "hull", ring(510, 812, 1262, 4, 26, 6), COL.metal, "hips"],
+    ["\u0440\u0443\u043A\u043E\u044F\u0442\u044C", "hull", ring(510, 786, 1262, 8, 24, 6), COL.grip, "hips"]
+  ] };
+  function discZ(x, y, zs, r, t, n = 10) {
+    return Array.from({ length: n }, (_, k) => {
+      const a = (k + 0.5) * 2 * Math.PI / n;
+      return [[x + r * Math.cos(a), y + r * Math.sin(a), zs], [x + r * Math.cos(a), y + r * Math.sin(a), zs + t]];
+    }).flat();
+  }
+  var tri = (pts, z0, z1) => pts.flatMap(([x, y]) => [[x, y, z0], [x, y, z1]]);
+  var coat = (color, cuff, hem = 1010, gap = 26) => [
+    ["\u043F\u0430\u043B\u044C\u0442\u043E", "hull", split(grow("\u0442\u043E\u0440\u0441", 8), gap), color, "torso", true],
+    ["\u0440\u0443\u043A\u0430\u0432 \u043F\u0430\u043B\u044C\u0442\u043E", "hull", grow("\u0440\u0443\u043A\u0430\u0432", 10, 8), color, "armR", true],
+    ["\u043E\u0442\u0432\u043E\u0440\u043E\u0442 \u043F\u0430\u043B\u044C\u0442\u043E", "hull", grow("\u043E\u0442\u0432\u043E\u0440\u043E\u0442", 9), cuff, "armR", true],
+    ["\u043F\u043B\u0435\u0447\u043E \u043F\u0430\u043B\u044C\u0442\u043E", "hull", grow("\u0432\u0442\u0443\u043B\u043A\u0430", 10, 10), color, "armR", true],
+    ["\u043F\u043E\u044F\u0441 \u043F\u043E\u043B\u044B", "hull", split([...section(770, 456, 754, 1250, 1480, 12, 12, 12), ...section(868, 454, 756, 1249, 1481, 12, 12, 12)], gap + 4), color, "hips", true],
+    ["\u043F\u043E\u043B\u0430", "hull", split([...section(852, 454, 756, 1249, 1481, 12, 12, 12), ...section(hem, 448, 762, 1242, 1488, 12, 12, 12)], gap + 4), color, "coatR", true]
+  ];
+  var glasses = (lens, frame2) => [
+    ["\u043B\u0438\u043D\u0437\u0430", "hull", box8(366, 400, 528, 592, 1244, 1250, 4), lens, "head", true],
+    ["\u043F\u0435\u0440\u0435\u043C\u044B\u0447\u043A\u0430", "hull", box8(378, 386, 592, 618, 1243, 1248, 1), frame2, "head"],
+    ["\u0434\u0443\u0436\u043A\u0430", "hull", box8(376, 383, 500, 507, 1256, 1385, 1), frame2, "head", true]
+  ];
+  var SKIRT = (hem, color) => [
+    ["\u043F\u043E\u044F\u0441 \u044E\u0431\u043A\u0438", "hull", [...section(772, 466, 744, 1254, 1476, 10, 10, 10), ...section(866, 462, 748, 1250, 1480, 10, 10, 10)], color, "hips"],
+    ["\u044E\u0431\u043A\u0430", "hull", split([...section(852, 463, 747, 1251, 1479, 10, 10, 10), ...section(hem, 446, 764, 1236, 1494, 14, 14, 14)], 0), color, "skirtR", true]
+  ];
+  Object.assign(COL, {
+    white: 15987436,
+    coatGray: 14277590,
+    vestGray: 7107456,
+    navy: 2568783,
+    glass: 13624302,
+    dark: 2894378,
+    steel: 10133928,
+    steelDark: 7568002,
+    red: 12007994,
+    teal: 7321522,
+    gloveBlue: 4157401
+  });
+  Object.assign(COSTUMES, {
+    "\u043A\u043B\u0435\u0440\u043A": { colors: { shirt: 15855592, boot: 3879985, sole: 2827812 }, parts: [
+      ["\u0436\u0438\u043B\u0435\u0442", "hull", split(grow("\u0442\u043E\u0440\u0441", 6, 3), 10), COL.vestGray, "torso", true],
+      ["\u043F\u0443\u0433\u043E\u0432\u0438\u0446\u0430", "decal", { shape: "circle", at: [589, 660, 1256], n: [0, 0, 1], r: 4 }, COL.dark, "torso"],
+      ["\u043F\u0443\u0433\u043E\u0432\u0438\u0446\u0430", "decal", { shape: "circle", at: [589, 715, 1256], n: [0, 0, 1], r: 4 }, COL.dark, "torso"],
+      ["\u0433\u0430\u043B\u0441\u0442\u0443\u043A", "hull", band([605, 540], [605, 700], 18, 1290, 1254, 3), COL.navy, "torso"],
+      ["\u0443\u0437\u0435\u043B \u0433\u0430\u043B\u0441\u0442\u0443\u043A\u0430", "hull", box8(526, 546, 594, 616, 1293, 1303, 3), COL.navy, "torso"],
+      ["\u043A\u043E\u043D\u0447\u0438\u043A \u0433\u0430\u043B\u0441\u0442\u0443\u043A\u0430", "hull", tri([[596, 698], [614, 698], [605, 716]], 1254, 1257), COL.navy, "torso"],
+      ...glasses(COL.glass, COL.dark),
+      ["\u0431\u0435\u0439\u0434\u0436", "hull", box8(784, 828, 482, 514, 1250, 1256, 2), COL.white, "hips"],
+      ["\u0444\u043E\u0442\u043E", "decal", { shape: "rect", at: [492, 800, 1249], n: [0, 0, 1], r: 5, h: 7 }, COL.navy, "hips"],
+      ["\u0442\u0435\u043B\u0435\u0444\u043E\u043D", "hull", box8(782, 842, 700, 728, 1248, 1262, 3), COL.dark, "hips"],
+      ["\u043F\u043B\u0430\u043D\u0448\u0435\u0442", "hull", box8(800, 945, 297, 309, 1318, 1432, 2), COL.wood, "armR"],
+      ["\u043B\u0438\u0441\u0442", "hull", box8(812, 938, 294, 298, 1324, 1426, 1), COL.white, "armR"]
+    ] },
+    "\u0432\u0440\u0430\u0447": { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B"], stride: 0.45, colors: { shirt: COL.teal }, parts: [
+      ...coat(COL.white, COL.coatGray),
+      ["\u0448\u0430\u043F\u043E\u0447\u043A\u0430", "hull", ring(HH.cx, 318, HH.cz, HH.rb * 0.93, 70, 12, HH.rb * 0.62), COL.white, "head"],
+      ["\u0440\u0435\u0444\u043B\u0435\u043A\u0442\u043E\u0440", "hull", discZ(605, 292, HH.cz - HH.rb * 0.93 - 8, 26, 6), COL.steel, "head"],
+      ["\u043C\u0430\u0441\u043A\u0430", "hull", box8(404, 468, 524, 686, 1244, 1258, 7), 11130604, "head"],
+      ["\u0437\u0430\u0432\u044F\u0437\u043A\u0430", "hull", box8(414, 420, 503, 524, 1258, 1392, 1), 11130604, "head", true],
+      ["\u0444\u043E\u043D\u0435\u043D\u0434\u043E\u0441\u043A\u043E\u043F", "hull", band([560, 528], [568, 640], 8, 1295, 1254, 4), COL.dark, "torso"],
+      ["\u0444\u043E\u043D\u0435\u043D\u0434\u043E\u0441\u043A\u043E\u043F", "hull", band([650, 528], [642, 640], 8, 1295, 1254, 4), COL.dark, "torso"],
+      ["\u043C\u0435\u043C\u0431\u0440\u0430\u043D\u0430", "hull", discZ(568, 652, 1247, 12, 5), COL.steel, "torso"],
+      ["\u043F\u043B\u0430\u043D\u0448\u0435\u0442", "hull", box8(800, 945, 297, 309, 1318, 1432, 2), COL.wood, "armR"]
+    ] },
+    "\u0443\u0447\u0451\u043D\u044B\u0439": { stride: 0.45, colors: { shirt: 7035849 }, parts: [
+      ...coat(COL.white, COL.coatGray, 980),
+      ["\u043E\u0447\u043A\u0438 \u0437\u0430\u0449\u0438\u0442\u043D\u044B\u0435", "hull", box8(360, 404, 520, 600, 1238, 1252, 6), 3424332, "head", true],
+      ["\u0441\u0442\u0435\u043A\u043B\u043E", "decal", { shape: "rect", at: [560, 382, 1238], n: [0, 0, 1], r: 30, h: 14 }, COL.glass, "head", true],
+      ["\u0440\u0435\u043C\u0435\u0448\u043E\u043A \u043E\u0447\u043A\u043E\u0432", "hull", box8(372, 392, 500, 507, 1252, 1472, 2), 3424332, "head", true],
+      ["\u0440\u0435\u043C\u0435\u0448\u043E\u043A \u0441\u0437\u0430\u0434\u0438", "hull", box8(372, 392, 500, 710, 1466, 1474, 2), 3424332, "head"],
+      ["\u0448\u043D\u0443\u0440\u043E\u043A", "hull", band([566, 528], [585, 640], 6, 1292, 1252, 3), COL.red, "torso"],
+      ["\u0448\u043D\u0443\u0440\u043E\u043A", "hull", band([644, 528], [625, 640], 6, 1292, 1252, 3), COL.red, "torso"],
+      ["\u043F\u0440\u043E\u043F\u0443\u0441\u043A", "hull", box8(636, 690, 585, 625, 1246, 1252, 2), COL.white, "torso"],
+      ["\u0440\u0443\u0447\u043A\u0430", "hull", ring(690, 640, 1252, 4, 32, 6), COL.gloveBlue, "torso"],
+      ["\u0440\u0443\u0447\u043A\u0430", "hull", ring(702, 640, 1252, 4, 30, 6), COL.red, "torso"],
+      ["\u043F\u0435\u0440\u0447\u0430\u0442\u043A\u0430", "hull", prism(fatter(FIST, 6), 1315, 1440, 8), COL.gloveBlue, "armR", true],
+      ["\u043F\u0440\u0438\u0431\u043E\u0440", "hull", box8(800, 862, 742, 772, 1298, 1362, 3), COL.dark, "hips"],
+      ["\u044D\u043A\u0440\u0430\u043D", "decal", { shape: "rect", at: [773, 828, 1330], n: [1, 0, 0], r: 18, h: 14 }, 8118410, "hips"]
+    ] }
+  });
+  var KH = fitCrown(505, 222, 0.84, 0, void 0, 8, 8);
+  Object.assign(COSTUMES, {
+    "\u0440\u044B\u0446\u0430\u0440\u044C": { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B"], under: ["\u0433\u043E\u043B\u043E\u0432\u0430", "\u0443\u0445\u043E", "\u0433\u043B\u0430\u0437", "\u0431\u043B\u0438\u043A", "\u0431\u0440\u043E\u0432\u044C", "\u0440\u043E\u0442", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A", "\u0442\u043E\u0440\u0441", "\u0432\u044B\u0440\u0435\u0437", "\u0433\u043E\u043B\u0435\u043D\u044C"], colors: { shirt: 9318191, boot: COL.steel, sole: COL.steelDark }, parts: [
+      ["\u0448\u043B\u0435\u043C", "hull", ring(KH.cx, KH.y, KH.cz, KH.rb, KH.h, 8, KH.rt), COL.steel, "head"],
+      ["\u043C\u0430\u043A\u0443\u0448\u043A\u0430 \u0448\u043B\u0435\u043C\u0430", "hull", ring(KH.cx, KH.y - KH.h, KH.cz, KH.rt, 30, 8, KH.rt * 0.55), COL.steel, "head"],
+      ["\u043F\u0440\u043E\u0440\u0435\u0437\u044C", "decal", { shape: "rect", ...onCrown(KH, 270, 0.52), r: 60, h: 6 }, COL.dark, "head"],
+      ["\u0433\u0440\u0435\u0431\u0435\u043D\u044C", "hull", box8(KH.y - KH.h - 85, KH.y - KH.h - 20, 597, 613, KH.cz - 50, KH.cz + 70, 4), COL.red, "head"],
+      ["\u043A\u0438\u0440\u0430\u0441\u0430", "hull", grow("\u0442\u043E\u0440\u0441", 8, 4), COL.steel, "torso"],
+      ["\u043D\u0430\u043F\u043B\u0435\u0447\u043D\u0438\u043A", "hull", grow("\u0432\u0442\u0443\u043B\u043A\u0430", 24, 20), COL.steel, "armR", true],
+      ["\u043D\u0430\u043F\u043B\u0435\u0447\u043D\u0438\u043A \u043D\u0438\u0437", "hull", grow("\u0440\u0443\u043A\u0430\u0432", 14, -40), COL.steelDark, "armR", true],
+      ["\u043F\u0435\u0440\u0447\u0430\u0442\u043A\u0430", "hull", prism(fatter(FIST, 7), 1313, 1442, 8), COL.steel, "armR", true],
+      ["\u0440\u0430\u0441\u0442\u0440\u0443\u0431", "hull", beam([[306, 826], [402, 790]], [[310, 858], [406, 826]], 1306, 1450, 8), COL.steelDark, "armR", true],
+      ["\u043F\u043E\u044F\u0441", "hull", box8(770, 816, 458, 752, 1250, 1478, 10), COL.leather, "hips"],
+      ["\u043D\u0430\u0431\u0435\u0434\u0440\u0435\u043D\u043D\u0438\u043A", "hull", box8(812, 890, 472, 598, 1250, 1266, 6), COL.steelDark, "hips", true],
+      ["\u043F\u043E\u043D\u043E\u0436\u0438", "hull", grow("\u0433\u043E\u043B\u0435\u043D\u044C", 7), COL.steel, "legR", true],
+      ["\u043D\u0430\u043A\u043E\u043B\u0435\u043D\u043D\u0438\u043A", "hull", box8(955, 1005, 482, 568, 1258, 1282, 8), COL.steel, "legR", true],
+      ["\u043D\u043E\u0436\u043D\u044B", "hull", box8(820, 1040, 760, 774, 1318, 1346, 3), COL.leather, "hips"],
+      ["\u0433\u0430\u0440\u0434\u0430", "hull", box8(806, 818, 744, 790, 1314, 1350, 2), COL.gold, "hips"],
+      ["\u0440\u0443\u043A\u043E\u044F\u0442\u044C", "hull", ring(767, 806, 1332, 6, 34, 6), COL.leather, "hips"]
+    ] },
+    "\u043F\u043E\u0432\u0430\u0440": { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B"], stride: 0.35, colors: { shirt: COL.white, jeans: 4211788, jeansCuff: 5067355 }, parts: [
+      ["\u043A\u043E\u043B\u043F\u0430\u043A", "hull", ring(HH.cx, 318, HH.cz, HH.rb * 0.92, 40, 12), COL.white, "head"],
+      ["\u043A\u043E\u043B\u043F\u0430\u043A \u0432\u0435\u0440\u0445", "hull", ring(HH.cx, 280, HH.cz, HH.rb * 0.95, 150, 12, HH.rb * 1.22), COL.white, "head"],
+      ["\u043A\u043E\u043B\u043F\u0430\u043A \u0448\u0430\u043F\u043A\u0430", "hull", ring(HH.cx, 130, HH.cz, HH.rb * 1.22, 40, 12, HH.rb * 0.8), COL.white, "head"],
+      ["\u043A\u0438\u0442\u0435\u043B\u044C", "hull", grow("\u0442\u043E\u0440\u0441", 6, 3), COL.white, "torso"],
+      ...[650, 700, 750].flatMap((y) => [["\u043F\u0443\u0433\u043E\u0432\u0438\u0446\u0430", "decal", { shape: "circle", at: [575, y, 1256], n: [0, 0, 1], r: 5 }, COL.dark, "torso", true]]),
+      ["\u043F\u043B\u0430\u0442\u043E\u043A", "hull", tri([[556, 522], [654, 522], [605, 566]], 1290, 1300), COL.red, "torso"],
+      ["\u0444\u0430\u0440\u0442\u0443\u043A", "hull", box8(782, 930, 492, 718, 1238, 1248, 4), COL.coatGray, "hips"],
+      ["\u0437\u0430\u0432\u044F\u0437\u043A\u0438", "hull", box8(782, 794, 458, 752, 1244, 1480, 6), COL.coatGray, "hips"],
+      ["\u043F\u043E\u043B\u043E\u0432\u043D\u0438\u043A", "hull", ring(356, 1e3, 1378, 6, 180, 6), COL.steel, "armR"],
+      ["\u0447\u0435\u0440\u043F\u0430\u043A", "hull", ring(356, 1028, 1378, 22, 26, 8, 16), COL.steel, "armR"]
+    ] },
+    "\u043F\u0438\u0440\u0430\u0442": { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B"], stride: 0.45, colors: { shirt: 15789024, jeans: 5916214, jeansCuff: 7034179, boot: 3090983, sole: 2235932 }, parts: [
+      ["\u0442\u0440\u0435\u0443\u0433\u043E\u043B\u043A\u0430", "hull", ring(HH.cx, 318, HH.cz, HH.rb * 0.95, 95, 8, HH.rb * 0.78), COL.dark, "head"],
+      ["\u043F\u043E\u043B\u044F \u0442\u0440\u0435\u0443\u0433\u043E\u043B\u043A\u0438", "hull", [
+        ...ring(HH.cx, 320, HH.cz, HH.rb + 6, 8, 8),
+        [HH.cx, 262, HH.cz - HH.rb - 95],
+        [HH.cx - (HH.rb + 95) * 0.87, 255, HH.cz + (HH.rb + 95) * 0.5],
+        [HH.cx + (HH.rb + 95) * 0.87, 255, HH.cz + (HH.rb + 95) * 0.5]
+      ], COL.dark, "head"],
+      ["\u0447\u0435\u0440\u0435\u043F", "decal", { shape: "circle", ...onCrown({ ...HH, rb: HH.rb * 0.95, rt: HH.rb * 0.78, h: 95, y: 318, n: 8 }, 270, 0.62), r: 12 }, COL.white, "head"],
+      ["\u043F\u043E\u0432\u044F\u0437\u043A\u0430", "hull", box8(370, 404, 540, 584, 1244, 1254, 5), COL.dark, "head"],
+      ["\u0448\u043D\u0443\u0440 \u043F\u043E\u0432\u044F\u0437\u043A\u0438", "hull", band([520, 352], [690, 330], 5, 1254, 1256, 2), COL.dark, "head"],
+      ...coat(8200752, 13214282, 1e3, 32),
+      ...[640, 690, 740].flatMap((y) => [["\u043F\u0443\u0433\u043E\u0432\u0438\u0446\u0430", "decal", { shape: "circle", at: [566, y, 1252], n: [0, 0, 1], r: 6 }, COL.gold, "torso", true]]),
+      ["\u043A\u0443\u0448\u0430\u043A", "hull", box8(772, 816, 456, 754, 1246, 1480, 10), COL.red, "hips"],
+      ["\u043A\u043B\u0438\u043D\u043E\u043A", "hull", box8(830, 1030, 762, 770, 1305, 1340, 2), COL.steel, "hips"],
+      ["\u0433\u0430\u0440\u0434\u0430", "hull", box8(814, 830, 746, 786, 1300, 1345, 3), COL.gold, "hips"],
+      ["\u0440\u0443\u043A\u043E\u044F\u0442\u044C", "hull", ring(766, 814, 1322, 6, 34, 6), COL.leather, "hips"]
+    ] },
+    "\u0434\u0435\u0432\u0443\u0448\u043A\u0430": { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A"], stride: 0.45, colors: { shirt: 14704766, jeans: 4020876 }, parts: [
+      ["\u043A\u0430\u0440\u0435", "hull", [
+        [520, 352, 1247],
+        [690, 352, 1247],
+        [520, 262, 1260],
+        [690, 262, 1260],
+        [532, 238, 1300],
+        [678, 238, 1300],
+        [532, 242, 1445],
+        [678, 242, 1445],
+        [490, 280, 1290],
+        [720, 280, 1290],
+        [488, 286, 1462],
+        [722, 286, 1462],
+        [490, 345, 1268],
+        [720, 345, 1268],
+        [520, 280, 1490],
+        [690, 280, 1490],
+        [492, 352, 1300],
+        [718, 352, 1300],
+        [492, 352, 1470],
+        [718, 352, 1470]
+      ], 5978665, "head"],
+      ...LASHES,
+      ["\u043A\u0430\u0440\u0435 \u0431\u043E\u043A", "hull", box8(330, 474, 482, 508, 1286, 1480, 7), 5978665, "head", true],
+      ["\u043A\u0430\u0440\u0435 \u0441\u0437\u0430\u0434\u0438", "hull", box8(330, 474, 500, 710, 1462, 1492, 7), 5978665, "head"],
+      ...SKIRT(950, 3621214)
+    ] },
+    "\u0441\u043F\u043E\u0440\u0442\u0441\u043C\u0435\u043D\u043A\u0430": { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A"], colors: { shirt: 15911244, jeans: 3028032, jeansCuff: 3883600, boot: 15921906, sole: 13224393 }, parts: [
+      ["\u043F\u0440\u0438\u0447\u0451\u0441\u043A\u0430", "hull", [
+        [520, 337, 1255],
+        [690, 337, 1255],
+        [530, 250, 1298],
+        [680, 250, 1298],
+        [530, 252, 1442],
+        [680, 252, 1442],
+        [490, 298, 1298],
+        [720, 298, 1298],
+        [490, 300, 1460],
+        [720, 300, 1460],
+        [492, 346, 1300],
+        [718, 346, 1300],
+        [520, 290, 1486],
+        [690, 290, 1486],
+        [502, 440, 1476],
+        [708, 440, 1476],
+        [492, 440, 1440],
+        [718, 440, 1440]
+      ], 14266986, "head"],
+      ["\u0445\u0432\u043E\u0441\u0442", "hull", [[585, 292, 1480], [625, 292, 1480], [585, 322, 1502], [625, 322, 1502], [592, 470, 1522], [618, 470, 1522], [600, 525, 1506], [610, 525, 1506]], 14266986, "head"],
+      ["\u0440\u0435\u0437\u0438\u043D\u043A\u0430", "hull", box8(296, 314, 581, 629, 1478, 1508, 4), COL.red, "head"],
+      ...LASHES,
+      ["\u043F\u043E\u0432\u044F\u0437\u043A\u0430", "hull", [...section(318, 503, 707, 1248, 1470, 22, 22, 22), ...section(336, 503, 707, 1248, 1470, 22, 22, 22)], COL.red, "head"],
+      ["\u043F\u043E\u043B\u043E\u0441\u0430", "decal", { shape: "rect", at: [605, 700, 1261], n: [0, 0, 1], r: 118, h: 6 }, COL.white, "torso"]
+    ] }
+  });
+  var AH = fitCrown(525, 300, 0.75, 0, void 0, 12, 16);
+  var visor = [222, 246, 270, 294, 318].flatMap((d) => [335, 465].map((y) => {
+    const a = d * Math.PI / 180;
+    return [AH.cx + (AH.rb + 5) * Math.cos(a), y, AH.cz + (AH.rb + 5) * Math.sin(a)];
+  }));
+  COSTUMES["\u043A\u043E\u0441\u043C\u043E\u043D\u0430\u0432\u0442"] = {
+    hide: ["\u0432\u043E\u043B\u043E\u0441\u044B", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A", "\u043F\u0440\u044F\u0436\u043A\u0430", "\u0448\u043B\u0451\u0432\u043A\u0430", "\u0448\u043B\u0451\u0432\u043A\u0430 \u0431\u043E\u043A", "\u0448\u043B\u0451\u0432\u043A\u0430 \u0437\u0430\u0434"],
+    stride: 0.45,
+    under: ["\u0433\u043E\u043B\u043E\u0432\u0430", "\u0443\u0445\u043E", "\u0448\u0435\u044F", "\u0432\u044B\u0440\u0435\u0437", "\u0433\u043B\u0430\u0437", "\u0431\u043B\u0438\u043A", "\u0431\u0440\u043E\u0432\u044C", "\u0440\u043E\u0442", "\u0442\u043E\u0440\u0441", "\u0440\u0443\u043A\u0430\u0432", "\u043E\u0442\u0432\u043E\u0440\u043E\u0442", "\u0432\u0442\u0443\u043B\u043A\u0430", "\u043F\u0440\u0435\u0434\u043F\u043B\u0435\u0447\u044C\u0435", "\u0432\u044B\u0435\u043C\u043A\u0430", "\u0431\u0435\u0434\u0440\u043E", "\u0433\u043E\u043B\u0435\u043D\u044C", "\u0432\u0442\u0443\u043B\u043A\u0430 \u0431\u0435\u0434\u0440\u0430"],
+    colors: { shirt: 15527664, jeans: 15527664, jeansCuff: 13817563, boot: 10133670, sole: 8225674, belt: 12172996 },
+    parts: [
+      ["\u0432\u043E\u0440\u043E\u0442 \u0448\u043B\u0435\u043C\u0430", "hull", ring(AH.cx, 545, AH.cz, AH.rb * 0.9, 30, 12, AH.rb * 0.97), 13225426, "head"],
+      ["\u0448\u043B\u0435\u043C", "hull", ring(AH.cx, 515, AH.cz, AH.rb, 120, 12), 15527664, "head"],
+      ["\u043A\u0443\u043F\u043E\u043B", "hull", ring(AH.cx, 395, AH.cz, AH.rb, 65, 12, AH.rb * 0.9), 15527664, "head"],
+      ["\u043C\u0430\u043A\u0443\u0448\u043A\u0430", "hull", ring(AH.cx, 330, AH.cz, AH.rb * 0.9, 75, 12, AH.rb * 0.5), 15527664, "head"],
+      ["\u0432\u0438\u0437\u043E\u0440", "hull", visor, 13936428, "head"],
+      ["\u0441\u043A\u0430\u0444\u0430\u043D\u0434\u0440", "hull", grow("\u0442\u043E\u0440\u0441", 8, 4), 15527664, "torso"],
+      ["\u0440\u0443\u043A\u0430\u0432 \u0441\u043A\u0430\u0444\u0430\u043D\u0434\u0440\u0430", "hull", grow("\u0440\u0443\u043A\u0430\u0432", 10, 8), 15527664, "armR", true],
+      ["\u043F\u043B\u0435\u0447\u043E \u0441\u043A\u0430\u0444\u0430\u043D\u0434\u0440\u0430", "hull", grow("\u0432\u0442\u0443\u043B\u043A\u0430", 10, 10), 15527664, "armR", true],
+      ["\u043C\u0430\u043D\u0436\u0435\u0442\u0430", "hull", grow("\u043E\u0442\u0432\u043E\u0440\u043E\u0442", 9), 13817563, "armR", true],
+      ["\u0440\u0443\u043A\u0430 \u0441\u043A\u0430\u0444\u0430\u043D\u0434\u0440\u0430", "hull", grow("\u043F\u0440\u0435\u0434\u043F\u043B\u0435\u0447\u044C\u0435", 6), 15527664, "armR", true],
+      ["\u043F\u0435\u0440\u0447\u0430\u0442\u043A\u0430", "hull", prism(fatter(FIST, 9), 1312, 1444, 9), 10133670, "armR", true],
+      ["\u043D\u0430\u0448\u0438\u0432\u043A\u0430", "decal", { shape: "rect", at: [393, 610, 1376], n: [-0.93, 0.36, 0], r: 16, h: 11, rot: 0.35 }, 15234107, "armR", true],
+      ["\u043F\u0443\u043B\u044C\u0442", "hull", box8(640, 724, 545, 665, 1243, 1254, 4), 13817563, "torso"],
+      ["\u043A\u043D\u043E\u043F\u043A\u0430", "decal", { shape: "circle", at: [640, 664, 1243], n: [0, 0, 1], r: 8 }, 15234107, "torso"],
+      ["\u043A\u043D\u043E\u043F\u043A\u0430", "decal", { shape: "circle", at: [640, 700, 1243], n: [0, 0, 1], r: 8 }, 5025642, "torso"],
+      ["\u0438\u043D\u0434\u0438\u043A\u0430\u0442\u043E\u0440", "decal", { shape: "rect", at: [574, 664, 1243], n: [0, 0, 1], r: 16, h: 5 }, 15911244, "torso"],
+      ["\u0438\u043D\u0434\u0438\u043A\u0430\u0442\u043E\u0440", "decal", { shape: "rect", at: [574, 700, 1243], n: [0, 0, 1], r: 16, h: 5 }, 5941734, "torso"],
+      ["\u043F\u043E\u044F\u0441 \u0441\u043A\u0430\u0444\u0430\u043D\u0434\u0440\u0430", "hull", box8(770, 818, 458, 752, 1250, 1480, 10), 12172996, "hips"],
+      ["\u0440\u0430\u043D\u0435\u0446", "hull", box8(540, 790, 498, 712, 1478, 1565, 14), 15527664, "torso"],
+      ["\u043A\u043B\u0430\u043F\u0430\u043D \u0440\u0430\u043D\u0446\u0430", "hull", box8(560, 610, 520, 690, 1560, 1570, 4), 13225426, "torso"],
+      ["\u0437\u043D\u0430\u0447\u043E\u043A", "decal", { shape: "rect", at: [712, 640, 1520], n: [1, 0, 0], r: 12, h: 16 }, 15911244, "torso"],
+      ["\u0448\u0442\u0430\u043D\u0438\u043D\u0430 \u0441\u043A\u0430\u0444\u0430\u043D\u0434\u0440\u0430", "hull", grow("\u0431\u0435\u0434\u0440\u043E", 7), 15527664, "legR", true],
+      ["\u0433\u043E\u043B\u0435\u043D\u044C \u0441\u043A\u0430\u0444\u0430\u043D\u0434\u0440\u0430", "hull", grow("\u0433\u043E\u043B\u0435\u043D\u044C", 7), 15527664, "legR", true]
+    ]
+  };
+  var STRIDE = 0.55;
+  var WORN = {};
+  var CUR_OUTFIT = null;
+  function wear(name, extra) {
+    name = ALIASES[name] ?? name;
+    CUR_OUTFIT = name;
+    for (const objs of Object.values(WORN)) for (const o of objs) o.visible = false;
+    for (const objs of Object.values(OBJ)) for (const o of objs) o.visible = true;
+    STRIDE = 0.55;
+    for (const objs of Object.values(OBJ)) for (const o of objs) if (o.userData.base !== void 0) o.material.color.setHex(o.userData.base);
+    const c = COSTUMES[name];
+    if (!c) return;
+    const recolor = { ...c.colors || {} };
+    for (const [k, v] of Object.entries(extra || {})) recolor[k] = COLOR(v);
+    if (recolor.shirt !== void 0 && recolor.cuff === void 0) recolor.cuff = new iwsdk_exports.Color(recolor.shirt).lerp(new iwsdk_exports.Color(16777215), 0.22).getHex();
+    for (const [key, hex] of Object.entries(recolor))
+      for (const objs of Object.values(OBJ)) for (const o of objs) if (o.userData.base === COL[key]) o.material.color.setHex(hex);
+    if (!WORN[name]) {
+      SINK = WORN[name] = [];
+      buildParts(c.parts);
+      SINK = null;
+    }
+    for (const o of WORN[name]) o.visible = true;
+    for (const n of c.hide || []) for (const o of OBJ[n] || []) o.visible = false;
+    STRIDE = c.stride ?? 0.55;
+    if (c.face) setFace(c.face);
+  }
+  var BONE_NAMES = Object.keys(BONES);
+  var LOOK = "punto";
+  var GLASS = new iwsdk_exports.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.35, depthWrite: false });
+  var OUTLINE = new iwsdk_exports.MeshBasicMaterial({ color: 1448755, side: iwsdk_exports.BackSide });
+  OUTLINE.onBeforeCompile = (sh) => {
+    sh.vertexShader = "attribute vec3 onormal;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += onormal * 0.011;");
+  };
+  var BAKED = {};
+  function bake(costume, face2, colors) {
+    const key = (costume || "") + "|" + face2 + "|" + JSON.stringify(colors || {});
+    if (BAKED[key]) return BAKED[key];
+    const t0 = performance.now();
+    const prevOutfit = CUR_OUTFIT, prevFace = FACE;
+    wear(costume, colors);
+    setFace(face2);
+    resetPose();
+    model.updateMatrixWorld(true);
+    const under = new Set((COSTUMES[costume] || {}).under || []);
+    const acc = { body: { p: [], c: [], i: [], part: [] }, glass: { p: [], c: [], i: [], part: [] } };
+    let partId = 0;
+    model.traverse((o) => {
+      if (!o.isMesh || o.isLineSegments2 || !o.visible || under.has(o.name)) return;
+      let up2 = o.parent;
+      while (up2 && up2 !== model) {
+        if (!up2.visible) return;
+        up2 = up2.parent;
+      }
+      const A = o.material.transparent ? acc.glass : acc.body, bi = BONE_NAMES.indexOf(o.parent.name);
+      const g2 = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, P = g2.attributes.position, col = o.material.color;
+      const va = new iwsdk_exports.Vector3(), vb = new iwsdk_exports.Vector3(), vc = new iwsdk_exports.Vector3(), fc = new iwsdk_exports.Color();
+      for (let k = 0; k < P.count; k += 3) {
+        fc.copy(col);
+        if (LOOK === "punto" && !o.material.transparent) {
+          va.fromBufferAttribute(P, k);
+          vb.fromBufferAttribute(P, k + 1);
+          vc.fromBufferAttribute(P, k + 2);
+          facetColor(col.getHex(), vb.sub(va).cross(vc.sub(va)).normalize(), partId, fc);
+        }
+        for (let j = 0; j < 3; j++) {
+          A.p.push(P.getX(k + j), P.getY(k + j), P.getZ(k + j));
+          A.c.push(fc.r, fc.g, fc.b);
+          A.i.push(bi);
+          A.part.push(partId);
+        }
+      }
+      partId++;
+    });
+    const make = ({ p, c, i, part }) => {
+      if (!p.length) return null;
+      let g2 = new iwsdk_exports.BufferGeometry();
+      g2.setAttribute("position", new iwsdk_exports.Float32BufferAttribute(p, 3));
+      g2.setAttribute("color", new iwsdk_exports.Float32BufferAttribute(c, 3));
+      g2.setAttribute("skinIndex", new iwsdk_exports.Uint16BufferAttribute(i.flatMap((b2) => [b2, 0, 0, 0]), 4));
+      g2.setAttribute("skinWeight", new iwsdk_exports.Float32BufferAttribute(i.flatMap(() => [1, 0, 0, 0]), 4));
+      g2.setAttribute("part", new iwsdk_exports.Float32BufferAttribute(part, 1));
+      g2 = mergeVertices(g2);
+      const P = g2.attributes.position, pr = g2.attributes.part, idx = g2.index.array, on = new Float32Array(P.count * 3);
+      const a = new iwsdk_exports.Vector3(), b = new iwsdk_exports.Vector3(), c3 = new iwsdk_exports.Vector3(), n = new iwsdk_exports.Vector3();
+      for (let k = 0; k < idx.length; k += 3) {
+        a.fromBufferAttribute(P, idx[k]);
+        b.fromBufferAttribute(P, idx[k + 1]);
+        c3.fromBufferAttribute(P, idx[k + 2]);
+        n.subVectors(c3, b).cross(a.clone().sub(b)).normalize();
+        for (const v of [idx[k], idx[k + 1], idx[k + 2]]) {
+          on[v * 3] += n.x;
+          on[v * 3 + 1] += n.y;
+          on[v * 3 + 2] += n.z;
+        }
+      }
+      const hash = /* @__PURE__ */ new Map();
+      for (let v = 0; v < P.count; v++) {
+        const h = pr.getX(v) + ":" + P.getX(v).toFixed(4) + "," + P.getY(v).toFixed(4) + "," + P.getZ(v).toFixed(4);
+        if (!hash.has(h)) hash.set(h, [0, 0, 0, []]);
+        const e = hash.get(h);
+        e[0] += on[v * 3];
+        e[1] += on[v * 3 + 1];
+        e[2] += on[v * 3 + 2];
+        e[3].push(v);
+      }
+      for (const [x, y, z, vs] of hash.values()) {
+        const L = Math.hypot(x, y, z) || 1;
+        for (const v of vs) {
+          on[v * 3] = x / L;
+          on[v * 3 + 1] = y / L;
+          on[v * 3 + 2] = z / L;
+        }
+      }
+      g2.setAttribute("onormal", new iwsdk_exports.BufferAttribute(on, 3));
+      g2.deleteAttribute("part");
+      g2.computeBoundingSphere();
+      g2.boundingSphere.radius *= 1.6;
+      return g2;
+    };
+    const out = { body: make(acc.body), glass: make(acc.glass) };
+    out.stats = { tris: out.body.index.count / 3 + (out.glass ? out.glass.index.count / 3 : 0), verts: out.body.attributes.position.count, ms: Math.round(performance.now() - t0) };
+    wear(prevOutfit);
+    setFace(prevFace);
+    return BAKED[key] = out;
+  }
+  function defineCostume(name, def) {
+    const d = { ...def, parts: [...def.parts || []], colors: { ...def.colors || {} }, hide: [...def.hide || []], under: [...def.under || []] };
+    const walkIn = (w) => {
+      if (Array.isArray(w)) {
+        if (typeof w[0] === "string") d.parts.push(w);
+        else w.forEach(walkIn);
+      } else if (w && typeof w === "object") {
+        if (w.colors) Object.assign(d.colors, w.colors);
+        if (w.hide) d.hide.push(...w.hide);
+        if (w.under) d.under.push(...w.under);
+        for (const k of ["face", "walk", "stride", "scale"]) if (w[k] !== void 0) d[k] = w[k];
+      }
+    };
+    walkIn(def.wear || []);
+    for (const k in d.colors) d.colors[k] = COLOR(d.colors[k]);
+    COSTUMES[name] = d;
+    for (const k in BAKED) if (k.startsWith(name + "|")) delete BAKED[k];
+    if (WORN[name]) {
+      for (const o of WORN[name]) o.parent.remove(o);
+      delete WORN[name];
+    }
+    return d;
+  }
+  function makeFigure({ outfit = null, face: face2, outline = false, colors, scale = 1 } = {}) {
+    outfit = ALIASES[outfit] ?? outfit;
+    face2 = face2 ?? COSTUMES[outfit]?.face ?? "\u0443\u043B\u044B\u0431\u043A\u0430";
+    scale = scale !== 1 ? scale : COSTUMES[outfit]?.scale ?? 1;
+    const B = {}, root = new iwsdk_exports.Group();
+    for (const n of BONE_NAMES) {
+      B[n] = new iwsdk_exports.Bone();
+      B[n].name = n;
+    }
+    for (const n of BONE_NAMES) {
+      const b = BONES[n];
+      (b.parent ? B[b.parent] : root).add(B[n]);
+      B[n].position.copy(v3(b.p)).sub(v3(b.parent ? BONES[b.parent].p : BONES.root.p));
+    }
+    root.updateMatrixWorld(true);
+    const skel = new iwsdk_exports.Skeleton(BONE_NAMES.map((n) => B[n]));
+    const G = bake(outfit, face2, colors);
+    const add = (geo, mat) => {
+      if (!geo) return;
+      const m = new iwsdk_exports.SkinnedMesh(geo, mat);
+      m.bind(skel);
+      root.add(m);
+    };
+    add(G.body, MAT);
+    add(G.glass, GLASS);
+    if (outline) add(G.body, OUTLINE);
+    root.scale.setScalar(scale);
+    root.userData = { bones: B, stride: (COSTUMES[outfit] || {}).stride ?? 0.55, walk: COSTUMES[outfit]?.walk || "\u0438\u0434\u0451\u0442" };
+    return root;
+  }
+  var NAMED = {
+    "\u043A\u0440\u0430\u0441\u043D\u044B\u0439": 15289148,
+    "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439": 8200752,
+    "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439": 16742959,
+    "\u0436\u0451\u043B\u0442\u044B\u0439": 16763194,
+    "\u0437\u0435\u043B\u0451\u043D\u044B\u0439": 6272306,
+    "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439": 3112250,
+    "\u0433\u043E\u043B\u0443\u0431\u043E\u0439": 4172287,
+    "\u0441\u0438\u043D\u0438\u0439": 3833832,
+    "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439": 2833003,
+    "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439": 9067744,
+    "\u0440\u043E\u0437\u043E\u0432\u044B\u0439": 16740264,
+    "\u0431\u0435\u043B\u044B\u0439": 16184300,
+    "\u0441\u0435\u0440\u044B\u0439": 10263718,
+    "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439": 4935511,
+    "\u0447\u0451\u0440\u043D\u044B\u0439": 1908260,
+    "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439": 8014379,
+    "\u0441\u0432\u0435\u0442\u043B\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439": 13208139,
+    "\u0431\u0435\u0436\u0435\u0432\u044B\u0439": 14731680,
+    "\u0437\u043E\u043B\u043E\u0442\u043E\u0439": 15906106,
+    "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439": 13225426,
+    "\u0431\u0438\u0440\u044E\u0437\u043E\u0432\u044B\u0439": 3130546
+  };
+  function COLOR(c, dflt = 10133928) {
+    if (typeof c === "number") return c;
+    if (c == null) return dflt;
+    return NAMED[String(c).toLowerCase().replace("\u0451", "\u0451")] ?? NAMED[String(c).toLowerCase().replace("\u0435", "\u0451")] ?? dflt;
+  }
+  var shade = (c, k) => new iwsdk_exports.Color(c).lerp(new iwsdk_exports.Color(k > 0 ? 16777215 : 0), Math.abs(k)).getHex();
+  var SIZE = (s) => typeof s === "number" ? s : { "\u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439": 0.7, "\u0441\u0440\u0435\u0434\u043D\u0438\u0439": 1, "\u0431\u043E\u043B\u044C\u0448\u043E\u0439": 1.4 }[s] ?? 1;
+  var HEMS = { "\u0431\u0435\u0434\u0440\u043E": 905, "\u043A\u043E\u043B\u0435\u043D\u043E": 1010, "\u0433\u043E\u043B\u0435\u043D\u044C": 1060, "\u043F\u043E\u043B": 1125 };
+  var hemY = (h, dflt) => typeof h === "number" ? h : HEMS[h] ?? dflt;
+  var ANCHORS = {
+    "\u0433\u0440\u0443\u0434\u044C": { p: [605, 655, 1262], n: [0, 0, 1], bone: "torso" },
+    "\u0433\u0440\u0443\u0434\u044C \u0441\u043F\u0440\u0430\u0432\u0430": { p: [540, 655, 1262], n: [0, 0, 1], bone: "torso" },
+    "\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430": { p: [670, 655, 1262], n: [0, 0, 1], bone: "torso" },
+    "\u0436\u0438\u0432\u043E\u0442": { p: [605, 735, 1262], n: [0, 0, 1], bone: "torso" },
+    "\u0441\u043F\u0438\u043D\u0430": { p: [605, 650, 1466], n: [0, 0, -1], bone: "torso" },
+    "\u0448\u0435\u044F": { p: [605, 524, 1299], n: [0, 0, 1], bone: "torso" },
+    "\u043F\u043E\u044F\u0441": { p: [605, 794, 1259], n: [0, 0, 1], bone: "hips" },
+    "\u043F\u043E\u044F\u0441 \u0441\u0437\u0430\u0434\u0438": { p: [605, 794, 1467], n: [0, 0, -1], bone: "hips" },
+    "\u043F\u043E\u044F\u0441 \u0441\u043F\u0440\u0430\u0432\u0430": { p: [466, 800, 1363], n: [-1, 0, 0], bone: "hips" },
+    "\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430": { p: [744, 800, 1363], n: [1, 0, 0], bone: "hips" },
+    "\u0431\u0435\u0434\u0440\u043E \u0441\u043F\u0440\u0430\u0432\u0430": { p: [537, 925, 1273], n: [0, 0, 1], bone: "legR" },
+    "\u0431\u0435\u0434\u0440\u043E \u0441\u043B\u0435\u0432\u0430": { p: [673, 925, 1273], n: [0, 0, 1], bone: "legL" },
+    "\u043A\u043E\u043B\u0435\u043D\u043E \u0441\u043F\u0440\u0430\u0432\u0430": { p: [526, 985, 1279], n: [0, 0, 1], bone: "legR" },
+    "\u043A\u043E\u043B\u0435\u043D\u043E \u0441\u043B\u0435\u0432\u0430": { p: [684, 985, 1279], n: [0, 0, 1], bone: "legL" },
+    "\u043F\u043B\u0435\u0447\u043E \u0441\u043F\u0440\u0430\u0432\u0430": { p: [440, 545, 1376], n: [-0.5, 0.86, 0], bone: "armR" },
+    "\u043F\u043B\u0435\u0447\u043E \u0441\u043B\u0435\u0432\u0430": { p: [770, 545, 1376], n: [0.5, 0.86, 0], bone: "armL" },
+    "\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430": { p: [356, 875, 1378], n: [0, -1, 0], bone: "armR" },
+    "\u0440\u0443\u043A\u0430 \u0441\u043B\u0435\u0432\u0430": { p: [854, 875, 1378], n: [0, -1, 0], bone: "armL" },
+    "\u043C\u0430\u043A\u0443\u0448\u043A\u0430": { p: [605, 295, 1365], n: [0, 1, 0], bone: "head" },
+    "\u043B\u043E\u0431": { p: [605, 345, 1252], n: [0, 0, 1], bone: "head" },
+    "\u043B\u0438\u0446\u043E": { p: [605, 400, 1251], n: [0, 0, 1], bone: "head" },
+    "\u0440\u043E\u0442": { p: [605, 440, 1254], n: [0, -0.03, 1], bone: "head" }
+  };
+  function anchor(name) {
+    const a = ANCHORS[name];
+    if (!a) throw new Error(`\u041D\u0435\u0442 \u044F\u043A\u043E\u0440\u044F \xAB${name}\xBB. \u0415\u0441\u0442\u044C: ${Object.keys(ANCHORS).join(", ")}`);
+    return a;
+  }
+  var isLeft = (name) => /слева/.test(name);
+  var mirrorPart = ([nm, kind, data, ...rest], name) => {
+    if (!isLeft(name)) return [nm, kind, data, ...rest];
+    const d2 = kind === "decal" ? { ...data, at: mx([data.at])[0], n: [-data.n[0], data.n[1], data.n[2]] } : kind === "poly" ? { ...data, v: mx(data.v) } : mx(data);
+    const bone = rest[1];
+    return [nm, kind, d2, rest[0], MIRROR_BONE[bone] ?? bone, ...rest.slice(2)];
+  };
+  var shirt = ({ color }) => ({ colors: { shirt: COLOR(color) } });
+  var pants = ({ color }) => ({ colors: { jeans: COLOR(color), jeansCuff: shade(COLOR(color), 0.15) } });
+  var boots = ({ color }) => ({ colors: { boot: COLOR(color), sole: shade(COLOR(color), -0.25) } });
+  var skin = ({ color }) => ({ colors: { skin: COLOR(color), skinDark: shade(COLOR(color), -0.3) } });
+  var beltColor = ({ color }) => ({ colors: { belt: COLOR(color) } });
+  function coatV({ color = "\u0431\u0435\u043B\u044B\u0439", cuff, hem = "\u043A\u043E\u043B\u0435\u043D\u043E", closed = false }) {
+    const c = COLOR(color);
+    return [...coat(c, cuff ? COLOR(cuff) : shade(c, -0.1), hemY(hem, 1010), closed ? 0 : 26), { stride: hemY(hem, 1010) > 1050 ? 0.3 : 0.45 }];
+  }
+  var vest = ({ color = "\u0441\u0435\u0440\u044B\u0439", closed = false }) => [["\u0436\u0438\u043B\u0435\u0442", "hull", split(grow("\u0442\u043E\u0440\u0441", 6, 3), closed ? 0 : 16), COLOR(color), "torso", true]];
+  var skirt = ({ color = "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439", hem = "\u043A\u043E\u043B\u0435\u043D\u043E" }) => [...SKIRT(hemY(hem, 960) === 1010 ? 960 : hemY(hem, 960), COLOR(color)), { stride: hemY(hem, 960) > 1050 ? 0.3 : 0.45 }];
+  var sleeves = ({ color }) => [["\u0434\u043B\u0438\u043D\u043D\u044B\u0439 \u0440\u0443\u043A\u0430\u0432", "hull", beam([[340, 708], [442, 748]], [[318, 838], [394, 808]], 1316, 1438, 10), COLOR(color), "armR", true]];
+  var dress = ({ color = "\u0440\u043E\u0437\u043E\u0432\u044B\u0439", hem = "\u043F\u043E\u043B" }) => [{ colors: { shirt: COLOR(color), jeans: COLOR(color), jeansCuff: COLOR(color) } }, ["\u043B\u0438\u0444", "hull", grow("\u0442\u043E\u0440\u0441", 4, 2), COLOR(color), "torso"], ...skirt({ color, hem })];
+  var ears = ({ type = "\u044D\u043B\u044C\u0444" } = {}) => [["\u0443\u0445\u043E \u044D\u043B\u044C\u0444\u0430", "hull", [[486, 372, 1380], [486, 430, 1412], [500, 372, 1376], [500, 430, 1412], [478, 340, 1432], [468, 300, 1462], [492, 330, 1440]], COL.skin, "head", true]];
+  var gloves = ({ color = "\u0441\u0435\u0440\u044B\u0439", size }) => [
+    ["\u043F\u0435\u0440\u0447\u0430\u0442\u043A\u0430", "hull", prism(fatter(FIST, size === "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" ? 16 : 6), 1315 - (size === "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" ? 10 : 0), 1440 + (size === "\u0431\u043E\u043B\u044C\u0448\u043E\u0439" ? 10 : 0), 8), COLOR(color), "armR", true],
+    ["\u043C\u0430\u043D\u0436\u0435\u0442\u0430", "hull", beam([[309, 835], [399, 801]], [[312, 858], [404, 826]], 1311, 1444, 8), shade(COLOR(color), -0.15), "armR", true]
+  ];
+  var apron = ({ color = "\u0431\u0435\u043B\u044B\u0439" }) => [
+    ["\u0444\u0430\u0440\u0442\u0443\u043A", "hull", box8(782, 930, 492, 718, 1238, 1248, 4), COLOR(color), "hips"],
+    ["\u0437\u0430\u0432\u044F\u0437\u043A\u0438", "hull", box8(782, 794, 458, 752, 1244, 1480, 6), COLOR(color), "hips"],
+    { stride: 0.35 }
+  ];
+  var scarf = ({ color = "\u043A\u0440\u0430\u0441\u043D\u044B\u0439" }) => [["\u043F\u043B\u0430\u0442\u043E\u043A", "hull", tri([[548, 522], [662, 522], [605, 580]], 1288, 1300), COLOR(color), "torso"]];
+  var pads = ({ color = "\u0441\u0435\u0440\u044B\u0439" }) => [["\u043D\u0430\u043F\u043B\u0435\u0447\u043D\u0438\u043A", "hull", grow("\u0432\u0442\u0443\u043B\u043A\u0430", 22, 18), COLOR(color), "armR", true]];
+  var kneepads = ({ color = "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439" }) => [["\u043D\u0430\u043A\u043E\u043B\u0435\u043D\u043D\u0438\u043A", "hull", box8(952, 1008, 484, 566, 1258, 1280, 8), COLOR(color), "legR", true]];
+  function stripes({ color = "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439", on = "\u0442\u043E\u0440\u0441" }) {
+    const z = { "\u0442\u043E\u0440\u0441": 1261, "\u0436\u0438\u043B\u0435\u0442": 1255, "\u043F\u0430\u043B\u044C\u0442\u043E": 1253 }[on] ?? 1261, zb = { "\u0442\u043E\u0440\u0441": 1466, "\u0436\u0438\u043B\u0435\u0442": 1472, "\u043F\u0430\u043B\u044C\u0442\u043E": 1474 }[on] ?? 1466, c = COLOR(color);
+    const out = [
+      ["\u043F\u043E\u043B\u043E\u0441\u0430", "decal", { shape: "rect", at: [528, 742, z], n: [0, 0, 1], r: 57, h: 8 }, c, "torso", true],
+      ["\u043F\u043E\u043B\u043E\u0441\u0430", "decal", { shape: "rect", at: [605, 742, zb], n: [0, 0, -1], r: 128, h: 8 }, c, "torso"]
+    ];
+    if (on === "\u043F\u0430\u043B\u044C\u0442\u043E") out.push(
+      ["\u043F\u043E\u043B\u043E\u0441\u0430", "decal", { shape: "rect", at: [520, 985, 1241], n: [0, 0.03, 1], r: 58, h: 8 }, c, "coatR", true],
+      ["\u043F\u043E\u043B\u043E\u0441\u0430", "decal", { shape: "rect", at: [395, 700, 1376], n: [-0.93, 0.36, 0], r: 22, h: 6, rot: 0.35 }, c, "armR", true]
+    );
+    return out;
+  }
+  function hat({ shape = "\u0448\u043B\u044F\u043F\u0430", color = "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439", band: trim, veil }) {
+    if (veil === "\u0444\u0430\u0442\u0430") return [
+      ...hat({ shape, color, band: trim }),
+      ["\u0444\u0430\u0442\u0430 \u0432\u0435\u0440\u0445", "hull", [[565, 250, 1500], [645, 250, 1500], [565, 250, 1528], [645, 250, 1528], [540, 340, 1508], [670, 340, 1508], [540, 340, 1520], [670, 340, 1520]], COL.veil, "head"],
+      ["\u0444\u0430\u0442\u0430", "hull", [[545, 335, 1506], [665, 335, 1506], [545, 335, 1514], [665, 335, 1514], [462, 790, 1500], [748, 790, 1500], [462, 790, 1510], [748, 790, 1510]], COL.veil, "torso"]
+    ];
+    if (veil) {
+      const H2 = fitCrown(318, 95, 0.8, 0);
+      return [...hat({ shape, color, band: trim }), ["\u0441\u0435\u0442\u043A\u0430", "hull", ring(H2.cx, 560, H2.cz, H2.rb + 40, 245, 12), COL.glass, "head"]];
+    }
+    const c = COLOR(color), b = trim ? COLOR(trim) : shade(c, -0.35), hide = { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B"] };
+    if (shape === "\u043A\u043E\u043D\u0443\u0441") {
+      const H2 = fitCrown(318, 125, 0.6, 22);
+      return [
+        hide,
+        ["\u043F\u043E\u043B\u044F", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb + 55, 12, 10), c, "head"],
+        ["\u0442\u0443\u043B\u044C\u044F", "hull", ring(H2.cx, H2.y - 2, H2.cz, H2.rb, H2.h, 8, H2.rt, H2.dz), c, "head"],
+        ["\u043A\u043E\u043D\u0447\u0438\u043A", "hull", [...ring(H2.cx, H2.y - 2 - H2.h, H2.cz + H2.dz, H2.rt, 0, 8), [H2.cx - 8, H2.y - H2.h - 150, H2.cz + H2.dz + 95]], c, "head"],
+        ["\u043B\u0435\u043D\u0442\u0430", "hull", ring(H2.cx, H2.y - 2, H2.cz, H2.rb + 3, 24, 8, H2.rb + 3 - 24 * (H2.rb - H2.rt) / H2.h), b, "head"]
+      ];
+    }
+    if (shape === "\u0446\u0438\u043B\u0438\u043D\u0434\u0440") {
+      const H2 = fitCrown(318, 150, 0.98, 0, void 0, 12);
+      return [
+        hide,
+        ["\u043F\u043E\u043B\u044F", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb + 32, 10, 12), c, "head"],
+        ["\u0442\u0443\u043B\u044C\u044F", "hull", ring(H2.cx, H2.y - 2, H2.cz, H2.rb, H2.h, 12, H2.rt), c, "head"],
+        ["\u043B\u0435\u043D\u0442\u0430", "hull", ring(H2.cx, H2.y - 2, H2.cz, H2.rb + 3, 26, 12, H2.rb + 3), b, "head"]
+      ];
+    }
+    if (shape === "\u043A\u0435\u043F\u043A\u0430") {
+      const H2 = fitCrown(322, 90, 0.55, 0, ["\u0433\u043E\u043B\u043E\u0432\u0430"], 12, 5);
+      return [
+        hide,
+        ["\u043A\u0435\u043F\u043A\u0430", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb, 45, 12, H2.rb * 0.92), c, "head"],
+        ["\u0432\u0435\u0440\u0445 \u043A\u0435\u043F\u043A\u0438", "hull", ring(H2.cx, H2.y - 45, H2.cz, H2.rb * 0.92, 45, 12, H2.rb * 0.45), c, "head"],
+        ["\u043A\u043E\u0437\u044B\u0440\u0451\u043A", "hull", [
+          [H2.cx - 70, H2.y, H2.cz - H2.rb * 0.8],
+          [H2.cx + 70, H2.y, H2.cz - H2.rb * 0.8],
+          [H2.cx - 62, H2.y + 10, H2.cz - H2.rb - 70],
+          [H2.cx + 62, H2.y + 10, H2.cz - H2.rb - 70],
+          [H2.cx - 70, H2.y - 7, H2.cz - H2.rb * 0.8],
+          [H2.cx + 70, H2.y - 7, H2.cz - H2.rb * 0.8],
+          [H2.cx - 62, H2.y + 3, H2.cz - H2.rb - 70],
+          [H2.cx + 62, H2.y + 3, H2.cz - H2.rb - 70]
+        ], b, "head"]
+      ];
+    }
+    if (shape === "\u0431\u0435\u0440\u0435\u0442") {
+      const H2 = fitCrown(318, 55, 0.9, 0, ["\u0433\u043E\u043B\u043E\u0432\u0430"], 12, 5);
+      return [
+        hide,
+        ["\u0431\u0435\u0440\u0435\u0442", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb, 25, 12, H2.rb * 1.12), c, "head"],
+        ["\u0432\u0435\u0440\u0445 \u0431\u0435\u0440\u0435\u0442\u0430", "hull", ring(H2.cx, H2.y - 25, H2.cz + 10, H2.rb * 1.12, 28, 12, H2.rb * 0.55), c, "head"]
+      ];
+    }
+    if (shape === "\u043F\u043E\u0432\u0430\u0440\u0441\u043A\u043E\u0439 \u043A\u043E\u043B\u043F\u0430\u043A") {
+      const H2 = fitCrown(322, 135, 0.5, 0, void 0, 12);
+      return [
+        hide,
+        ["\u043A\u043E\u043B\u043F\u0430\u043A", "hull", ring(H2.cx, 318, H2.cz, H2.rb * 0.92, 40, 12), c, "head"],
+        ["\u043A\u043E\u043B\u043F\u0430\u043A \u0432\u0435\u0440\u0445", "hull", ring(H2.cx, 280, H2.cz, H2.rb * 0.95, 150, 12, H2.rb * 1.22), c, "head"],
+        ["\u043A\u043E\u043B\u043F\u0430\u043A \u0448\u0430\u043F\u043A\u0430", "hull", ring(H2.cx, 130, H2.cz, H2.rb * 1.22, 40, 12, H2.rb * 0.8), c, "head"]
+      ];
+    }
+    if (shape === "\u043A\u043E\u043B\u043F\u0430\u043A") {
+      const H2 = fitCrown(320, 190, 0.12, 30, void 0, 8);
+      return [
+        hide,
+        ["\u043A\u043E\u043B\u043F\u0430\u043A", "hull", [...ring(H2.cx, H2.y, H2.cz, H2.rb, 0, 8), [H2.cx, H2.y - H2.h - 40, H2.cz + H2.dz + 25]], c, "head"],
+        ["\u043E\u043F\u0443\u0448\u043A\u0430", "hull", ring(H2.cx, H2.y + 6, H2.cz, H2.rb + 8, 24, 8, H2.rb + 4), b, "head"]
+      ];
+    }
+    if (shape === "\u0448\u0430\u043F\u043E\u0447\u043A\u0430") {
+      const H2 = fitCrown(322, 70, 0.8, 0, ["\u0433\u043E\u043B\u043E\u0432\u0430"], 12, 5);
+      return [
+        hide,
+        ["\u0448\u0430\u043F\u043E\u0447\u043A\u0430", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb, H2.h, 12, H2.rt), c, "head"]
+      ];
+    }
+    if (shape === "\u0444\u0443\u0440\u0430\u0436\u043A\u0430") {
+      const H2 = fitCrown(322, 70, 0.8, 0, ["\u0433\u043E\u043B\u043E\u0432\u0430"], 12, 5);
+      return [
+        hide,
+        ["\u043E\u043A\u043E\u043B\u044B\u0448", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb, 30, 12, H2.rb), b, "head"],
+        ["\u0442\u0443\u043B\u044C\u044F", "hull", ring(H2.cx, H2.y - 30, H2.cz + 8, H2.rb, 40, 12, H2.rb * 1.18), c, "head"],
+        ["\u043A\u043E\u0437\u044B\u0440\u0451\u043A", "hull", [
+          [H2.cx - 62, H2.y, H2.cz - H2.rb * 0.85],
+          [H2.cx + 62, H2.y, H2.cz - H2.rb * 0.85],
+          [H2.cx - 54, H2.y + 12, H2.cz - H2.rb - 45],
+          [H2.cx + 54, H2.y + 12, H2.cz - H2.rb - 45],
+          [H2.cx - 62, H2.y - 6, H2.cz - H2.rb * 0.85],
+          [H2.cx + 62, H2.y - 6, H2.cz - H2.rb * 0.85],
+          [H2.cx - 54, H2.y + 6, H2.cz - H2.rb - 45],
+          [H2.cx + 54, H2.y + 6, H2.cz - H2.rb - 45]
+        ], COL.dark, "head"],
+        ["\u043A\u043E\u043A\u0430\u0440\u0434\u0430", "decal", { shape: "circle", ...onCrown({ ...H2, rb: H2.rb, rt: H2.rb, h: 30, n: 12 }, 270, 0.5), r: 9, lift: 3 }, COL.gold, "head"]
+      ];
+    }
+    if (shape === "\u0431\u0435\u0441\u043A\u043E\u0437\u044B\u0440\u043A\u0430") {
+      const H2 = fitCrown(322, 50, 0.95, 0, ["\u0433\u043E\u043B\u043E\u0432\u0430"], 12, 5);
+      return [
+        hide,
+        ["\u043E\u043A\u043E\u043B\u044B\u0448", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb, 26, 12, H2.rb), b, "head"],
+        ["\u0432\u0435\u0440\u0445", "hull", ring(H2.cx, H2.y - 26, H2.cz, H2.rb, 22, 12, H2.rb * 1.1), c, "head"],
+        ["\u043B\u0435\u043D\u0442\u043E\u0447\u043A\u0430", "hull", band([H2.cx - 10, H2.y], [H2.cx - 22, H2.y + 110], 10, H2.cz + H2.rb, H2.cz + H2.rb + 6, 3), b, "head"],
+        ["\u043B\u0435\u043D\u0442\u043E\u0447\u043A\u0430", "hull", band([H2.cx + 10, H2.y], [H2.cx + 22, H2.y + 110], 10, H2.cz + H2.rb, H2.cz + H2.rb + 6, 3), b, "head"]
+      ];
+    }
+    if (shape === "\u0442\u044E\u0440\u0431\u0430\u043D") {
+      const H2 = fitCrown(322, 85, 0.6, 0, void 0, 12);
+      return [
+        hide,
+        ["\u0442\u044E\u0440\u0431\u0430\u043D", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb, 45, 12, H2.rb * 1.08), c, "head"],
+        ["\u0432\u0435\u0440\u0445 \u0442\u044E\u0440\u0431\u0430\u043D\u0430", "hull", ring(H2.cx, H2.y - 45, H2.cz, H2.rb * 1.08, 45, 12, H2.rb * 0.5), c, "head"],
+        ["\u043A\u0430\u043C\u0435\u043D\u044C", "decal", { shape: "circle", at: [H2.cx, H2.y - 40, H2.cz - H2.rb * 1.04], n: [0, 0, 1], r: 11, lift: 4 }, 13119791, "head"]
+      ];
+    }
+    if (shape === "\u0448\u0430\u043F\u043A\u0430") {
+      const H2 = fitCrown(322, 105, 0.45, 6, ["\u0433\u043E\u043B\u043E\u0432\u0430"], 12, 4);
+      return [
+        hide,
+        ["\u0448\u0430\u043F\u043A\u0430", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb, 55, 12, H2.rb * 0.93, 3), c, "head"],
+        ["\u0432\u0435\u0440\u0445 \u0448\u0430\u043F\u043A\u0438", "hull", ring(H2.cx, H2.y - 55, H2.cz + 3, H2.rb * 0.93, 50, 12, H2.rb * 0.45, 3), c, "head"],
+        ["\u043E\u0442\u0432\u043E\u0440\u043E\u0442 \u0448\u0430\u043F\u043A\u0438", "hull", ring(H2.cx, H2.y + 4, H2.cz, H2.rb + 3, 28, 12, H2.rb + 2), b, "head"],
+        ["\u043F\u043E\u043C\u043F\u043E\u043D", "hull", [...ring(H2.cx, H2.y - 100, H2.cz + 6, 18, 0, 8), ...ring(H2.cx, H2.y - 122, H2.cz + 6, 26, 0, 8), ...ring(H2.cx, H2.y - 146, H2.cz + 6, 15, 0, 8)], b, "head"]
+      ];
+    }
+    if (shape === "\u0443\u0448\u0430\u043D\u043A\u0430") {
+      const H2 = fitCrown(322, 80, 0.75, 0, void 0, 12);
+      return [
+        hide,
+        ["\u0443\u0448\u0430\u043D\u043A\u0430", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb, H2.h, 12, H2.rt), c, "head"],
+        ["\u043C\u0435\u0445", "hull", ring(H2.cx, H2.y + 4, H2.cz, H2.rb + 10, 34, 12, H2.rb + 8), b, "head"],
+        ["\u0443\u0445\u043E \u0448\u0430\u043F\u043A\u0438", "hull", box8(H2.y, H2.y + 120, 470, 498, 1300, 1430, 8), b, "head", true]
+      ];
+    }
+    if (shape === "\u043A\u0430\u043F\u044E\u0448\u043E\u043D") {
+      const H2 = fitCrown(320, 95, 0.55, 18, void 0, 10);
+      return [
+        { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A"] },
+        ["\u043A\u0430\u043F\u044E\u0448\u043E\u043D", "hull", ring(H2.cx, H2.y, H2.cz + 12, H2.rb, H2.h, 10, H2.rt, H2.dz), c, "head"],
+        ["\u043A\u0430\u043F\u044E\u0448\u043E\u043D \u0431\u043E\u043A", "hull", box8(H2.y - 10, 505, 472, 500, 1300, 1495, 10), c, "head", true],
+        ["\u043A\u0430\u043F\u044E\u0448\u043E\u043D \u0441\u0437\u0430\u0434\u0438", "hull", box8(H2.y - 10, 560, 495, 715, 1470, 1505, 12), c, "head"]
+      ];
+    }
+    if (shape === "\u0442\u0440\u0435\u0443\u0433\u043E\u043B\u043A\u0430") {
+      const H2 = fitCrown(318, 95, 0.8, 0, void 0, 8);
+      return [
+        hide,
+        ["\u0442\u0440\u0435\u0443\u0433\u043E\u043B\u043A\u0430", "hull", ring(H2.cx, H2.y, H2.cz, H2.rb * 0.95, 95, 8, H2.rb * 0.78), c, "head"],
+        ["\u043F\u043E\u043B\u044F", "hull", [...ring(H2.cx, H2.y + 2, H2.cz, H2.rb + 6, 8, 8), [H2.cx, H2.y - 56, H2.cz - H2.rb - 95], [H2.cx - (H2.rb + 95) * 0.87, H2.y - 63, H2.cz + (H2.rb + 95) * 0.5], [H2.cx + (H2.rb + 95) * 0.87, H2.y - 63, H2.cz + (H2.rb + 95) * 0.5]], c, "head"]
+      ];
+    }
+    if (shape === "\u043D\u0438\u043C\u0431") return [...Array.from({ length: 10 }, (_, k) => {
+      const a = k * Math.PI / 5, a2 = a + Math.PI / 5;
+      return ["\u043D\u0438\u043C\u0431", "hull", [
+        [605 + 95 * Math.cos(a), 170, 1370 + 95 * Math.sin(a)],
+        [605 + 95 * Math.cos(a2), 170, 1370 + 95 * Math.sin(a2)],
+        [605 + 80 * Math.cos(a), 170, 1370 + 80 * Math.sin(a)],
+        [605 + 80 * Math.cos(a2), 170, 1370 + 80 * Math.sin(a2)],
+        [605 + 95 * Math.cos(a), 180, 1370 + 95 * Math.sin(a)],
+        [605 + 95 * Math.cos(a2), 180, 1370 + 95 * Math.sin(a2)],
+        [605 + 80 * Math.cos(a), 180, 1370 + 80 * Math.sin(a)],
+        [605 + 80 * Math.cos(a2), 180, 1370 + 80 * Math.sin(a2)]
+      ], COLOR(color, 15911244), "head"];
+    })];
+    if (shape === "\u0440\u043E\u0436\u043A\u0438") return [["\u0440\u043E\u0433", "hull", [...ring(545, 262, 1330, 16, 0, 6), [528, 192, 1325]], c, "head", true]];
+    if (shape === "\u0430\u043D\u0442\u0435\u043D\u043A\u0438") return [["\u0430\u043D\u0442\u0435\u043D\u043A\u0430", "hull", band([560, 250], [530, 150], 6, 1350, 1356, 6), COL.dark, "head", true], ["\u0448\u0430\u0440\u0438\u043A", "hull", ring(530, 160, 1353, 14, 26, 8, 14), c, "head", true]];
+    if (shape === "\u043D\u0430\u0443\u0448\u043D\u0438\u043A\u0438") return [
+      ["\u0434\u0443\u0433\u0430", "hull", [...section(232, 495, 715, 1352, 1382, 30, 30, 6), ...section(244, 495, 715, 1352, 1382, 30, 30, 6)], COL.dark, "head"],
+      ["\u043D\u0430\u0443\u0448\u043D\u0438\u043A", "hull", box8(360, 440, 474, 500, 1340, 1420, 10), c, "head", true],
+      ["\u0434\u0443\u0436\u043A\u0430", "hull", box8(244, 360, 486, 498, 1360, 1376, 3), COL.dark, "head", true]
+    ];
+    if (shape === "\u0434\u0438\u0430\u0434\u0435\u043C\u0430") return [
+      ["\u0434\u0438\u0430\u0434\u0435\u043C\u0430", "hull", [...section(300, 503, 707, 1252, 1440, 30, 30, 30), ...section(312, 503, 707, 1252, 1440, 30, 30, 30)], c, "head"],
+      ["\u043A\u0430\u043C\u0435\u043D\u044C", "hull", tri([[590, 300], [620, 300], [605, 262]], 1246, 1254), 7321574, "head"]
+    ];
+    if (shape === "\u0442\u044B\u043A\u0432\u0430") {
+      const H2 = fitCrown(520, 270, 0.6, 0, void 0, 10, 10);
+      return [
+        { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A"], under: ["\u0433\u043E\u043B\u043E\u0432\u0430", "\u0443\u0445\u043E", "\u0433\u043B\u0430\u0437", "\u0431\u043B\u0438\u043A", "\u0431\u0440\u043E\u0432\u044C", "\u0440\u043E\u0442"] },
+        ["\u0442\u044B\u043A\u0432\u0430", "hull", ring(H2.cx, 520, H2.cz, H2.rb * 0.75, 60, 10, H2.rb * 1.05), c, "head"],
+        ["\u0442\u044B\u043A\u0432\u0430 \u0432\u0435\u0440\u0445", "hull", ring(H2.cx, 460, H2.cz, H2.rb * 1.05, 200, 10, H2.rb * 0.55), c, "head"],
+        ["\u0445\u0432\u043E\u0441\u0442\u0438\u043A", "hull", ring(H2.cx, 262, H2.cz, 12, 40, 6, 9), 5929530, "head"],
+        ["\u0433\u043B\u0430\u0437 \u0442\u044B\u043A\u0432\u044B", "hull", tri([[555, 370], [585, 370], [570, 345]], H2.cz - H2.rb * 1.02 - 4, H2.cz - H2.rb * 1.02 + 6), COL.dark, "head", true],
+        ["\u0440\u043E\u0442 \u0442\u044B\u043A\u0432\u044B", "hull", tri([[545, 420], [665, 420], [650, 445], [620, 435], [605, 450], [590, 435], [560, 445]], H2.cz - H2.rb * 1.02 - 4, H2.cz - H2.rb * 1.02 + 6), COL.dark, "head"]
+      ];
+    }
+    if (shape === "\u043A\u043E\u0440\u043E\u043D\u0430") {
+      const out = [["\u043E\u0431\u0440\u0443\u0447", "hull", ring(605, 268, 1370, 108, 30, 8, 112), c, "head"]];
+      for (let k = 0; k < 8; k++) {
+        const a = (k + 0.5) * Math.PI / 4, a1 = a - 0.18, a2 = a + 0.18;
+        out.push(["\u0437\u0443\u0431\u0435\u0446", "hull", [
+          [605 + 110 * Math.cos(a1), 238, 1370 + 110 * Math.sin(a1)],
+          [605 + 110 * Math.cos(a2), 238, 1370 + 110 * Math.sin(a2)],
+          [605 + 100 * Math.cos(a), 238, 1370 + 100 * Math.sin(a)],
+          [605 + 113 * Math.cos(a), 198, 1370 + 113 * Math.sin(a)]
+        ], c, "head"]);
+      }
+      out.push(["\u043A\u0430\u043C\u0435\u043D\u044C", "decal", { shape: "circle", at: [605, 254, 1258], n: [0, 0, 1], r: 8 }, 13119791, "head"]);
+      return out;
+    }
+    if (shape === "\u0431\u0430\u043D\u0434\u0430\u043D\u0430") return [
+      ["\u043F\u043E\u0432\u044F\u0437\u043A\u0430", "hull", [...section(318, 503, 707, 1248, 1470, 22, 22, 22), ...section(336, 503, 707, 1248, 1470, 22, 22, 22)], c, "head"],
+      ["\u0443\u0437\u0435\u043B", "hull", ring(605, 340, 1480, 12, 22, 6), c, "head"]
+    ];
+    const H = fitCrown(318, 95, 0.8, 0);
+    return [
+      hide,
+      ["\u0442\u0443\u043B\u044C\u044F", "hull", ring(H.cx, H.y, H.cz, H.rb * 0.95, H.h, 8, H.rb * 0.78), c, "head"],
+      ["\u043F\u043E\u043B\u044F", "hull", [...ring(H.cx, H.y + 2, H.cz, H.rb + 62, 8, 12), [H.cx - H.rb - 70, H.y - 26, H.cz], [H.cx + H.rb + 70, H.y - 26, H.cz]], c, "head"],
+      ["\u043B\u0435\u043D\u0442\u0430", "hull", ring(H.cx, H.y - 4, H.cz, H.rb * 0.95 + 3, 16, 8, H.rb * 0.93 + 3), b, "head"]
+    ];
+  }
+  function helmet({ shape = "\u043A\u0443\u043F\u043E\u043B", color = "\u0436\u0451\u043B\u0442\u044B\u0439", visor: visor2 = "\u0437\u043E\u043B\u043E\u0442\u043E\u0439", brim }) {
+    const c = COLOR(color);
+    if (shape === "\u0432\u0435\u0434\u0440\u043E") return [
+      { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B"], under: ["\u0433\u043E\u043B\u043E\u0432\u0430", "\u0443\u0445\u043E", "\u0433\u043B\u0430\u0437", "\u0431\u043B\u0438\u043A", "\u0431\u0440\u043E\u0432\u044C", "\u0440\u043E\u0442", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A"] },
+      ["\u0448\u043B\u0435\u043C", "hull", ring(KH.cx, KH.y, KH.cz, KH.rb, KH.h, 8, KH.rt), c, "head"],
+      ["\u043C\u0430\u043A\u0443\u0448\u043A\u0430 \u0448\u043B\u0435\u043C\u0430", "hull", ring(KH.cx, KH.y - KH.h, KH.cz, KH.rt, 30, 8, KH.rt * 0.55), c, "head"],
+      ["\u043F\u0440\u043E\u0440\u0435\u0437\u044C", "decal", { shape: "rect", ...onCrown(KH, 270, 0.52), r: 60, h: 6 }, COL.dark, "head"]
+    ];
+    if (shape === "\u0441\u0444\u0435\u0440\u0430") return [
+      { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A"], under: ["\u0433\u043E\u043B\u043E\u0432\u0430", "\u0443\u0445\u043E", "\u0433\u043B\u0430\u0437", "\u0431\u043B\u0438\u043A", "\u0431\u0440\u043E\u0432\u044C", "\u0440\u043E\u0442"] },
+      ["\u0432\u043E\u0440\u043E\u0442 \u0448\u043B\u0435\u043C\u0430", "hull", ring(AH.cx, 545, AH.cz, AH.rb * 0.9, 30, 12, AH.rb * 0.97), shade(c, -0.12), "head"],
+      ["\u0448\u043B\u0435\u043C", "hull", ring(AH.cx, 515, AH.cz, AH.rb, 120, 12), c, "head"],
+      ["\u043A\u0443\u043F\u043E\u043B", "hull", ring(AH.cx, 395, AH.cz, AH.rb, 65, 12, AH.rb * 0.9), c, "head"],
+      ["\u043C\u0430\u043A\u0443\u0448\u043A\u0430", "hull", ring(AH.cx, 330, AH.cz, AH.rb * 0.9, 75, 12, AH.rb * 0.5), c, "head"],
+      ["\u0432\u0438\u0437\u043E\u0440", "hull", visor_pts, COLOR(visor2), "head"]
+    ];
+    const out = [
+      { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B"] },
+      ["\u043A\u0430\u0441\u043A\u0430", "hull", ring(HH.cx, HH.y, HH.cz, HH.rb, 70, 12, HH.rb * 0.95), c, "head"],
+      ["\u043A\u0430\u0441\u043A\u0430 \u0432\u0435\u0440\u0445", "hull", ring(HH.cx, HH.y - 70, HH.cz, HH.rb * 0.95, 65, 12, HH.rb * 0.5), c, "head"],
+      ["\u043E\u0431\u043E\u0434", "hull", ring(HH.cx, HH.y + 3, HH.cz, HH.rb + 10, 8, 12), c, "head"],
+      ["\u0433\u0440\u0435\u0431\u0435\u043D\u044C", "hull", box8(HH.y - HH.h - 12, HH.y - HH.h + 6, HH.cx - 11, HH.cx + 11, HH.cz - HH.rb * 0.62, HH.cz + HH.rb * 0.62, 3), c, "head"]
+    ];
+    if (shape === "\u0440\u043E\u0433\u0430\u0442\u044B\u0439") out.push(["\u0440\u043E\u0433", "hull", [...ring(HH.cx - HH.rb * 0.85, 270, HH.cz, 22, 0, 6), [HH.cx - HH.rb * 1.45, 150, HH.cz - 15]], 15722191, "head", true]);
+    if (brim === "\u0441\u0437\u0430\u0434\u0438") out.push(["\u043D\u0430\u0437\u0430\u0442\u044B\u043B\u044C\u043D\u0438\u043A", "hull", [...ring(HH.cx, HH.y + 3, HH.cz + 30, HH.rb * 0.95, 8, 12), [HH.cx - 90, HH.y + 30, HH.cz + HH.rb + 70], [HH.cx + 90, HH.y + 30, HH.cz + HH.rb + 70]], c, "head"]);
+    else out.push(["\u043A\u043E\u0437\u044B\u0440\u0451\u043A", "hull", [
+      [HH.cx - 60, HH.y + 3, HH.cz - HH.rb * 0.85],
+      [HH.cx + 60, HH.y + 3, HH.cz - HH.rb * 0.85],
+      [HH.cx - 52, HH.y + 9, HH.cz - HH.rb - 42],
+      [HH.cx + 52, HH.y + 9, HH.cz - HH.rb - 42],
+      [HH.cx - 60, HH.y - 5, HH.cz - HH.rb * 0.85],
+      [HH.cx + 60, HH.y - 5, HH.cz - HH.rb * 0.85],
+      [HH.cx - 52, HH.y + 2, HH.cz - HH.rb - 42],
+      [HH.cx + 52, HH.y + 2, HH.cz - HH.rb - 42]
+    ], c, "head"]);
+    return out;
+  }
+  var visor_pts = [222, 246, 270, 294, 318].flatMap((d) => [335, 465].map((y) => {
+    const a = d * Math.PI / 180;
+    return [AH.cx + (AH.rb + 5) * Math.cos(a), y, AH.cz + (AH.rb + 5) * Math.sin(a)];
+  }));
+  function hair({ style = "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435", color = "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }) {
+    const c = COLOR(color), all = { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A"] };
+    if (style === "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435") return { colors: { hair: c } };
+    if (style === "\u043B\u044B\u0441\u044B\u0439") return all;
+    const sleek = ["\u043F\u0440\u0438\u0447\u0451\u0441\u043A\u0430", "hull", [
+      [520, 337, 1255],
+      [690, 337, 1255],
+      [530, 250, 1298],
+      [680, 250, 1298],
+      [530, 252, 1442],
+      [680, 252, 1442],
+      [490, 298, 1298],
+      [720, 298, 1298],
+      [490, 300, 1460],
+      [720, 300, 1460],
+      [492, 346, 1300],
+      [718, 346, 1300],
+      [520, 290, 1486],
+      [690, 290, 1486],
+      [502, 440, 1476],
+      [708, 440, 1476],
+      [492, 440, 1440],
+      [718, 440, 1440]
+    ], c, "head"];
+    if (style === "\u0445\u0432\u043E\u0441\u0442") return [all, sleek, ["\u0445\u0432\u043E\u0441\u0442", "hull", [[585, 292, 1480], [625, 292, 1480], [585, 322, 1502], [625, 322, 1502], [592, 470, 1522], [618, 470, 1522], [600, 525, 1506], [610, 525, 1506]], c, "head"]];
+    if (style === "\u043F\u0443\u0447\u043E\u043A") return [all, sleek, ["\u043F\u0443\u0447\u043E\u043A", "hull", ring(605, 300, 1480, 38, 60, 8, 22, 18), c, "head"]];
+    const bob = ["\u043A\u0430\u0440\u0435", "hull", [
+      [520, 352, 1247],
+      [690, 352, 1247],
+      [520, 262, 1260],
+      [690, 262, 1260],
+      [532, 238, 1300],
+      [678, 238, 1300],
+      [532, 242, 1445],
+      [678, 242, 1445],
+      [490, 280, 1290],
+      [720, 280, 1290],
+      [488, 286, 1462],
+      [722, 286, 1462],
+      [490, 345, 1268],
+      [720, 345, 1268],
+      [520, 280, 1490],
+      [690, 280, 1490],
+      [492, 352, 1300],
+      [718, 352, 1300],
+      [492, 352, 1470],
+      [718, 352, 1470]
+    ], c, "head"];
+    const len = style === "\u0434\u043B\u0438\u043D\u043D\u044B\u0435" ? 580 : 474;
+    return [
+      all,
+      bob,
+      ["\u0432\u043E\u043B\u043E\u0441\u044B \u0441\u0431\u043E\u043A\u0443", "hull", box8(330, Math.min(len, 500), 482, 508, 1286, 1480, 7), c, "head", true],
+      ["\u0432\u043E\u043B\u043E\u0441\u044B \u0441\u0437\u0430\u0434\u0438", "hull", box8(330, len, 500, 710, 1462, 1494, 7), c, "head"]
+    ];
+  }
+  var lashes = () => LASHES;
+  var beard = ({ color = "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }) => [["\u0431\u043E\u0440\u043E\u0434\u0430", "hull", [[515, 420, 1250], [695, 420, 1250], [505, 460, 1290], [705, 460, 1290], [540, 540, 1262], [670, 540, 1262], [580, 575, 1270], [630, 575, 1270], [540, 500, 1320], [670, 500, 1320]], COLOR(color), "head"]];
+  var mustache = ({ color = "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439" }) => [["\u0443\u0441\u044B", "hull", [[560, 424, 1250], [650, 424, 1250], [548, 440, 1253], [662, 440, 1253], [605, 430, 1246], [560, 424, 1256], [650, 424, 1256]], COLOR(color), "head"]];
+  function mask({ type = "\u043C\u0435\u0434\u0438\u0446\u0438\u043D\u0441\u043A\u0430\u044F", color }) {
+    if (type === "\u043F\u043E\u0432\u044F\u0437\u043A\u0430 \u043D\u0430 \u0433\u043B\u0430\u0437") return [["\u043F\u043E\u0432\u044F\u0437\u043A\u0430", "hull", box8(370, 404, 540, 584, 1244, 1254, 5), COL.dark, "head"], ["\u0448\u043D\u0443\u0440 \u043F\u043E\u0432\u044F\u0437\u043A\u0438", "hull", band([520, 352], [690, 330], 5, 1254, 1256, 2), COL.dark, "head"]];
+    if (type === "\u0433\u0435\u0440\u043E\u044F") return [["\u043C\u0430\u0441\u043A\u0430", "decal", { shape: "rect", ...onFace(583, 391), r: 44, h: 15, lift: 1.2 }, COLOR(color, 1912686), "head", true]];
+    return [["\u043C\u0430\u0441\u043A\u0430", "hull", box8(404, 468, 524, 686, 1244, 1258, 7), COLOR(color, 11130604), "head"], ["\u0437\u0430\u0432\u044F\u0437\u043A\u0430", "hull", box8(414, 420, 503, 524, 1258, 1392, 1), COLOR(color, 11130604), "head", true]];
+  }
+  function glassesV({ type = "\u043E\u0431\u044B\u0447\u043D\u044B\u0435" }) {
+    if (type === "\u0437\u0430\u0449\u0438\u0442\u043D\u044B\u0435") return [
+      ["\u043E\u0447\u043A\u0438 \u0437\u0430\u0449\u0438\u0442\u043D\u044B\u0435", "hull", box8(360, 404, 520, 600, 1238, 1252, 6), 3424332, "head", true],
+      ["\u0441\u0442\u0435\u043A\u043B\u043E", "decal", { shape: "rect", at: [560, 382, 1238], n: [0, 0, 1], r: 30, h: 14 }, COL.glass, "head", true],
+      ["\u0440\u0435\u043C\u0435\u0448\u043E\u043A \u043E\u0447\u043A\u043E\u0432", "hull", box8(372, 392, 500, 507, 1252, 1472, 2), 3424332, "head", true],
+      ["\u0440\u0435\u043C\u0435\u0448\u043E\u043A \u0441\u0437\u0430\u0434\u0438", "hull", box8(372, 392, 500, 710, 1466, 1474, 2), 3424332, "head"]
+    ];
+    return glasses(type === "\u0442\u0451\u043C\u043D\u044B\u0435" ? 2237480 : COL.glass, COL.dark);
+  }
+  function badge(where, { shape = "star", color = "\u0437\u043E\u043B\u043E\u0442\u043E\u0439", size = "\u0441\u0440\u0435\u0434\u043D\u0438\u0439" } = {}) {
+    const a = anchor(where);
+    return [["\u0437\u043D\u0430\u0447\u043E\u043A", "decal", { shape: { "\u0437\u0432\u0435\u0437\u0434\u0430": "star", "\u043A\u0440\u0443\u0433": "circle", "\u043F\u043E\u043B\u043E\u0441\u0430": "rect", "\u043B\u0443\u043D\u0430": "moon", "\u0437\u0430\u043F\u043B\u0430\u0442\u043A\u0430": "patch" }[shape] ?? shape, at: a.p, n: a.n, r: 13 * SIZE(size), h: shape === "\u043F\u043E\u043B\u043E\u0441\u0430" || shape === "rect" ? 5 * SIZE(size) : void 0, lift: 4 }, COLOR(color), a.bone]];
+  }
+  var ITEMS = {
+    // в руке (описаны для правой руки)
+    "\u043F\u043E\u0441\u043E\u0445": (c) => [["\u043F\u043E\u0441\u043E\u0445", "hull", ring(356, 1160, 1378, 9, 610, 6), c ?? COL.wood, "armR"], ["\u043A\u0440\u0438\u0441\u0442\u0430\u043B\u043B", "hull", [[356, 505, 1378], [356, 575, 1378], [332, 540, 1378], [380, 540, 1378], [356, 540, 1354], [356, 540, 1402]], COL.crystal, "armR"]],
+    "\u043C\u0435\u0447": (c) => [
+      ["\u0440\u0443\u043A\u043E\u044F\u0442\u044C", "hull", ring(356, 905, 1378, 7, 50, 6), COL.leather, "armR"],
+      ["\u0433\u0430\u0440\u0434\u0430", "hull", box8(842, 856, 318, 394, 1366, 1390, 3), COL.gold, "armR"],
+      ["\u043A\u043B\u0438\u043D\u043E\u043A", "hull", box8(640, 842, 346, 366, 1372, 1384, 2), c ?? COL.steel, "armR"],
+      ["\u043E\u0441\u0442\u0440\u0438\u0451", "hull", tri([[346, 640], [366, 640], [356, 612]], 1372, 1384), c ?? COL.steel, "armR"]
+    ],
+    "\u0442\u043E\u043F\u043E\u0440": (c) => [["\u0442\u043E\u043F\u043E\u0440\u0438\u0449\u0435", "hull", ring(356, 1040, 1378, 7, 280, 6), COL.wood, "armR"], ["\u043B\u0435\u0437\u0432\u0438\u0435", "hull", tri([[300, 760], [352, 770], [352, 805], [300, 825], [285, 792]], 1370, 1386), c ?? COL.steel, "armR"]],
+    "\u043C\u043E\u043B\u043E\u0442\u043E\u043A": (c) => [["\u0440\u0443\u0447\u043A\u0430", "hull", ring(356, 960, 1378, 7, 175, 6), COL.wood, "armR"], ["\u0431\u043E\u0451\u043A", "hull", box8(770, 802, 326, 404, 1360, 1396, 3), c ?? COL.steel, "armR"]],
+    "\u0433\u0430\u0435\u0447\u043D\u044B\u0439 \u043A\u043B\u044E\u0447": (c) => [["\u043A\u043B\u044E\u0447", "hull", box8(760, 960, 349, 363, 1370, 1386, 2), c ?? COL.steel, "armR"], ["\u0437\u0435\u0432", "hull", ring(356, 770, 1378, 18, 14, 6), c ?? COL.steel, "armR"]],
+    "\u043F\u043E\u043B\u043E\u0432\u043D\u0438\u043A": (c) => [["\u043F\u043E\u043B\u043E\u0432\u043D\u0438\u043A", "hull", ring(356, 1e3, 1378, 6, 180, 6), c ?? COL.steel, "armR"], ["\u0447\u0435\u0440\u043F\u0430\u043A", "hull", ring(356, 1028, 1378, 22, 26, 8, 16), c ?? COL.steel, "armR"]],
+    "\u0444\u0430\u043A\u0435\u043B": (c) => [
+      ["\u0444\u0430\u043A\u0435\u043B", "hull", ring(356, 960, 1378, 8, 190, 6), COL.wood, "armR"],
+      ["\u043F\u043B\u0430\u043C\u044F", "hull", [...ring(356, 772, 1378, 20, 0, 6), [356, 700, 1378]], c ?? 15890982, "armR"],
+      ["\u043F\u043B\u0430\u043C\u044F \u0432\u043D\u0443\u0442\u0440\u0438", "hull", [...ring(356, 774, 1374, 11, 0, 6), [356, 730, 1374]], 15911244, "armR"]
+    ],
+    "\u0444\u043E\u043D\u0430\u0440\u0438\u043A": (c) => [["\u0444\u043E\u043D\u0430\u0440\u0438\u043A", "hull", ring(356, 900, 1378, 10, 80, 8), c ?? COL.dark, "armR"], ["\u0441\u0432\u0435\u0442", "hull", ring(356, 822, 1378, 15, 12, 8, 15), 16774064, "armR"]],
+    "\u043F\u0430\u043B\u043E\u0447\u043A\u0430": (c) => [["\u043F\u0430\u043B\u043E\u0447\u043A\u0430", "hull", ring(356, 890, 1378, 4, 120, 6), c ?? COL.dark, "armR"], ["\u0438\u0441\u043A\u0440\u0430", "hull", [[356, 758, 1378], [356, 782, 1378], [344, 770, 1378], [368, 770, 1378], [356, 770, 1366], [356, 770, 1390]], 15911244, "armR"]],
+    "\u0441\u043A\u0438\u043F\u0435\u0442\u0440": (c) => [["\u0441\u043A\u0438\u043F\u0435\u0442\u0440", "hull", ring(356, 960, 1378, 6, 230, 6), c ?? COL.gold, "armR"], ["\u043D\u0430\u0432\u0435\u0440\u0448\u0438\u0435", "hull", ring(356, 738, 1378, 16, 30, 8, 10), 13119791, "armR"]],
+    "\u0432\u0438\u043B\u044B": (c) => [
+      ["\u0447\u0435\u0440\u0435\u043D\u043E\u043A", "hull", ring(356, 1160, 1378, 7, 520, 6), COL.wood, "armR"],
+      ["\u043F\u0435\u0440\u0435\u043A\u043B\u0430\u0434\u0438\u043D\u0430", "hull", box8(632, 644, 326, 386, 1372, 1384, 2), c ?? COL.steel, "armR"],
+      ...[330, 356, 382].map((x) => ["\u0437\u0443\u0431", "hull", ring(x, 640, 1378, 3, 70, 6), c ?? COL.steel, "armR"])
+    ],
+    "\u0449\u0438\u0442": (c) => [["\u0449\u0438\u0442", "hull", discZ(330, 860, 1300, 70, 12, 10), c ?? COL.wood, "armR"], ["\u0443\u043C\u0431\u043E\u043D", "hull", discZ(330, 860, 1292, 18, 8, 8), COL.steel, "armR"]],
+    "\u043F\u043B\u0430\u043D\u0448\u0435\u0442": (c) => [["\u043F\u043B\u0430\u043D\u0448\u0435\u0442", "hull", box8(800, 945, 297, 309, 1318, 1432, 2), c ?? COL.wood, "armR"], ["\u043B\u0438\u0441\u0442", "hull", box8(812, 938, 294, 298, 1324, 1426, 1), COL.white, "armR"]],
+    "\u043B\u0443\u043A": (c) => [
+      ["\u043B\u0443\u043A", "hull", band([356, 690], [326, 780], 8, 1374, 1378, 6), c ?? COL.wood, "armR"],
+      ["\u043B\u0443\u043A", "hull", band([326, 780], [326, 970], 8, 1374, 1378, 6), c ?? COL.wood, "armR"],
+      ["\u043B\u0443\u043A", "hull", band([326, 970], [356, 1060], 8, 1374, 1378, 6), c ?? COL.wood, "armR"],
+      ["\u0442\u0435\u0442\u0438\u0432\u0430", "hull", band([356, 690], [356, 1060], 2, 1375, 1377, 2), 15987436, "armR"]
+    ],
+    "\u043A\u043E\u043F\u044C\u0451": (c) => [["\u0434\u0440\u0435\u0432\u043A\u043E", "hull", ring(356, 1160, 1378, 6, 700, 6), COL.wood, "armR"], ["\u043D\u0430\u043A\u043E\u043D\u0435\u0447\u043D\u0438\u043A", "hull", [...ring(356, 462, 1378, 11, 0, 6), [356, 395, 1378]], c ?? COL.steel, "armR"]],
+    "\u043A\u0438\u0440\u043A\u0430": (c) => [["\u0440\u0443\u043A\u043E\u044F\u0442\u044C", "hull", ring(356, 990, 1378, 7, 260, 6), COL.wood, "armR"], ["\u043A\u0438\u0440\u043A\u0430", "hull", tri([[276, 770], [356, 730], [436, 770], [356, 752]], 1370, 1386), c ?? COL.steel, "armR"]],
+    "\u043B\u043E\u043F\u0430\u0442\u0430": (c) => [["\u0447\u0435\u0440\u0435\u043D\u043E\u043A", "hull", ring(356, 1090, 1378, 7, 420, 6), COL.wood, "armR"], ["\u043F\u043E\u043B\u043E\u0442\u043D\u043E", "hull", tri([[328, 1088], [384, 1088], [380, 1150], [356, 1165], [332, 1150]], 1372, 1384), c ?? COL.steel, "armR"]],
+    "\u043C\u0435\u0442\u043B\u0430": (c) => [["\u0447\u0435\u0440\u0435\u043D\u043E\u043A", "hull", ring(356, 1070, 1378, 7, 450, 6), COL.wood, "armR"], ["\u043F\u0440\u0443\u0442\u044C\u044F", "hull", ring(356, 1165, 1378, 34, 100, 8, 12), c ?? 14202745, "armR"]],
+    "\u0443\u0434\u043E\u0447\u043A\u0430": (c) => [["\u0443\u0434\u0438\u043B\u0438\u0449\u0435", "hull", band([356, 900], [250, 560], 6, 1378, 1230, 6), c ?? COL.wood, "armR"], ["\u043B\u0435\u0441\u043A\u0430", "hull", band([250, 560], [250, 820], 2, 1230, 1232, 2), 15987436, "armR"]],
+    "\u043A\u0438\u0441\u0442\u044C": (c) => [["\u043A\u0438\u0441\u0442\u044C", "hull", ring(356, 925, 1378, 4, 115, 6), COL.wood, "armR"], ["\u0432\u043E\u0440\u0441", "hull", ring(356, 812, 1378, 7, 26, 6, 3), c ?? 13119791, "armR"]],
+    "\u0440\u0430\u043A\u0435\u0442\u043A\u0430": (c) => [
+      ["\u0440\u0443\u0447\u043A\u0430", "hull", ring(356, 935, 1378, 6, 85, 6), COL.dark, "armR"],
+      ["\u043E\u0431\u043E\u0434", "hull", Array.from({ length: 12 }, (_, k) => {
+        const a = k * Math.PI / 6;
+        return [[350, 790 + 52 * Math.sin(a), 1378 + 40 * Math.cos(a)], [362, 790 + 52 * Math.sin(a), 1378 + 40 * Math.cos(a)]];
+      }).flat(), c ?? 13119791, "armR"]
+    ],
+    "\u043C\u044F\u0447": (c) => [["\u043C\u044F\u0447", "hull", [...ring(356, 975, 1318, 20, 0, 8), ...ring(356, 940, 1318, 38, 0, 8), ...ring(356, 905, 1318, 20, 0, 8)], c ?? 15987436, "armR"]],
+    "\u0431\u043B\u0430\u0441\u0442\u0435\u0440": (c) => [
+      ["\u0431\u043B\u0430\u0441\u0442\u0435\u0440", "hull", box8(848, 882, 340, 372, 1240, 1392, 5), c ?? 4935511, "armR"],
+      ["\u0440\u0443\u043A\u043E\u044F\u0442\u044C", "hull", box8(870, 925, 345, 367, 1368, 1392, 3), COL.dark, "armR"],
+      ["\u0434\u0443\u043B\u043E", "hull", discZ(356, 865, 1234, 12, 8, 8), 6287615, "armR"]
+    ],
+    "\u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D": (c) => [["\u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D", "hull", ring(356, 905, 1378, 7, 75, 6), COL.dark, "armR"], ["\u0441\u0435\u0442\u043A\u0430", "hull", ring(356, 830, 1378, 14, 26, 8, 14), c ?? 10133928, "armR"]],
+    "\u0441\u0432\u0438\u0442\u043E\u043A": (c) => [["\u0441\u0432\u0438\u0442\u043E\u043A", "hull", box8(852, 898, 296, 416, 1360, 1396, 9), c ?? 15326392, "armR"]],
+    "\u0444\u043E\u043D\u0430\u0440\u044C": (c) => [
+      ["\u0434\u0443\u0436\u043A\u0430", "hull", ring(356, 905, 1378, 4, 30, 6), COL.dark, "armR"],
+      ["\u0444\u043E\u043D\u0430\u0440\u044C", "hull", box8(905, 968, 330, 382, 1352, 1404, 6), c ?? 15911244, "armR"],
+      ["\u043A\u0440\u044B\u0448\u043A\u0430", "hull", box8(898, 910, 326, 386, 1348, 1408, 3), COL.dark, "armR"]
+    ],
+    "\u043F\u043E\u0434\u043D\u043E\u0441": (c) => [["\u043F\u043E\u0434\u043D\u043E\u0441", "hull", ring(356, 846, 1300, 62, 6, 12), c ?? COL.steel, "armR"]],
+    "\u0447\u0435\u043C\u043E\u0434\u0430\u043D": (c) => [["\u0447\u0435\u043C\u043E\u0434\u0430\u043D", "hull", box8(905, 1010, 328, 384, 1300, 1460, 8), c ?? 8014378, "armR"], ["\u0440\u0443\u0447\u043A\u0430", "hull", box8(888, 905, 350, 362, 1350, 1410, 2), COL.dark, "armR"]],
+    "\u0442\u0440\u043E\u0441\u0442\u044C": (c) => [["\u0442\u0440\u043E\u0441\u0442\u044C", "hull", ring(356, 1165, 1378, 6, 290, 6), c ?? 4861984, "armR"]],
+    "\u0437\u043E\u043D\u0442": (c) => [["\u0440\u0443\u0447\u043A\u0430", "hull", ring(356, 960, 1378, 5, 380, 6), COL.dark, "armR"], ["\u043A\u0443\u043F\u043E\u043B", "hull", ring(356, 590, 1378, 150, 55, 8, 10), c ?? 3103699, "armR"]],
+    "\u0442\u0435\u043B\u0435\u0444\u043E\u043D": (c) => [["\u0442\u0435\u043B\u0435\u0444\u043E\u043D", "hull", box8(858, 905, 340, 372, 1318, 1332, 3), c ?? COL.dark, "armR"], ["\u044D\u043A\u0440\u0430\u043D", "decal", { shape: "rect", at: [356, 880, 1318], n: [0, 0, 1], r: 13, h: 19 }, 7321574, "armR"]],
+    "\u043B\u0443\u043F\u0430": (c) => [["\u0440\u0443\u0447\u043A\u0430", "hull", ring(356, 920, 1378, 6, 70, 6), COL.wood, "armR"], ["\u043B\u0438\u043D\u0437\u0430", "hull", discZ(356, 820, 1360, 32, 6, 12), COL.glass, "armR"], ["\u043E\u043F\u0440\u0430\u0432\u0430", "hull", discZ(356, 820, 1366, 36, 4, 12), c ?? COL.dark, "armR"]],
+    "\u043A\u043B\u044E\u0448\u043A\u0430": (c) => [["\u043A\u043B\u044E\u0448\u043A\u0430", "hull", band([356, 820], [330, 1130], 12, 1378, 1360, 10), c ?? COL.dark, "armR"], ["\u043A\u0440\u044E\u043A", "hull", box8(1128, 1160, 300, 336, 1300, 1370, 3), c ?? COL.dark, "armR"]],
+    "\u0443\u043A\u0430\u0437\u043A\u0430": (c) => [["\u0443\u043A\u0430\u0437\u043A\u0430", "hull", band([356, 870], [250, 620], 5, 1370, 1300, 5), c ?? COL.wood, "armR"]],
+    // за спиной
+    "\u0433\u0438\u0442\u0430\u0440\u0430": (c) => [
+      ["\u043A\u043E\u0440\u043F\u0443\u0441", "hull", discZ(600, 730, 1480, 78, 26, 10), c ?? 11563066, "torso"],
+      ["\u0433\u0440\u0438\u0444", "hull", band([600, 660], [610, 470], 18, 1494, 1494, 8), COL.dark, "torso"],
+      ["\u0433\u043E\u043B\u043E\u0432\u0430 \u0433\u0440\u0438\u0444\u0430", "hull", box8(440, 472, 600, 624, 1490, 1502, 3), COL.dark, "torso"]
+    ],
+    "\u0441\u0443\u043C\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 \u043F\u043B\u0435\u0447\u043E": (c) => [
+      ["\u043B\u044F\u043C\u043A\u0430", "hull", band([484, 527], [560, 640], 16, 1283, 1247), c ?? 8014378, "torso"],
+      ["\u043B\u044F\u043C\u043A\u0430", "hull", band([560, 640], [700, 790], 16, 1247, 1238), c ?? 8014378, "torso"],
+      ["\u043B\u044F\u043C\u043A\u0430", "hull", box8(516, 530, 474, 494, 1283, 1478, 2), c ?? 8014378, "torso"],
+      ["\u043B\u044F\u043C\u043A\u0430", "hull", band([484, 527], [700, 790], 16, 1474, 1478), c ?? 8014378, "torso"],
+      ["\u0441\u0443\u043C\u043A\u0430", "hull", box8(780, 880, 690, 770, 1236, 1340, 6), c ?? 8014378, "torso"]
+    ],
+    "\u043C\u0435\u0447 \u0437\u0430 \u0441\u043F\u0438\u043D\u043E\u0439": (c) => [["\u043D\u043E\u0436\u043D\u044B", "hull", band([505, 545], [700, 790], 16, 1474, 1490, 10), c ?? 3813162, "torso"], ["\u0440\u0443\u043A\u043E\u044F\u0442\u044C", "hull", band([470, 490], [505, 545], 11, 1476, 1486, 9), COL.leather, "torso"]],
+    "\u0432\u043E\u0440\u043E\u0442\u043D\u0438\u043A": (c) => [["\u0432\u043E\u0440\u043E\u0442\u043D\u0438\u043A", "hull", [[470, 540, 1470], [740, 540, 1470], [460, 380, 1500], [750, 380, 1500], [480, 540, 1480], [730, 540, 1480], [470, 390, 1510], [740, 390, 1510]], c ?? 8200752, "torso"]],
+    "\u0445\u0432\u043E\u0441\u0442": (c) => [
+      ["\u0445\u0432\u043E\u0441\u0442", "hull", band([605, 810], [640, 950], 14, 1468, 1520, 12), c ?? 8014378, "hips"],
+      ["\u0445\u0432\u043E\u0441\u0442", "hull", band([640, 950], [690, 1010], 12, 1520, 1540, 10), c ?? 8014378, "hips"],
+      ["\u043A\u0438\u0441\u0442\u043E\u0447\u043A\u0430", "hull", ring(695, 1028, 1542, 14, 24, 6, 6), c ?? 8014378, "hips"]
+    ],
+    // на груди / шее
+    "\u0444\u043E\u0442\u043E\u0430\u043F\u043F\u0430\u0440\u0430\u0442": (c) => [
+      ["\u0444\u043E\u0442\u043E\u0430\u043F\u043F\u0430\u0440\u0430\u0442", "hull", box8(640, 690, 560, 650, 1236, 1262, 5), c ?? COL.dark, "torso"],
+      ["\u043E\u0431\u044A\u0435\u043A\u0442\u0438\u0432", "hull", discZ(605, 665, 1222, 14, 14, 10), 4935511, "torso"],
+      ["\u0440\u0435\u043C\u0435\u0448\u043E\u043A", "hull", band([560, 528], [565, 640], 6, 1295, 1256, 3), COL.dark, "torso"],
+      ["\u0440\u0435\u043C\u0435\u0448\u043E\u043A", "hull", band([650, 528], [645, 640], 6, 1295, 1256, 3), COL.dark, "torso"]
+    ],
+    "\u0431\u0438\u043D\u043E\u043A\u043B\u044C": (c) => [
+      ["\u0431\u0438\u043D\u043E\u043A\u043B\u044C", "hull", discZ(585, 665, 1240, 16, 22, 8), c ?? COL.dark, "torso"],
+      ["\u0431\u0438\u043D\u043E\u043A\u043B\u044C", "hull", discZ(625, 665, 1240, 16, 22, 8), c ?? COL.dark, "torso"],
+      ["\u0440\u0435\u043C\u0435\u0448\u043E\u043A", "hull", band([560, 528], [578, 650], 5, 1295, 1254, 3), COL.dark, "torso"],
+      ["\u0440\u0435\u043C\u0435\u0448\u043E\u043A", "hull", band([650, 528], [632, 650], 5, 1295, 1254, 3), COL.dark, "torso"]
+    ],
+    "\u0441\u0432\u0438\u0441\u0442\u043E\u043A": (c) => [
+      ["\u0448\u043D\u0443\u0440\u043E\u043A", "hull", band([566, 528], [600, 640], 4, 1292, 1252, 3), COL.red, "torso"],
+      ["\u0448\u043D\u0443\u0440\u043E\u043A", "hull", band([644, 528], [610, 640], 4, 1292, 1252, 3), COL.red, "torso"],
+      ["\u0441\u0432\u0438\u0441\u0442\u043E\u043A", "hull", box8(638, 656, 592, 618, 1240, 1252, 3), c ?? COL.steel, "torso"]
+    ],
+    "\u0431\u0430\u0431\u043E\u0447\u043A\u0430": (c) => [["\u0431\u0430\u0431\u043E\u0447\u043A\u0430", "hull", tri([[575, 515], [605, 528], [575, 545]], 1290, 1300), c ?? COL.dark, "torso"], ["\u0431\u0430\u0431\u043E\u0447\u043A\u0430", "hull", tri([[635, 515], [605, 528], [635, 545]], 1290, 1300), c ?? COL.dark, "torso"]],
+    "\u0433\u0430\u043B\u0441\u0442\u0443\u043A": (c) => [
+      ["\u0433\u0430\u043B\u0441\u0442\u0443\u043A", "hull", band([605, 540], [605, 700], 18, 1290, 1254, 3), c ?? COL.navy, "torso"],
+      ["\u0443\u0437\u0435\u043B", "hull", box8(526, 546, 594, 616, 1293, 1303, 3), c ?? COL.navy, "torso"],
+      ["\u043A\u043E\u043D\u0447\u0438\u043A", "hull", tri([[596, 698], [614, 698], [605, 716]], 1254, 1257), c ?? COL.navy, "torso"]
+    ],
+    "\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D": (c) => [
+      ["\u0446\u0435\u043F\u043E\u0447\u043A\u0430", "hull", band([566, 528], [600, 610], 3, 1292, 1258, 3), COL.gold, "torso"],
+      ["\u0446\u0435\u043F\u043E\u0447\u043A\u0430", "hull", band([644, 528], [610, 610], 3, 1292, 1258, 3), COL.gold, "torso"],
+      ["\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D", "hull", discZ(605, 625, 1250, 15, 6, 10), c ?? COL.gold, "torso"]
+    ],
+    // за спиной
+    "\u0440\u044E\u043A\u0437\u0430\u043A": (c) => [["\u0440\u044E\u043A\u0437\u0430\u043A", "hull", box8(540, 790, 498, 712, 1478, 1560, 14), c ?? 7032629, "torso"], ["\u043A\u043B\u0430\u043F\u0430\u043D", "hull", box8(540, 610, 505, 705, 1556, 1566, 4), shade(c ?? 7032629, -0.2), "torso"]],
+    "\u0431\u0430\u043B\u043B\u043E\u043D": (c) => [...[560, 650].map((x) => ["\u0431\u0430\u043B\u043B\u043E\u043D", "hull", ring(x, 790, 1510, 34, 230, 10), c ?? 13936428, "torso"]), ["\u0432\u0435\u043D\u0442\u0438\u043B\u044C", "hull", ring(605, 560, 1510, 10, 30, 6), COL.steel, "torso"]],
+    "\u043F\u043B\u0430\u0449": (c) => [["\u043F\u043B\u0430\u0449", "hull", [...section(520, 470, 740, 1468, 1488, 8, 8, 6), ...section(1010, 420, 790, 1528, 1548, 8, 8, 6)], c ?? 13119791, "torso"], ["\u0437\u0430\u0441\u0442\u0451\u0436\u043A\u0430", "hull", discZ(480, 532, 1300, 12, 6, 8), COL.gold, "torso", true]],
+    "\u0449\u0438\u0442 \u0437\u0430 \u0441\u043F\u0438\u043D\u043E\u0439": (c) => [["\u0449\u0438\u0442", "hull", discZ(605, 650, 1490, 120, 14, 12), c ?? 9067061, "torso"], ["\u0443\u043C\u0431\u043E\u043D", "hull", discZ(605, 650, 1503, 30, 10, 8), COL.steel, "torso"]],
+    "\u043A\u0440\u044B\u043B\u044C\u044F": (c) => [["\u043A\u0440\u044B\u043B\u043E", "hull", tri([[590, 560], [420, 420], [380, 560], [460, 700]], 1488, 1496), c ?? 15987436, "torso", true]],
+    "\u043A\u043E\u043B\u0447\u0430\u043D": (c) => [["\u043A\u043E\u043B\u0447\u0430\u043D", "hull", band([680, 500], [560, 770], 40, 1482, 1500, 30), c ?? 8014378, "torso"], ...[690, 700, 710].map((x) => ["\u0441\u0442\u0440\u0435\u043B\u0430", "hull", band([x, 450], [x - 15, 520], 5, 1490, 1492, 4), 15987436, "torso"])],
+    // на поясе (описаны для правого бока, слева — зеркально)
+    "\u043D\u043E\u0436\u043D\u044B": (c) => [["\u043D\u043E\u0436\u043D\u044B", "hull", box8(820, 1040, 436, 450, 1318, 1346, 3), c ?? COL.leather, "hips"], ["\u0433\u0430\u0440\u0434\u0430", "hull", box8(806, 818, 420, 466, 1314, 1350, 2), COL.gold, "hips"], ["\u0440\u0443\u043A\u043E\u044F\u0442\u044C", "hull", ring(443, 806, 1332, 6, 34, 6), COL.leather, "hips"]],
+    "\u043A\u043E\u0431\u0443\u0440\u0430": (c) => [["\u043A\u043E\u0431\u0443\u0440\u0430", "hull", box8(812, 900, 434, 466, 1300, 1356, 5), c ?? 5911840, "hips"], ["\u0440\u0435\u0432\u043E\u043B\u044C\u0432\u0435\u0440", "hull", box8(800, 830, 432, 468, 1306, 1350, 4), COL.dark, "hips"]],
+    "\u0440\u0430\u0446\u0438\u044F": (c) => [["\u0440\u0430\u0446\u0438\u044F", "hull", box8(788, 846, 440, 466, 1300, 1334, 3), c ?? COL.dark, "hips"], ["\u0430\u043D\u0442\u0435\u043D\u043D\u0430", "hull", ring(452, 788, 1308, 3, 40, 6), COL.dark, "hips"]],
+    "\u0444\u043B\u044F\u0433\u0430": (c) => [["\u0444\u043B\u044F\u0433\u0430", "hull", ring(456, 868, 1330, 18, 52, 8), c ?? 7327615, "hips"], ["\u0433\u043E\u0440\u043B\u044B\u0448\u043A\u043E", "hull", ring(456, 816, 1330, 7, 16, 6), COL.steel, "hips"]],
+    "\u043A\u043D\u0438\u0433\u0430": (c) => [["\u043A\u043D\u0438\u0433\u0430", "hull", box8(798, 856, 446, 466, 1318, 1372, 3), c ?? COL.book, "hips"]],
+    "\u0441\u0443\u043C\u043A\u0430": (c) => [["\u0441\u0443\u043C\u043A\u0430", "hull", box8(806, 872, 438, 466, 1300, 1370, 5), c ?? COL.leather, "hips"], ["\u043A\u043B\u0430\u043F\u0430\u043D", "hull", box8(800, 824, 434, 468, 1296, 1374, 4), shade(c ?? COL.leather, -0.2), "hips"]],
+    "\u043A\u043B\u044E\u0447\u0438": (c) => [["\u043A\u043B\u044E\u0447\u0438", "hull", ring(458, 840, 1330, 10, 6, 8), c ?? COL.steel, "hips"]],
+    "\u043A\u0438\u043D\u0436\u0430\u043B": (c) => [["\u043D\u043E\u0436\u043D\u044B", "hull", box8(818, 920, 438, 452, 1318, 1342, 3), c ?? COL.leather, "hips"], ["\u0433\u0430\u0440\u0434\u0430", "hull", box8(808, 818, 428, 462, 1314, 1346, 2), COL.gold, "hips"]],
+    "\u0434\u0443\u0431\u0438\u043D\u043A\u0430": (c) => [["\u0434\u0443\u0431\u0438\u043D\u043A\u0430", "hull", ring(452, 960, 1330, 8, 150, 6), c ?? COL.dark, "hips"]]
+  };
+  var HAND = /* @__PURE__ */ new Set([
+    "\u043F\u043E\u0441\u043E\u0445",
+    "\u043C\u0435\u0447",
+    "\u0442\u043E\u043F\u043E\u0440",
+    "\u043C\u043E\u043B\u043E\u0442\u043E\u043A",
+    "\u0433\u0430\u0435\u0447\u043D\u044B\u0439 \u043A\u043B\u044E\u0447",
+    "\u043F\u043E\u043B\u043E\u0432\u043D\u0438\u043A",
+    "\u0444\u0430\u043A\u0435\u043B",
+    "\u0444\u043E\u043D\u0430\u0440\u0438\u043A",
+    "\u043F\u0430\u043B\u043E\u0447\u043A\u0430",
+    "\u0441\u043A\u0438\u043F\u0435\u0442\u0440",
+    "\u0432\u0438\u043B\u044B",
+    "\u0449\u0438\u0442",
+    "\u043F\u043B\u0430\u043D\u0448\u0435\u0442",
+    "\u043B\u0443\u043A",
+    "\u043A\u043E\u043F\u044C\u0451",
+    "\u043A\u0438\u0440\u043A\u0430",
+    "\u043B\u043E\u043F\u0430\u0442\u0430",
+    "\u043C\u0435\u0442\u043B\u0430",
+    "\u0443\u0434\u043E\u0447\u043A\u0430",
+    "\u043A\u0438\u0441\u0442\u044C",
+    "\u0440\u0430\u043A\u0435\u0442\u043A\u0430",
+    "\u043C\u044F\u0447",
+    "\u0431\u043B\u0430\u0441\u0442\u0435\u0440",
+    "\u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D",
+    "\u0441\u0432\u0438\u0442\u043E\u043A",
+    "\u0444\u043E\u043D\u0430\u0440\u044C",
+    "\u043F\u043E\u0434\u043D\u043E\u0441",
+    "\u0447\u0435\u043C\u043E\u0434\u0430\u043D",
+    "\u0442\u0440\u043E\u0441\u0442\u044C",
+    "\u0437\u043E\u043D\u0442",
+    "\u0442\u0435\u043B\u0435\u0444\u043E\u043D",
+    "\u043B\u0443\u043F\u0430",
+    "\u043A\u043B\u044E\u0448\u043A\u0430",
+    "\u0443\u043A\u0430\u0437\u043A\u0430"
+  ]);
+  var CHEST = /* @__PURE__ */ new Set(["\u0444\u043E\u0442\u043E\u0430\u043F\u043F\u0430\u0440\u0430\u0442", "\u0431\u0438\u043D\u043E\u043A\u043B\u044C", "\u0441\u0432\u0438\u0441\u0442\u043E\u043A", "\u0431\u0430\u0431\u043E\u0447\u043A\u0430", "\u0433\u0430\u043B\u0441\u0442\u0443\u043A", "\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D"]);
+  var BACK = /* @__PURE__ */ new Set(["\u0440\u044E\u043A\u0437\u0430\u043A", "\u0431\u0430\u043B\u043B\u043E\u043D", "\u043F\u043B\u0430\u0449", "\u0449\u0438\u0442 \u0437\u0430 \u0441\u043F\u0438\u043D\u043E\u0439", "\u043A\u0440\u044B\u043B\u044C\u044F", "\u043A\u043E\u043B\u0447\u0430\u043D", "\u0433\u0438\u0442\u0430\u0440\u0430", "\u0441\u0443\u043C\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 \u043F\u043B\u0435\u0447\u043E", "\u043C\u0435\u0447 \u0437\u0430 \u0441\u043F\u0438\u043D\u043E\u0439", "\u0432\u043E\u0440\u043E\u0442\u043D\u0438\u043A"]);
+  function item(where, what, { color } = {}) {
+    const f = ITEMS[what];
+    if (!f) throw new Error(`\u041D\u0435\u0442 \u043F\u0440\u0435\u0434\u043C\u0435\u0442\u0430 \xAB${what}\xBB. \u0415\u0441\u0442\u044C: ${Object.keys(ITEMS).join(", ")}`);
+    const c = color != null ? COLOR(color) : void 0;
+    if (HAND.has(what) && !/^рука/.test(where)) throw new Error(`\xAB${what}\xBB \u0431\u0435\u0440\u0443\u0442 \u0432 \u0440\u0443\u043A\u0443: \xAB\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430\xBB \u0438\u043B\u0438 \xAB\u0440\u0443\u043A\u0430 \u0441\u043B\u0435\u0432\u0430\xBB`);
+    if (BACK.has(what) && where !== "\u0441\u043F\u0438\u043D\u0430") throw new Error(`\xAB${what}\xBB \u043D\u043E\u0441\u044F\u0442 \u043D\u0430 \xAB\u0441\u043F\u0438\u043D\u0430\xBB`);
+    if (CHEST.has(what) && !/^(грудь|шея)$/.test(where)) throw new Error(`\xAB${what}\xBB \u043D\u043E\u0441\u044F\u0442 \u043D\u0430 \xAB\u0433\u0440\u0443\u0434\u044C\xBB \u0438\u043B\u0438 \xAB\u0448\u0435\u044F\xBB`);
+    if (what === "\u0445\u0432\u043E\u0441\u0442" && where !== "\u043F\u043E\u044F\u0441 \u0441\u0437\u0430\u0434\u0438") throw new Error("\xAB\u0445\u0432\u043E\u0441\u0442\xBB \u043A\u0440\u0435\u043F\u044F\u0442 \u043D\u0430 \xAB\u043F\u043E\u044F\u0441 \u0441\u0437\u0430\u0434\u0438\xBB");
+    if (!HAND.has(what) && !BACK.has(what) && !CHEST.has(what) && what !== "\u0445\u0432\u043E\u0441\u0442" && !/^пояс (справа|слева)$/.test(where)) throw new Error(`\xAB${what}\xBB \u0432\u0435\u0448\u0430\u044E\u0442 \u043D\u0430 \xAB\u043F\u043E\u044F\u0441 \u0441\u043F\u0440\u0430\u0432\u0430\xBB \u0438\u043B\u0438 \xAB\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430\xBB`);
+    return f(c).map((p) => mirrorPart(p, where));
+  }
+  var pouch = (where, { color } = {}) => item(where, "\u0441\u0443\u043C\u043A\u0430", { color });
+  var face = (name) => ({ face: name });
+  var walk = (name) => ({ walk: name });
+  var ALIASES = {};
+  var alias = (from, to) => {
+    for (const f of [].concat(from)) ALIASES[f] = to;
+  };
+  var FIG = {
+    makeFigure,
+    defineCostume,
+    setFace,
+    wear,
+    COSTUMES,
+    FACES,
+    dress,
+    ears,
+    alias,
+    ALIASES,
+    lookAtPoint,
+    clampJoints,
+    shirt,
+    pants,
+    boots,
+    skin,
+    beltColor,
+    coat: coatV,
+    vest,
+    skirt,
+    sleeves,
+    gloves,
+    apron,
+    scarf,
+    pads,
+    kneepads,
+    stripes,
+    hat,
+    helmet,
+    hair,
+    lashes,
+    beard,
+    mustache,
+    mask,
+    glasses: glassesV,
+    badge,
+    item,
+    pouch,
+    face,
+    walk,
+    ANCHORS,
+    ITEMS,
+    NAMED
+  };
+  var HOOD = fitCrown(505, 222, 0.86, 0, void 0, 8, 7);
+  defineCostume("\u0437\u043E\u043C\u0431\u0438", {
+    face: "\u0437\u043E\u043C\u0431\u0438",
+    walk: "\u043A\u043E\u0432\u044B\u043B\u044F\u0435\u0442",
+    stride: 0.32,
+    colors: { skin: 9678972, skinDark: 6257230, shirt: 8358508, jeans: 5200490, jeansCuff: 6121592, hair: 4866104 },
+    parts: [
+      ["\u0434\u044B\u0440\u0430", "decal", { shape: "patch", at: [540, 700, 1261.5], n: [0, 0, 1], r: 14, rot: 0.5 }, 5134912, "torso"],
+      ["\u0434\u044B\u0440\u0430", "decal", { shape: "patch", at: [665, 650, 1261.5], n: [0, 0, 1], r: 10, rot: -0.3 }, 5134912, "torso"],
+      ["\u0433\u0440\u044F\u0437\u044C", "decal", { shape: "patch", at: [520, 940, 1274], n: [0, 0, 1], r: 16, rot: 0.2 }, 7035460, "legR"],
+      ["\u043B\u043E\u0445\u043C\u043E\u0442\u044C\u044F", "hull", tri([[355, 664], [372, 690], [392, 672], [410, 697], [430, 684], [462, 708]], 1306, 1446), 8358508, "armR", true]
+    ]
+  });
+  defineCostume("\u043D\u0438\u043D\u0434\u0437\u044F", {
+    hide: ["\u0432\u043E\u043B\u043E\u0441\u044B", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A"],
+    face: "\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439",
+    under: ["\u0433\u043E\u043B\u043E\u0432\u0430", "\u0443\u0445\u043E", "\u0433\u043B\u0430\u0437", "\u0431\u043B\u0438\u043A", "\u0431\u0440\u043E\u0432\u044C", "\u0440\u043E\u0442"],
+    colors: { shirt: 2500140, jeans: 2500140, jeansCuff: 3421243, boot: 1908001, sole: 1315863, belt: 12007994 },
+    parts: [
+      ["\u043A\u0430\u043F\u044E\u0448\u043E\u043D", "hull", ring(HOOD.cx, HOOD.y, HOOD.cz, HOOD.rb, HOOD.h, 8, HOOD.rt), 2500140, "head"],
+      ["\u043F\u0440\u043E\u0440\u0435\u0437\u044C", "decal", { shape: "rect", ...onCrown(HOOD, 270, 0.5), r: 52, h: 15 }, COL.skin, "head"],
+      ["\u0433\u043B\u0430\u0437 \u043D\u0438\u043D\u0434\u0437\u044F", "decal", { shape: "ellipse", ...onCrown(HOOD, 270, 0.5), r: 7, h: 8, lift: 3.5 }, INK, "head"],
+      ["\u043F\u043E\u0432\u044F\u0437\u043A\u0430", "hull", ring(HOOD.cx, HOOD.y - HOOD.h * 0.62, HOOD.cz, HOOD.rb * 0.9 + 4, 16, 8, HOOD.rb * 0.88 + 4), COL.red, "head"],
+      ["\u043D\u043E\u0436\u043D\u044B", "hull", band([505, 545], [700, 790], 16, 1474, 1490, 10), 3813162, "torso"],
+      ["\u0440\u0443\u043A\u043E\u044F\u0442\u044C", "hull", band([470, 490], [505, 545], 11, 1476, 1486, 9), COL.red, "torso"]
+    ]
+  });
+  COSTUMES["\u043D\u0438\u043D\u0434\u0437\u044F"].parts.find((p) => p[0] === "\u0433\u043B\u0430\u0437 \u043D\u0438\u043D\u0434\u0437\u044F")[2].at[0] -= 30;
+  COSTUMES["\u043D\u0438\u043D\u0434\u0437\u044F"].parts.push(["\u0433\u043B\u0430\u0437 \u043D\u0438\u043D\u0434\u0437\u044F", "decal", { ...COSTUMES["\u043D\u0438\u043D\u0434\u0437\u044F"].parts.find((p) => p[0] === "\u0433\u043B\u0430\u0437 \u043D\u0438\u043D\u0434\u0437\u044F")[2], at: [...COSTUMES["\u043D\u0438\u043D\u0434\u0437\u044F"].parts.find((p) => p[0] === "\u0433\u043B\u0430\u0437 \u043D\u0438\u043D\u0434\u0437\u044F")[2].at] }, INK, "head"]);
+  COSTUMES["\u043D\u0438\u043D\u0434\u0437\u044F"].parts.at(-1)[2].at[0] += 60;
+  defineCostume("\u0432\u0438\u043A\u0438\u043D\u0433", { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B"], colors: { shirt: 7031438, jeans: 5982778, jeansCuff: 7166536, boot: 8018494, hair: 12608814 }, parts: [
+    ["\u0448\u043B\u0435\u043C", "hull", ring(HH.cx, 322, HH.cz, HH.rb * 0.97, 70, 12, HH.rb * 0.9), COL.steel, "head"],
+    ["\u043A\u0443\u043F\u043E\u043B \u0448\u043B\u0435\u043C\u0430", "hull", ring(HH.cx, 252, HH.cz, HH.rb * 0.9, 60, 12, HH.rb * 0.35), COL.steel, "head"],
+    ["\u0440\u043E\u0433", "hull", [...ring(HH.cx - HH.rb * 0.85, 270, HH.cz, 22, 0, 6), [HH.cx - HH.rb * 1.45, 150, HH.cz - 15]], 15722191, "head", true],
+    ["\u0431\u043E\u0440\u043E\u0434\u0430", "hull", [[515, 420, 1250], [695, 420, 1250], [505, 460, 1290], [705, 460, 1290], [540, 540, 1262], [670, 540, 1262], [580, 575, 1270], [630, 575, 1270], [540, 500, 1320], [670, 500, 1320]], 12608814, "head"],
+    ["\u043C\u0435\u0445", "hull", [...section(500, 450, 760, 1250, 1490, 30, 30, 30), ...section(545, 440, 770, 1240, 1500, 30, 30, 30)], 11569762, "torso"],
+    ["\u0431\u0435\u0437\u0440\u0443\u043A\u0430\u0432\u043A\u0430", "hull", split(grow("\u0442\u043E\u0440\u0441", 7, 3), 20), 7032629, "torso", true],
+    ["\u0449\u0438\u0442", "hull", discZ(605, 650, 1490, 120, 14, 12), 9067061, "torso"],
+    ["\u0443\u043C\u0431\u043E\u043D", "hull", discZ(605, 650, 1503, 30, 10, 8), COL.steel, "torso"],
+    ["\u0442\u043E\u043F\u043E\u0440\u0438\u0449\u0435", "hull", ring(356, 1040, 1378, 7, 280, 6), COL.wood, "armR"],
+    ["\u043B\u0435\u0437\u0432\u0438\u0435", "hull", tri([[300, 760], [352, 770], [352, 805], [300, 825], [285, 792]], 1370, 1386), COL.steel, "armR"]
+  ] });
+  defineCostume("\u043A\u043E\u0432\u0431\u043E\u0439", { hide: ["\u0432\u043E\u043B\u043E\u0441\u044B"], colors: { shirt: 13193018, boot: 8014378, sole: 5911840 }, parts: [
+    ["\u0442\u0443\u043B\u044C\u044F", "hull", ring(HH.cx, 318, HH.cz, HH.rb * 0.9, 95, 8, HH.rb * 0.78), 9069120, "head"],
+    ["\u043F\u043E\u043B\u044F", "hull", [...ring(HH.cx, 320, HH.cz, HH.rb + 70, 8, 12), [HH.cx - HH.rb - 78, 290, HH.cz], [HH.cx + HH.rb + 78, 290, HH.cz]], 9069120, "head"],
+    ["\u043B\u0435\u043D\u0442\u0430", "hull", ring(HH.cx, 314, HH.cz, HH.rb * 0.9 + 3, 16, 8, HH.rb * 0.88 + 3), 3811870, "head"],
+    ["\u043F\u043B\u0430\u0442\u043E\u043A", "hull", tri([[548, 522], [662, 522], [605, 580]], 1288, 1300), 14236218, "torso"],
+    ["\u0436\u0438\u043B\u0435\u0442", "hull", split(grow("\u0442\u043E\u0440\u0441", 6, 3), 24), 8014378, "torso", true],
+    ["\u0437\u0432\u0435\u0437\u0434\u0430 \u0448\u0435\u0440\u0438\u0444\u0430", "decal", { shape: "star", at: [672, 650, 1254], n: [0, 0, 1], r: 15 }, COL.gold, "torso"],
+    ["\u043A\u043E\u0431\u0443\u0440\u0430", "hull", box8(812, 900, 744, 776, 1300, 1356, 5), 5911840, "hips"],
+    ["\u0440\u0435\u0432\u043E\u043B\u044C\u0432\u0435\u0440", "hull", box8(800, 830, 742, 778, 1306, 1350, 4), COL.dark, "hips"],
+    ["\u0448\u043F\u043E\u0440\u0430", "hull", discZ(522, 1150, 1418, 12, 6, 8), COL.steel, "legR", true]
+  ] });
+  defineCostume("\u0441\u0443\u043F\u0435\u0440\u0433\u0435\u0440\u043E\u0439", { colors: { shirt: 3103699, jeans: 3103699, jeansCuff: 2773179, boot: 13119791, sole: 10496038, belt: 15911244 }, parts: [
+    ["\u043C\u0430\u0441\u043A\u0430", "decal", { shape: "rect", ...onFace(583, 391), r: 44, h: 15, lift: 1.2 }, 1912686, "head", true],
+    ["\u044D\u043C\u0431\u043B\u0435\u043C\u0430", "hull", tri([[565, 640], [645, 640], [605, 700]], 1255, 1261), COL.gold, "torso"],
+    ["\u0431\u0443\u043A\u0432\u0430", "decal", { shape: "star", at: [605, 657, 1254], n: [0, 0, 1], r: 13 }, 13119791, "torso"],
+    ["\u043F\u043B\u0430\u0449", "hull", [...section(520, 470, 740, 1468, 1488, 8, 8, 6), ...section(1010, 420, 790, 1528, 1548, 8, 8, 6)], 13119791, "torso"],
+    ["\u0437\u0430\u0441\u0442\u0451\u0436\u043A\u0430", "hull", discZ(480, 532, 1300, 12, 6, 8), COL.gold, "torso", true]
+  ] });
+  var RB = box8(286, 508, 476, 734, 1236, 1484, 16);
+  defineCostume("\u0440\u043E\u0431\u043E\u0442", {
+    hide: ["\u0432\u043E\u043B\u043E\u0441\u044B", "\u043F\u0440\u044F\u0434\u0438", "\u0437\u0430\u0442\u044B\u043B\u043E\u043A"],
+    face: "\u0443\u0434\u0438\u0432\u043B\u0435\u043D\u0438\u0435",
+    stride: 0.45,
+    under: ["\u0433\u043E\u043B\u043E\u0432\u0430", "\u0443\u0445\u043E", "\u0448\u0435\u044F", "\u0432\u044B\u0440\u0435\u0437", "\u0433\u043B\u0430\u0437", "\u0431\u043B\u0438\u043A", "\u0431\u0440\u043E\u0432\u044C", "\u0440\u043E\u0442", "\u0442\u043E\u0440\u0441", "\u0440\u0443\u043A\u0430\u0432", "\u043E\u0442\u0432\u043E\u0440\u043E\u0442", "\u0432\u0442\u0443\u043B\u043A\u0430", "\u043F\u0440\u0435\u0434\u043F\u043B\u0435\u0447\u044C\u0435", "\u0432\u044B\u0435\u043C\u043A\u0430", "\u0431\u0435\u0434\u0440\u043E", "\u0433\u043E\u043B\u0435\u043D\u044C", "\u0432\u0442\u0443\u043B\u043A\u0430 \u0431\u0435\u0434\u0440\u0430"],
+    colors: { shirt: 12174028, jeans: 12174028, jeansCuff: 9279395, boot: 7042176, sole: 5462886, belt: 7042176 },
+    parts: [
+      ["\u0433\u043E\u043B\u043E\u0432\u0430 \u0440\u043E\u0431\u043E\u0442\u0430", "hull", RB, 12174028, "head"],
+      ["\u044D\u043A\u0440\u0430\u043D", "decal", { shape: "rect", at: [605, 400, 1236], n: [0, 0, 1], r: 98, h: 52 }, 1911347, "head"],
+      ["\u0433\u043B\u0430\u0437 \u0440\u043E\u0431\u043E\u0442\u0430", "decal", { shape: "circle", at: [565, 392, 1236], n: [0, 0, 1], r: 13, lift: 3.5 }, 6287615, "head", true],
+      ["\u0440\u043E\u0442 \u0440\u043E\u0431\u043E\u0442\u0430", "decal", { shape: "rect", at: [605, 430, 1236], n: [0, 0, 1], r: 28, h: 4, lift: 3.5 }, 6287615, "head"],
+      ["\u0430\u043D\u0442\u0435\u043D\u043D\u0430", "hull", ring(605, 286, 1360, 5, 60, 6), 7042176, "head"],
+      ["\u0448\u0430\u0440 \u0430\u043D\u0442\u0435\u043D\u043D\u044B", "hull", ring(605, 226, 1360, 12, 22, 8, 12), 15234107, "head"],
+      ["\u043A\u043E\u0440\u043F\u0443\u0441", "hull", grow("\u0442\u043E\u0440\u0441", 8, 4), 12174028, "torso"],
+      ["\u043F\u0430\u043D\u0435\u043B\u044C", "hull", box8(640, 730, 548, 662, 1243, 1253, 4), 9279395, "torso"],
+      ["\u043B\u0430\u043C\u043F\u0430", "decal", { shape: "circle", at: [580, 670, 1243], n: [0, 0, 1], r: 9 }, 15234107, "torso"],
+      ["\u043B\u0430\u043C\u043F\u0430", "decal", { shape: "circle", at: [630, 670, 1243], n: [0, 0, 1], r: 9 }, 5025642, "torso"],
+      ["\u0440\u0435\u0448\u0451\u0442\u043A\u0430", "decal", { shape: "rect", at: [605, 708, 1243], n: [0, 0, 1], r: 40, h: 8 }, 5462886, "torso"],
+      ["\u043F\u043B\u0435\u0447\u043E \u0440\u043E\u0431\u043E\u0442\u0430", "hull", grow("\u0432\u0442\u0443\u043B\u043A\u0430", 14, 12), 9279395, "armR", true],
+      ["\u0440\u0443\u043A\u0430 \u0440\u043E\u0431\u043E\u0442\u0430", "hull", grow("\u0440\u0443\u043A\u0430\u0432", 8, 6), 12174028, "armR", true],
+      ["\u043B\u043E\u043A\u043E\u0442\u044C", "hull", grow("\u043E\u0442\u0432\u043E\u0440\u043E\u0442", 8), 9279395, "armR", true],
+      ["\u043A\u0438\u0441\u0442\u044C \u0440\u043E\u0431\u043E\u0442\u0430", "hull", grow("\u043F\u0440\u0435\u0434\u043F\u043B\u0435\u0447\u044C\u0435", 6), 12174028, "armR", true],
+      ["\u043D\u043E\u0433\u0430 \u0440\u043E\u0431\u043E\u0442\u0430", "hull", grow("\u0431\u0435\u0434\u0440\u043E", 7), 12174028, "legR", true],
+      ["\u0433\u043E\u043B\u0435\u043D\u044C \u0440\u043E\u0431\u043E\u0442\u0430", "hull", grow("\u0433\u043E\u043B\u0435\u043D\u044C", 7), 12174028, "legR", true]
+    ]
+  });
+  library(FIG);
+  var HIPS_Y = bones.hips.position.y;
+  function resetPose(B = bones) {
+    for (const n in B) B[n].rotation.set(0, 0, 0);
+    B.hips.position.y = HIPS_Y;
+  }
+  function follow(B = bones) {
+    for (const n in BONES) {
+      const f = BONES[n].follow;
+      if (f && B[n]) B[n].rotation.x = f[1] * B[f[0]].rotation.x;
+    }
+  }
+  var LIMITS = { head: { x: [-0.45, 0.45], y: [-1.2, 1.2], z: [-0.26, 0.26] }, forearmR: { x: [-2.5, 0] }, forearmL: { x: [-2.5, 0] }, shinR: { x: [0, 2.5] }, shinL: { x: [0, 2.5] } };
+  function clampJoints(B = bones) {
+    for (const n in LIMITS) for (const ax in LIMITS[n]) {
+      const [lo, hi] = LIMITS[n][ax];
+      B[n].rotation[ax] = Math.min(hi, Math.max(lo, B[n].rotation[ax]));
+    }
+  }
+  var _t = new iwsdk_exports.Vector3();
+  var _h = new iwsdk_exports.Vector3();
+  function lookAtPoint(root, B, target) {
+    root.updateMatrixWorld();
+    _t.copy(target);
+    root.worldToLocal(_t);
+    B.head.getWorldPosition(_h);
+    root.worldToLocal(_h);
+    const d = _t.sub(_h), yaw = Math.atan2(d.x, d.z), pitch = -Math.atan2(d.y, Math.hypot(d.x, d.z));
+    const hy = Math.max(-1.2, Math.min(1.2, yaw));
+    B.torso.rotation.y += Math.max(-0.6, Math.min(0.6, yaw - hy));
+    B.head.rotation.y = hy;
+    B.head.rotation.x = Math.max(-0.45, Math.min(0.45, pitch));
+  }
+  var ANIMS = {
+    "\u0441\u0442\u043E\u0438\u0442": (t, B = bones, stride = STRIDE) => {
+      B.head.rotation.y = 0.35 * Math.sin(t * 0.6);
+      B.torso.rotation.x = 0.02 * Math.sin(t * 1.7);
+      B.armR.rotation.x = 0.06 * Math.sin(t * 1.7);
+      B.armL.rotation.x = 0.06 * Math.sin(t * 1.7 + 0.8);
+      B.forearmR.rotation.x = B.forearmL.rotation.x = -0.12;
+    },
+    "\u0438\u0434\u0451\u0442": (t, B = bones, stride = STRIDE) => {
+      const p = t * 2 * Math.PI * 0.9, s = Math.sin(p), c = Math.cos(p), k = 0.75 * stride / 0.55;
+      B.legR.rotation.x = stride * s;
+      B.legL.rotation.x = -stride * s;
+      B.shinR.rotation.x = 0.06 + k * Math.max(0, -c);
+      B.shinL.rotation.x = 0.06 + k * Math.max(0, c);
+      B.armR.rotation.x = -0.5 * s;
+      B.armL.rotation.x = 0.5 * s;
+      B.forearmR.rotation.x = -0.3 - 0.15 * Math.max(0, -s);
+      B.forearmL.rotation.x = -0.3 - 0.15 * Math.max(0, s);
+      B.hips.position.y = HIPS_Y + 0.025 * Math.abs(c);
+      B.torso.rotation.y = 0.08 * s;
+      B.head.rotation.y = -0.07 * s;
+    },
+    "\u0431\u0435\u0436\u0438\u0442": (t, B = bones, stride = STRIDE) => {
+      const p = t * 2 * Math.PI * 1.5, s = Math.sin(p), c = Math.cos(p);
+      B.legR.rotation.x = 0.8 * s - 0.15;
+      B.legL.rotation.x = -0.8 * s - 0.15;
+      B.shinR.rotation.x = 0.3 + 1.3 * Math.max(0, -c);
+      B.shinL.rotation.x = 0.3 + 1.3 * Math.max(0, c);
+      B.armR.rotation.x = -0.9 * s;
+      B.armL.rotation.x = 0.9 * s;
+      B.forearmR.rotation.x = B.forearmL.rotation.x = -1.4;
+      B.hips.position.y = HIPS_Y + 0.05 * Math.abs(c) - 0.03;
+      B.torso.rotation.x = 0.16;
+      B.head.rotation.x = -0.12;
+      B.torso.rotation.y = 0.1 * s;
+    },
+    "\u0441\u0438\u0434\u0438\u0442": (t, B = bones, stride = STRIDE) => {
+      B.legR.rotation.x = B.legL.rotation.x = -1.55;
+      B.shinR.rotation.x = B.shinL.rotation.x = 1.55;
+      B.hips.position.y = HIPS_Y - 0.26;
+      B.armR.rotation.x = B.armL.rotation.x = -0.45;
+      B.forearmR.rotation.x = B.forearmL.rotation.x = -0.75;
+      B.head.rotation.y = 0.3 * Math.sin(t * 0.5);
+    },
+    "\u0434\u0435\u0440\u0436\u0438\u0442": (t, B = bones, stride = STRIDE) => {
+      B.armR.rotation.x = B.armL.rotation.x = -0.35;
+      B.forearmR.rotation.x = B.forearmL.rotation.x = -1.15;
+      B.head.rotation.x = 0.2;
+      B.torso.rotation.x = 0.02 * Math.sin(t * 1.7);
+    },
+    "\u043C\u0430\u0448\u0435\u0442": (t, B = bones, stride = STRIDE) => {
+      B.armL.rotation.x = -2.7;
+      B.armL.rotation.z = 0.08 * Math.sin(t * 8);
+      B.forearmL.rotation.x = -0.25 - 0.55 * (0.5 + 0.5 * Math.sin(t * 8));
+      B.head.rotation.y = 0.25;
+      B.head.rotation.z = -0.06;
+      B.armR.rotation.x = 0.06 * Math.sin(t * 1.7);
+      B.forearmR.rotation.x = -0.12;
+    },
+    "\u043A\u043E\u0432\u044B\u043B\u044F\u0435\u0442": (t, B = bones, stride = STRIDE) => {
+      const p = t * 2 * Math.PI * 0.55, s = Math.sin(p);
+      B.legR.rotation.x = 0.32 * s;
+      B.legL.rotation.x = -0.22 * s;
+      B.shinR.rotation.x = 0.1 + 0.25 * Math.max(0, -Math.cos(p));
+      B.armR.rotation.x = -1.45 + 0.1 * Math.sin(p * 2);
+      B.armL.rotation.x = -1.3 + 0.1 * Math.cos(p * 2);
+      B.forearmR.rotation.x = -0.15;
+      B.forearmL.rotation.x = -0.3;
+      B.head.rotation.z = 0.26;
+      B.head.rotation.x = 0.12 + 0.05 * s;
+      B.torso.rotation.x = 0.1;
+      B.torso.rotation.z = 0.06 * s;
+      B.hips.position.y = HIPS_Y + 0.02 * Math.abs(Math.cos(p));
+    },
+    "\u0446\u0435\u043B\u0438\u0442\u0441\u044F": (t, B = bones, stride = STRIDE) => {
+      B.armR.rotation.x = -1.5;
+      B.forearmR.rotation.x = -0.05;
+      B.armL.rotation.x = -1.15;
+      B.armL.rotation.z = -0.25;
+      B.forearmL.rotation.x = -0.6;
+      B.head.rotation.x = 0.05;
+      B.torso.rotation.y = 0.12 + 0.02 * Math.sin(t * 1.3);
+    },
+    "\u0440\u0443\u0431\u0438\u0442": (t, B = bones, stride = STRIDE) => {
+      const p = t * 1.1 % 1, up2 = p < 0.6 ? p / 0.6 : 1 - (p - 0.6) / 0.4, e = up2 * up2 * (3 - 2 * up2);
+      B.armR.rotation.x = -0.4 - 2.2 * e;
+      B.forearmR.rotation.x = -0.9 * e - 0.2;
+      B.torso.rotation.y = 0.25 * e - 0.1;
+      B.torso.rotation.x = 0.12 * (1 - e);
+      B.armL.rotation.x = 0.2 * e - 0.3;
+      B.forearmL.rotation.x = -0.5;
+    },
+    "\u043F\u0440\u044B\u0433\u0430\u0435\u0442": (t, B = bones, stride = STRIDE) => {
+      const p = t * 1.1 % 1, up2 = Math.sin(Math.PI * p), cr = (1 - up2) ** 2;
+      B.hips.position.y = HIPS_Y + 0.35 * up2 - 0.12 * cr;
+      B.legR.rotation.x = B.legL.rotation.x = -0.7 * cr;
+      B.shinR.rotation.x = B.shinL.rotation.x = 1.2 * cr;
+      B.armR.rotation.x = B.armL.rotation.x = -2.6 * up2 + 0.3 * cr;
+      B.forearmR.rotation.x = B.forearmL.rotation.x = -0.3;
+    }
+  };
+  var EN = {
+    // colours (Punto's PALETTE)
+    "red": "\u043A\u0440\u0430\u0441\u043D\u044B\u0439",
+    "dark red": "\u0442\u0451\u043C\u043D\u043E-\u043A\u0440\u0430\u0441\u043D\u044B\u0439",
+    "orange": "\u043E\u0440\u0430\u043D\u0436\u0435\u0432\u044B\u0439",
+    "yellow": "\u0436\u0451\u043B\u0442\u044B\u0439",
+    "green": "\u0437\u0435\u043B\u0451\u043D\u044B\u0439",
+    "dark green": "\u0442\u0451\u043C\u043D\u043E-\u0437\u0435\u043B\u0451\u043D\u044B\u0439",
+    "light blue": "\u0433\u043E\u043B\u0443\u0431\u043E\u0439",
+    "sky blue": "\u0433\u043E\u043B\u0443\u0431\u043E\u0439",
+    "blue": "\u0441\u0438\u043D\u0438\u0439",
+    "dark blue": "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439",
+    "navy": "\u0442\u0451\u043C\u043D\u043E-\u0441\u0438\u043D\u0438\u0439",
+    "purple": "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439",
+    "violet": "\u0444\u0438\u043E\u043B\u0435\u0442\u043E\u0432\u044B\u0439",
+    "pink": "\u0440\u043E\u0437\u043E\u0432\u044B\u0439",
+    "white": "\u0431\u0435\u043B\u044B\u0439",
+    "grey": "\u0441\u0435\u0440\u044B\u0439",
+    "gray": "\u0441\u0435\u0440\u044B\u0439",
+    "dark grey": "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439",
+    "dark gray": "\u0442\u0451\u043C\u043D\u043E-\u0441\u0435\u0440\u044B\u0439",
+    "black": "\u0447\u0451\u0440\u043D\u044B\u0439",
+    "brown": "\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439",
+    "light brown": "\u0441\u0432\u0435\u0442\u043B\u043E-\u043A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u044B\u0439",
+    "beige": "\u0431\u0435\u0436\u0435\u0432\u044B\u0439",
+    "gold": "\u0437\u043E\u043B\u043E\u0442\u043E\u0439",
+    "golden": "\u0437\u043E\u043B\u043E\u0442\u043E\u0439",
+    "silver": "\u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439",
+    "turquoise": "\u0431\u0438\u0440\u044E\u0437\u043E\u0432\u044B\u0439",
+    "teal": "\u0431\u0438\u0440\u044E\u0437\u043E\u0432\u044B\u0439",
+    // faces
+    "smile": "\u0443\u043B\u044B\u0431\u043A\u0430",
+    "happy": "\u0440\u0430\u0434\u043E\u0441\u0442\u044C",
+    "surprised": "\u0443\u0434\u0438\u0432\u043B\u0435\u043D\u0438\u0435",
+    "angry": "\u0441\u0435\u0440\u0434\u0438\u0442\u044B\u0439",
+    "zombie": "\u0437\u043E\u043C\u0431\u0438",
+    "skull": "\u0447\u0435\u0440\u0435\u043F",
+    // animations
+    "idle": "\u0441\u0442\u043E\u0438\u0442",
+    "stand": "\u0441\u0442\u043E\u0438\u0442",
+    "walk": "\u0438\u0434\u0451\u0442",
+    "run": "\u0431\u0435\u0436\u0438\u0442",
+    "sit": "\u0441\u0438\u0434\u0438\u0442",
+    "hold": "\u0434\u0435\u0440\u0436\u0438\u0442",
+    "wave": "\u043C\u0430\u0448\u0435\u0442",
+    "jump": "\u043F\u0440\u044B\u0433\u0430\u0435\u0442",
+    "shamble": "\u043A\u043E\u0432\u044B\u043B\u044F\u0435\u0442",
+    "aim": "\u0446\u0435\u043B\u0438\u0442\u0441\u044F",
+    "strike": "\u0440\u0443\u0431\u0438\u0442",
+    // anchors
+    "chest": "\u0433\u0440\u0443\u0434\u044C",
+    "chest right": "\u0433\u0440\u0443\u0434\u044C \u0441\u043F\u0440\u0430\u0432\u0430",
+    "chest left": "\u0433\u0440\u0443\u0434\u044C \u0441\u043B\u0435\u0432\u0430",
+    "belly": "\u0436\u0438\u0432\u043E\u0442",
+    "back": "\u0441\u043F\u0438\u043D\u0430",
+    "neck": "\u0448\u0435\u044F",
+    "belt": "\u043F\u043E\u044F\u0441",
+    "belt back": "\u043F\u043E\u044F\u0441 \u0441\u0437\u0430\u0434\u0438",
+    "belt right": "\u043F\u043E\u044F\u0441 \u0441\u043F\u0440\u0430\u0432\u0430",
+    "belt left": "\u043F\u043E\u044F\u0441 \u0441\u043B\u0435\u0432\u0430",
+    "thigh right": "\u0431\u0435\u0434\u0440\u043E \u0441\u043F\u0440\u0430\u0432\u0430",
+    "thigh left": "\u0431\u0435\u0434\u0440\u043E \u0441\u043B\u0435\u0432\u0430",
+    "knee right": "\u043A\u043E\u043B\u0435\u043D\u043E \u0441\u043F\u0440\u0430\u0432\u0430",
+    "knee left": "\u043A\u043E\u043B\u0435\u043D\u043E \u0441\u043B\u0435\u0432\u0430",
+    "shoulder right": "\u043F\u043B\u0435\u0447\u043E \u0441\u043F\u0440\u0430\u0432\u0430",
+    "shoulder left": "\u043F\u043B\u0435\u0447\u043E \u0441\u043B\u0435\u0432\u0430",
+    "hand right": "\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430",
+    "hand left": "\u0440\u0443\u043A\u0430 \u0441\u043B\u0435\u0432\u0430",
+    "right hand": "\u0440\u0443\u043A\u0430 \u0441\u043F\u0440\u0430\u0432\u0430",
+    "left hand": "\u0440\u0443\u043A\u0430 \u0441\u043B\u0435\u0432\u0430",
+    "top of head": "\u043C\u0430\u043A\u0443\u0448\u043A\u0430",
+    "forehead": "\u043B\u043E\u0431",
+    "face": "\u043B\u0438\u0446\u043E",
+    "mouth": "\u0440\u043E\u0442",
+    // things in the hand (decor baked into a costume; for swappable things use the hand sockets)
+    "staff": "\u043F\u043E\u0441\u043E\u0445",
+    "sword": "\u043C\u0435\u0447",
+    "axe": "\u0442\u043E\u043F\u043E\u0440",
+    "hammer": "\u043C\u043E\u043B\u043E\u0442\u043E\u043A",
+    "wrench": "\u0433\u0430\u0435\u0447\u043D\u044B\u0439 \u043A\u043B\u044E\u0447",
+    "ladle": "\u043F\u043E\u043B\u043E\u0432\u043D\u0438\u043A",
+    "torch": "\u0444\u0430\u043A\u0435\u043B",
+    "flashlight": "\u0444\u043E\u043D\u0430\u0440\u0438\u043A",
+    "wand": "\u043F\u0430\u043B\u043E\u0447\u043A\u0430",
+    "scepter": "\u0441\u043A\u0438\u043F\u0435\u0442\u0440",
+    "pitchfork": "\u0432\u0438\u043B\u044B",
+    "shield": "\u0449\u0438\u0442",
+    "clipboard": "\u043F\u043B\u0430\u043D\u0448\u0435\u0442",
+    "tablet": "\u043F\u043B\u0430\u043D\u0448\u0435\u0442",
+    "bow": "\u043B\u0443\u043A",
+    "spear": "\u043A\u043E\u043F\u044C\u0451",
+    "pickaxe": "\u043A\u0438\u0440\u043A\u0430",
+    "shovel": "\u043B\u043E\u043F\u0430\u0442\u0430",
+    "broom": "\u043C\u0435\u0442\u043B\u0430",
+    "fishing rod": "\u0443\u0434\u043E\u0447\u043A\u0430",
+    "paintbrush": "\u043A\u0438\u0441\u0442\u044C",
+    "racket": "\u0440\u0430\u043A\u0435\u0442\u043A\u0430",
+    "ball": "\u043C\u044F\u0447",
+    "blaster": "\u0431\u043B\u0430\u0441\u0442\u0435\u0440",
+    "microphone": "\u043C\u0438\u043A\u0440\u043E\u0444\u043E\u043D",
+    "scroll": "\u0441\u0432\u0438\u0442\u043E\u043A",
+    "lantern": "\u0444\u043E\u043D\u0430\u0440\u044C",
+    "tray": "\u043F\u043E\u0434\u043D\u043E\u0441",
+    "suitcase": "\u0447\u0435\u043C\u043E\u0434\u0430\u043D",
+    "cane": "\u0442\u0440\u043E\u0441\u0442\u044C",
+    "umbrella": "\u0437\u043E\u043D\u0442",
+    "phone": "\u0442\u0435\u043B\u0435\u0444\u043E\u043D",
+    "magnifier": "\u043B\u0443\u043F\u0430",
+    "magnifying glass": "\u043B\u0443\u043F\u0430",
+    "hockey stick": "\u043A\u043B\u044E\u0448\u043A\u0430",
+    "pointer": "\u0443\u043A\u0430\u0437\u043A\u0430",
+    // on the back
+    "backpack": "\u0440\u044E\u043A\u0437\u0430\u043A",
+    "air tank": "\u0431\u0430\u043B\u043B\u043E\u043D",
+    "tank": "\u0431\u0430\u043B\u043B\u043E\u043D",
+    "cape": "\u043F\u043B\u0430\u0449",
+    "shield on back": "\u0449\u0438\u0442 \u0437\u0430 \u0441\u043F\u0438\u043D\u043E\u0439",
+    "wings": "\u043A\u0440\u044B\u043B\u044C\u044F",
+    "quiver": "\u043A\u043E\u043B\u0447\u0430\u043D",
+    "guitar": "\u0433\u0438\u0442\u0430\u0440\u0430",
+    "shoulder bag": "\u0441\u0443\u043C\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 \u043F\u043B\u0435\u0447\u043E",
+    "satchel": "\u0441\u0443\u043C\u043A\u0430 \u0447\u0435\u0440\u0435\u0437 \u043F\u043B\u0435\u0447\u043E",
+    "sword on back": "\u043C\u0435\u0447 \u0437\u0430 \u0441\u043F\u0438\u043D\u043E\u0439",
+    "collar": "\u0432\u043E\u0440\u043E\u0442\u043D\u0438\u043A",
+    // on the belt
+    "scabbard": "\u043D\u043E\u0436\u043D\u044B",
+    "holster": "\u043A\u043E\u0431\u0443\u0440\u0430",
+    "radio": "\u0440\u0430\u0446\u0438\u044F",
+    "flask": "\u0444\u043B\u044F\u0433\u0430",
+    "book": "\u043A\u043D\u0438\u0433\u0430",
+    "bag": "\u0441\u0443\u043C\u043A\u0430",
+    "pouch": "\u0441\u0443\u043C\u043A\u0430",
+    "keys": "\u043A\u043B\u044E\u0447\u0438",
+    "dagger": "\u043A\u0438\u043D\u0436\u0430\u043B",
+    "baton": "\u0434\u0443\u0431\u0438\u043D\u043A\u0430",
+    "tail": "\u0445\u0432\u043E\u0441\u0442",
+    // on the chest
+    "camera": "\u0444\u043E\u0442\u043E\u0430\u043F\u043F\u0430\u0440\u0430\u0442",
+    "binoculars": "\u0431\u0438\u043D\u043E\u043A\u043B\u044C",
+    "whistle": "\u0441\u0432\u0438\u0441\u0442\u043E\u043A",
+    "bow tie": "\u0431\u0430\u0431\u043E\u0447\u043A\u0430",
+    "tie": "\u0433\u0430\u043B\u0441\u0442\u0443\u043A",
+    "medallion": "\u043C\u0435\u0434\u0430\u043B\u044C\u043E\u043D",
+    // hats
+    "hat": "\u0448\u043B\u044F\u043F\u0430",
+    "wizard hat": "\u043A\u043E\u043D\u0443\u0441",
+    "cone": "\u043A\u043E\u043D\u0443\u0441",
+    "pointed cap": "\u043A\u043E\u043B\u043F\u0430\u043A",
+    "gnome hat": "\u043A\u043E\u043B\u043F\u0430\u043A",
+    "chef hat": "\u043F\u043E\u0432\u0430\u0440\u0441\u043A\u043E\u0439 \u043A\u043E\u043B\u043F\u0430\u043A",
+    "chef's hat": "\u043F\u043E\u0432\u0430\u0440\u0441\u043A\u043E\u0439 \u043A\u043E\u043B\u043F\u0430\u043A",
+    "top hat": "\u0446\u0438\u043B\u0438\u043D\u0434\u0440",
+    "cap": "\u043A\u0435\u043F\u043A\u0430",
+    "baseball cap": "\u043A\u0435\u043F\u043A\u0430",
+    "peaked cap": "\u0444\u0443\u0440\u0430\u0436\u043A\u0430",
+    "police cap": "\u0444\u0443\u0440\u0430\u0436\u043A\u0430",
+    "sailor cap": "\u0431\u0435\u0441\u043A\u043E\u0437\u044B\u0440\u043A\u0430",
+    "beret": "\u0431\u0435\u0440\u0435\u0442",
+    "nurse cap": "\u0448\u0430\u043F\u043E\u0447\u043A\u0430",
+    "beanie": "\u0448\u0430\u043F\u043A\u0430",
+    "bobble hat": "\u0448\u0430\u043F\u043A\u0430",
+    "ushanka": "\u0443\u0448\u0430\u043D\u043A\u0430",
+    "fur hat": "\u0443\u0448\u0430\u043D\u043A\u0430",
+    "turban": "\u0442\u044E\u0440\u0431\u0430\u043D",
+    "hood": "\u043A\u0430\u043F\u044E\u0448\u043E\u043D",
+    "tricorn": "\u0442\u0440\u0435\u0443\u0433\u043E\u043B\u043A\u0430",
+    "crown": "\u043A\u043E\u0440\u043E\u043D\u0430",
+    "tiara": "\u0434\u0438\u0430\u0434\u0435\u043C\u0430",
+    "bandana": "\u0431\u0430\u043D\u0434\u0430\u043D\u0430",
+    "halo": "\u043D\u0438\u043C\u0431",
+    "horns": "\u0440\u043E\u0436\u043A\u0438",
+    "antennae": "\u0430\u043D\u0442\u0435\u043D\u043A\u0438",
+    "antennas": "\u0430\u043D\u0442\u0435\u043D\u043A\u0438",
+    "headphones": "\u043D\u0430\u0443\u0448\u043D\u0438\u043A\u0438",
+    "pumpkin": "\u0442\u044B\u043A\u0432\u0430",
+    "bridal": "\u0444\u0430\u0442\u0430",
+    "veil": "\u0444\u0430\u0442\u0430",
+    // helmets
+    "dome": "\u043A\u0443\u043F\u043E\u043B",
+    "hard hat": "\u043A\u0443\u043F\u043E\u043B",
+    "bucket": "\u0432\u0435\u0434\u0440\u043E",
+    "sphere": "\u0441\u0444\u0435\u0440\u0430",
+    "space": "\u0441\u0444\u0435\u0440\u0430",
+    "horned": "\u0440\u043E\u0433\u0430\u0442\u044B\u0439",
+    // hair
+    "short": "\u043A\u043E\u0440\u043E\u0442\u043A\u0438\u0435",
+    "bob": "\u043A\u0430\u0440\u0435",
+    "long": "\u0434\u043B\u0438\u043D\u043D\u044B\u0435",
+    "ponytail": "\u0445\u0432\u043E\u0441\u0442",
+    "bun": "\u043F\u0443\u0447\u043E\u043A",
+    "bald": "\u043B\u044B\u0441\u044B\u0439",
+    // masks, glasses, badges, sizes, hems, stripes
+    "medical": "\u043C\u0435\u0434\u0438\u0446\u0438\u043D\u0441\u043A\u0430\u044F",
+    "eye patch": "\u043F\u043E\u0432\u044F\u0437\u043A\u0430 \u043D\u0430 \u0433\u043B\u0430\u0437",
+    "eyepatch": "\u043F\u043E\u0432\u044F\u0437\u043A\u0430 \u043D\u0430 \u0433\u043B\u0430\u0437",
+    "hero": "\u0433\u0435\u0440\u043E\u044F",
+    "regular": "\u043E\u0431\u044B\u0447\u043D\u044B\u0435",
+    "normal": "\u043E\u0431\u044B\u0447\u043D\u044B\u0435",
+    "dark": "\u0442\u0451\u043C\u043D\u044B\u0435",
+    "sunglasses": "\u0442\u0451\u043C\u043D\u044B\u0435",
+    "goggles": "\u0437\u0430\u0449\u0438\u0442\u043D\u044B\u0435",
+    "safety": "\u0437\u0430\u0449\u0438\u0442\u043D\u044B\u0435",
+    "star": "\u0437\u0432\u0435\u0437\u0434\u0430",
+    "circle": "\u043A\u0440\u0443\u0433",
+    "stripe": "\u043F\u043E\u043B\u043E\u0441\u0430",
+    "moon": "\u043B\u0443\u043D\u0430",
+    "patch": "\u0437\u0430\u043F\u043B\u0430\u0442\u043A\u0430",
+    "small": "\u043C\u0430\u043B\u0435\u043D\u044C\u043A\u0438\u0439",
+    "medium": "\u0441\u0440\u0435\u0434\u043D\u0438\u0439",
+    "big": "\u0431\u043E\u043B\u044C\u0448\u043E\u0439",
+    "large": "\u0431\u043E\u043B\u044C\u0448\u043E\u0439",
+    "hip": "\u0431\u0435\u0434\u0440\u043E",
+    "thigh": "\u0431\u0435\u0434\u0440\u043E",
+    "knee": "\u043A\u043E\u043B\u0435\u043D\u043E",
+    "shin": "\u0433\u043E\u043B\u0435\u043D\u044C",
+    "floor": "\u043F\u043E\u043B",
+    "torso": "\u0442\u043E\u0440\u0441",
+    "vest": "\u0436\u0438\u043B\u0435\u0442",
+    "coat": "\u043F\u0430\u043B\u044C\u0442\u043E",
+    "elf": "\u044D\u043B\u044C\u0444"
+  };
+  var tr = (v) => typeof v === "string" ? EN[v.trim().toLowerCase()] ?? v : v;
+  var trObj = (o) => o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, trObj(v)])) : tr(o);
+  var en = (fn) => (...args) => fn(...args.map(trObj));
+  var NAMES = {
+    wizard: "\u0432\u043E\u043B\u0448\u0435\u0431\u043D\u0438\u043A",
+    worker: "\u0440\u0430\u0431\u043E\u0447\u0438\u0439",
+    builder: "\u0440\u0430\u0431\u043E\u0447\u0438\u0439",
+    clerk: "\u043A\u043B\u0435\u0440\u043A",
+    "office worker": "\u043A\u043B\u0435\u0440\u043A",
+    doctor: "\u0432\u0440\u0430\u0447",
+    scientist: "\u0443\u0447\u0451\u043D\u044B\u0439",
+    knight: "\u0440\u044B\u0446\u0430\u0440\u044C",
+    chef: "\u043F\u043E\u0432\u0430\u0440",
+    cook: "\u043F\u043E\u0432\u0430\u0440",
+    pirate: "\u043F\u0438\u0440\u0430\u0442",
+    woman: "\u0434\u0435\u0432\u0443\u0448\u043A\u0430",
+    "young woman": "\u0434\u0435\u0432\u0443\u0448\u043A\u0430",
+    sportswoman: "\u0441\u043F\u043E\u0440\u0442\u0441\u043C\u0435\u043D\u043A\u0430",
+    athlete: "\u0441\u043F\u043E\u0440\u0442\u0441\u043C\u0435\u043D\u043A\u0430",
+    astronaut: "\u043A\u043E\u0441\u043C\u043E\u043D\u0430\u0432\u0442",
+    zombie: "\u0437\u043E\u043C\u0431\u0438",
+    ninja: "\u043D\u0438\u043D\u0434\u0437\u044F",
+    viking: "\u0432\u0438\u043A\u0438\u043D\u0433",
+    cowboy: "\u043A\u043E\u0432\u0431\u043E\u0439",
+    superhero: "\u0441\u0443\u043F\u0435\u0440\u0433\u0435\u0440\u043E\u0439",
+    robot: "\u0440\u043E\u0431\u043E\u0442",
+    firefighter: "\u043F\u043E\u0436\u0430\u0440\u043D\u044B\u0439",
+    fireman: "\u043F\u043E\u0436\u0430\u0440\u043D\u044B\u0439",
+    nurse: "\u043C\u0435\u0434\u0441\u0435\u0441\u0442\u0440\u0430",
+    "police officer": "\u043F\u043E\u043B\u0438\u0446\u0435\u0439\u0441\u043A\u0438\u0439",
+    policeman: "\u043F\u043E\u043B\u0438\u0446\u0435\u0439\u0441\u043A\u0438\u0439",
+    cop: "\u043F\u043E\u043B\u0438\u0446\u0435\u0439\u0441\u043A\u0438\u0439",
+    diver: "\u0432\u043E\u0434\u043E\u043B\u0430\u0437",
+    "mail carrier": "\u043F\u043E\u0447\u0442\u0430\u043B\u044C\u043E\u043D",
+    postman: "\u043F\u043E\u0447\u0442\u0430\u043B\u044C\u043E\u043D",
+    teacher: "\u0443\u0447\u0438\u0442\u0435\u043B\u044C",
+    "female teacher": "\u0443\u0447\u0438\u0442\u0435\u043B\u044C\u043D\u0438\u0446\u0430",
+    shopkeeper: "\u043F\u0440\u043E\u0434\u0430\u0432\u0435\u0446",
+    seller: "\u043F\u0440\u043E\u0434\u0430\u0432\u0435\u0446",
+    waiter: "\u043E\u0444\u0438\u0446\u0438\u0430\u043D\u0442",
+    waitress: "\u043E\u0444\u0438\u0446\u0438\u0430\u043D\u0442\u043A\u0430",
+    pilot: "\u043F\u0438\u043B\u043E\u0442",
+    "flight attendant": "\u0441\u0442\u044E\u0430\u0440\u0434\u0435\u0441\u0441\u0430",
+    sailor: "\u043C\u043E\u0440\u044F\u043A",
+    captain: "\u043A\u0430\u043F\u0438\u0442\u0430\u043D",
+    "taxi driver": "\u0442\u0430\u043A\u0441\u0438\u0441\u0442",
+    gardener: "\u0441\u0430\u0434\u043E\u0432\u043D\u0438\u043A",
+    plumber: "\u0441\u0430\u043D\u0442\u0435\u0445\u043D\u0438\u043A",
+    vet: "\u0432\u0435\u0442\u0435\u0440\u0438\u043D\u0430\u0440",
+    veterinarian: "\u0432\u0435\u0442\u0435\u0440\u0438\u043D\u0430\u0440",
+    judge: "\u0441\u0443\u0434\u044C\u044F",
+    librarian: "\u0431\u0438\u0431\u043B\u0438\u043E\u0442\u0435\u043A\u0430\u0440\u044C",
+    miner: "\u0448\u0430\u0445\u0442\u0451\u0440",
+    lumberjack: "\u043B\u0435\u0441\u043E\u0440\u0443\u0431",
+    fisherman: "\u0440\u044B\u0431\u0430\u043A",
+    photographer: "\u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444",
+    journalist: "\u0436\u0443\u0440\u043D\u0430\u043B\u0438\u0441\u0442",
+    reporter: "\u0436\u0443\u0440\u043D\u0430\u043B\u0438\u0441\u0442",
+    janitor: "\u0443\u0431\u043E\u0440\u0449\u0438\u043A",
+    cleaner: "\u0443\u0431\u043E\u0440\u0449\u0438\u043A",
+    guard: "\u043E\u0445\u0440\u0430\u043D\u043D\u0438\u043A",
+    "security guard": "\u043E\u0445\u0440\u0430\u043D\u043D\u0438\u043A",
+    detective: "\u0434\u0435\u0442\u0435\u043A\u0442\u0438\u0432",
+    mechanic: "\u043C\u0435\u0445\u0430\u043D\u0438\u043A",
+    programmer: "\u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u0438\u0441\u0442",
+    "pastry chef": "\u043A\u043E\u043D\u0434\u0438\u0442\u0435\u0440",
+    baker: "\u043A\u043E\u043D\u0434\u0438\u0442\u0435\u0440",
+    farmer: "\u0444\u0435\u0440\u043C\u0435\u0440",
+    beekeeper: "\u043F\u0447\u0435\u043B\u043E\u0432\u043E\u0434",
+    gnome: "\u0433\u043D\u043E\u043C",
+    dwarf: "\u0433\u043D\u043E\u043C",
+    king: "\u043A\u043E\u0440\u043E\u043B\u044C",
+    queen: "\u043A\u043E\u0440\u043E\u043B\u0435\u0432\u0430",
+    princess: "\u043F\u0440\u0438\u043D\u0446\u0435\u0441\u0441\u0430",
+    prince: "\u043F\u0440\u0438\u043D\u0446",
+    jester: "\u0448\u0443\u0442",
+    witch: "\u0432\u0435\u0434\u044C\u043C\u0430",
+    necromancer: "\u043D\u0435\u043A\u0440\u043E\u043C\u0430\u043D\u0442",
+    paladin: "\u043F\u0430\u043B\u0430\u0434\u0438\u043D",
+    barbarian: "\u0432\u0430\u0440\u0432\u0430\u0440",
+    druid: "\u0434\u0440\u0443\u0438\u0434",
+    monk: "\u043C\u043E\u043D\u0430\u0445",
+    alchemist: "\u0430\u043B\u0445\u0438\u043C\u0438\u043A",
+    "dark knight": "\u0440\u044B\u0446\u0430\u0440\u044C \u0442\u044C\u043C\u044B",
+    orc: "\u043E\u0440\u043A",
+    elf: "\u044D\u043B\u044C\u0444",
+    archer: "\u043B\u0443\u0447\u043D\u0438\u043A",
+    fairy: "\u0444\u0435\u044F",
+    angel: "\u0430\u043D\u0433\u0435\u043B",
+    imp: "\u0447\u0435\u0440\u0442\u0451\u043D\u043E\u043A",
+    devil: "\u0447\u0435\u0440\u0442\u0451\u043D\u043E\u043A",
+    archaeologist: "\u0430\u0440\u0445\u0435\u043E\u043B\u043E\u0433",
+    explorer: "\u0438\u0441\u0441\u043B\u0435\u0434\u043E\u0432\u0430\u0442\u0435\u043B\u044C",
+    hunter: "\u043E\u0445\u043E\u0442\u043D\u0438\u043A",
+    climber: "\u0430\u043B\u044C\u043F\u0438\u043D\u0438\u0441\u0442",
+    mountaineer: "\u0430\u043B\u044C\u043F\u0438\u043D\u0438\u0441\u0442",
+    hiker: "\u0442\u0443\u0440\u0438\u0441\u0442",
+    tourist: "\u0442\u0443\u0440\u0438\u0441\u0442",
+    alien: "\u043F\u0440\u0438\u0448\u0435\u043B\u0435\u0446",
+    cyborg: "\u043A\u0438\u0431\u043E\u0440\u0433",
+    "space marine": "\u043A\u043E\u0441\u043C\u043E\u0434\u0435\u0441\u0430\u043D\u0442\u043D\u0438\u043A",
+    "starship pilot": "\u043F\u0438\u043B\u043E\u0442 \u0437\u0432\u0435\u0437\u0434\u043E\u043B\u0451\u0442\u0430",
+    "space pilot": "\u043F\u0438\u043B\u043E\u0442 \u0437\u0432\u0435\u0437\u0434\u043E\u043B\u0451\u0442\u0430",
+    android: "\u0430\u043D\u0434\u0440\u043E\u0438\u0434",
+    vampire: "\u0432\u0430\u043C\u043F\u0438\u0440",
+    mummy: "\u043C\u0443\u043C\u0438\u044F",
+    skeleton: "\u0441\u043A\u0435\u043B\u0435\u0442",
+    werewolf: "\u043E\u0431\u043E\u0440\u043E\u0442\u0435\u043D\u044C",
+    ghost: "\u043F\u0440\u0438\u0437\u0440\u0430\u043A",
+    "pumpkin head": "\u0442\u044B\u043A\u0432\u043E\u0433\u043E\u043B\u043E\u0432\u044B\u0439",
+    "football player": "\u0444\u0443\u0442\u0431\u043E\u043B\u0438\u0441\u0442",
+    "soccer player": "\u0444\u0443\u0442\u0431\u043E\u043B\u0438\u0441\u0442",
+    "basketball player": "\u0431\u0430\u0441\u043A\u0435\u0442\u0431\u043E\u043B\u0438\u0441\u0442",
+    boxer: "\u0431\u043E\u043A\u0441\u0451\u0440",
+    "tennis player": "\u0442\u0435\u043D\u043D\u0438\u0441\u0438\u0441\u0442",
+    "female tennis player": "\u0442\u0435\u043D\u043D\u0438\u0441\u0438\u0441\u0442\u043A\u0430",
+    skier: "\u043B\u044B\u0436\u043D\u0438\u043A",
+    runner: "\u0431\u0435\u0433\u0443\u043D",
+    "hockey player": "\u0445\u043E\u043A\u043A\u0435\u0438\u0441\u0442",
+    cyclist: "\u0432\u0435\u043B\u043E\u0441\u0438\u043F\u0435\u0434\u0438\u0441\u0442",
+    coach: "\u0442\u0440\u0435\u043D\u0435\u0440",
+    grandpa: "\u0434\u0435\u0434\u0443\u0448\u043A\u0430",
+    grandfather: "\u0434\u0435\u0434\u0443\u0448\u043A\u0430",
+    "old man": "\u0434\u0435\u0434\u0443\u0448\u043A\u0430",
+    grandma: "\u0431\u0430\u0431\u0443\u0448\u043A\u0430",
+    grandmother: "\u0431\u0430\u0431\u0443\u0448\u043A\u0430",
+    "old woman": "\u0431\u0430\u0431\u0443\u0448\u043A\u0430",
+    schoolboy: "\u0448\u043A\u043E\u043B\u044C\u043D\u0438\u043A",
+    boy: "\u0448\u043A\u043E\u043B\u044C\u043D\u0438\u043A",
+    kid: "\u0448\u043A\u043E\u043B\u044C\u043D\u0438\u043A",
+    child: "\u0448\u043A\u043E\u043B\u044C\u043D\u0438\u043A",
+    schoolgirl: "\u0448\u043A\u043E\u043B\u044C\u043D\u0438\u0446\u0430",
+    girl: "\u0448\u043A\u043E\u043B\u044C\u043D\u0438\u0446\u0430",
+    toddler: "\u043C\u0430\u043B\u044B\u0448",
+    baby: "\u043C\u0430\u043B\u044B\u0448",
+    musician: "\u043C\u0443\u0437\u044B\u043A\u0430\u043D\u0442",
+    artist: "\u0445\u0443\u0434\u043E\u0436\u043D\u0438\u043A",
+    painter: "\u0445\u0443\u0434\u043E\u0436\u043D\u0438\u043A",
+    dj: "\u0434\u0438\u0434\u0436\u0435\u0439",
+    blogger: "\u0431\u043B\u043E\u0433\u0435\u0440",
+    singer: "\u043F\u0435\u0432\u0438\u0446\u0430",
+    ballerina: "\u0431\u0430\u043B\u0435\u0440\u0438\u043D\u0430",
+    dancer: "\u0431\u0430\u043B\u0435\u0440\u0438\u043D\u0430",
+    bride: "\u043D\u0435\u0432\u0435\u0441\u0442\u0430",
+    cowgirl: "\u043A\u043E\u0432\u0431\u043E\u0439\u0448\u0430",
+    samurai: "\u0441\u0430\u043C\u0443\u0440\u0430\u0439",
+    legionary: "\u043B\u0435\u0433\u0438\u043E\u043D\u0435\u0440",
+    "roman soldier": "\u043B\u0435\u0433\u0438\u043E\u043D\u0435\u0440",
+    pharaoh: "\u0444\u0430\u0440\u0430\u043E\u043D"
+  };
+  for (const [e, r] of Object.entries(NAMES)) if (!ALIASES[e]) ALIASES[e] = r;
+  var PLAIN = /* @__PURE__ */ new Set(["person", "man", "human", "walking man", "base", "none", ""]);
+  var FIGURE_NAMES = ["person", ...Object.keys(NAMES).filter((e) => COSTUMES[NAMES[e]])];
+  function outfitOf(name) {
+    if (name == null) return null;
+    const n = String(name).trim().toLowerCase();
+    if (PLAIN.has(n)) return null;
+    const r = ALIASES[n] ?? ALIASES[name] ?? name;
+    if (!COSTUMES[r]) throw new Error(`No figure "${name}". Known: ${FIGURE_NAMES.join(", ")}`);
+    return r;
+  }
+  var JOINT = {
+    root: "Root",
+    hips: "Body",
+    torso: "Torso",
+    head: "Head",
+    armR: "ArmRight",
+    armL: "ArmLeft",
+    forearmR: "ForearmRight",
+    forearmL: "ForearmLeft",
+    legR: "LegRight",
+    legL: "LegLeft",
+    shinR: "ShinRight",
+    shinL: "ShinLeft",
+    coatR: "CoatRight",
+    coatL: "CoatLeft",
+    skirtR: "SkirtRight",
+    skirtL: "SkirtLeft"
+  };
+  var H0 = 0;
+  function baseHeight() {
+    if (!H0) {
+      const g2 = bake(null, "\u0443\u043B\u044B\u0431\u043A\u0430");
+      g2.body.computeBoundingBox();
+      H0 = g2.body.boundingBox.max.y;
+    }
+    return H0;
+  }
+  var GRIP = [358, 866, 1378];
+  function handSocket(bone, left) {
+    const s = new iwsdk_exports.Object3D();
+    s.name = left ? "HandLeft" : "HandRight";
+    const g2 = left ? [2 * AX - GRIP[0], GRIP[1], GRIP[2]] : GRIP, elbow = BONES[left ? "forearmL" : "forearmR"].p;
+    s.position.copy(v3(g2)).sub(v3(elbow));
+    const z = v3(elbow).sub(v3(g2)).normalize(), y = new iwsdk_exports.Vector3(0, 0, 1), x = new iwsdk_exports.Vector3().crossVectors(y, z).normalize();
+    y.crossVectors(z, x);
+    s.quaternion.setFromRotationMatrix(new iwsdk_exports.Matrix4().makeBasis(x, y, z));
+    s.scale.setScalar(baseHeight() / 1.7);
+    bone.add(s);
+    return s;
+  }
+  function figure(name = "person", { height = 1, face: face2, colors, material: material2 } = {}) {
+    const outfit = outfitOf(name);
+    const inner = makeFigure({ outfit, face: tr(face2), colors: trObj(colors) });
+    const B = inner.userData.bones, joints = {};
+    for (const n of BONE_NAMES) {
+      B[n].name = JOINT[n] ?? n;
+      joints[JOINT[n] ?? n] = B[n];
+    }
+    joints.HandRight = handSocket(B.forearmR, false);
+    joints.HandLeft = handSocket(B.forearmL, true);
+    if (material2) inner.traverse((o) => {
+      if (o.isSkinnedMesh && o.material === MAT) o.material = material2;
+    });
+    const root = new iwsdk_exports.Group();
+    root.name = "Figure";
+    root.add(inner);
+    root.scale.setScalar(height / baseHeight());
+    root.userData = { joints, bones: B, outfit, stride: inner.userData.stride, walk: inner.userData.walk };
+    return root;
+  }
+  function animate(fig, anim = "idle", time = 0) {
+    const B = fig.userData.bones, u = fig.userData;
+    let a = tr(anim);
+    if (a === "\u0438\u0434\u0451\u0442" && u.walk && ANIMS[u.walk]) a = u.walk;
+    if (!ANIMS[a]) throw new Error(`No animation "${anim}". Known: idle, walk, run, sit, hold, wave, jump, shamble, aim, strike`);
+    resetPose(B);
+    ANIMS[a](time, B, u.stride ?? 0.55);
+    follow(B);
+    clampJoints(B);
+  }
+  function lookAt(fig, point) {
+    lookAtPoint(fig.children[0], fig.userData.bones, point);
+    clampJoints(fig.userData.bones);
+  }
+  function defineFigure(name, def) {
+    const d = { ...def, face: tr(def.face), walk: tr(def.walk) };
+    defineCostume(name, d);
+    if (!FIGURE_NAMES.includes(name)) FIGURE_NAMES.push(name);
+  }
+  var verbs = {
+    shirt: en(shirt),
+    pants: en(pants),
+    boots: en(boots),
+    skin: en(skin),
+    belt: en(beltColor),
+    coat: en(coatV),
+    vest: en(vest),
+    skirt: en(skirt),
+    dress: en(dress),
+    sleeves: en(sleeves),
+    gloves: en(gloves),
+    apron: en(apron),
+    scarf: en(scarf),
+    pads: en(pads),
+    kneepads: en(kneepads),
+    stripes: en(stripes),
+    hat: en(hat),
+    helmet: en((o = {}) => helmet({ ...o, brim: o.brim === "\u0441\u043F\u0438\u043D\u0430" ? "\u0441\u0437\u0430\u0434\u0438" : o.brim })),
+    hair: en(hair),
+    lashes,
+    beard: en(beard),
+    mustache: en(mustache),
+    ears: en(ears),
+    mask: en(mask),
+    glasses: en(glassesV),
+    badge: en(badge),
+    item: en(item),
+    face: en(face),
+    walk: en(walk)
+  };
+
+  // src/host/figures.ts
+  var FIGURE_NAMES2 = FIGURE_NAMES;
+  function figure2(name = "person", options = {}) {
+    return figure(name, options);
+  }
+  function animate2(fig, anim = "idle", time = 0) {
+    animate(fig, anim, time);
+  }
+  function lookAt2(fig, point) {
+    lookAt(fig, point);
+  }
+  function defineFigure2(name, def) {
+    defineFigure(name, def);
+  }
+  var verbs2 = verbs;
 
   // src/host/place.ts
   var place_exports = {};
@@ -44216,49 +48609,6 @@ void main() {
     return void 0;
   }
   var playerHead = () => camera ? camera.getWorldPosition(new Vector3()) : head.clone();
-
-  // src/host/score.ts
-  var score_exports = {};
-  __export(score_exports, {
-    hideScore: () => hideScore,
-    scoreHeight: () => scoreHeight,
-    setScoreAnchor: () => setScoreAnchor,
-    showScore: () => showScore,
-    takeScore: () => takeScore
-  });
-  var shown;
-  var at;
-  var changed = false;
-  function setScoreAnchor(point) {
-    at = point?.clone();
-    changed = true;
-  }
-  function showScore(world3, values) {
-    if (!at) {
-      const spot = inFrontOfPlayer(world3, { distance: 1.3, below: -0.35 });
-      at = spot.point;
-    }
-    shown = { ...values };
-    changed = true;
-  }
-  function hideScore() {
-    if (!shown) return;
-    shown = void 0;
-    changed = true;
-  }
-  function scoreHeight() {
-    return shown ? 0.16 : 0;
-  }
-  whenGameStops(() => {
-    hideScore();
-    at = void 0;
-  });
-  function takeScore() {
-    if (!changed) return void 0;
-    changed = false;
-    if (!shown || !at) return null;
-    return { values: Object.entries(shown).slice(0, 4).map(([k, v]) => [k, String(v)]), at: [at.x, at.y, at.z] };
-  }
 
   // src/host/sfx.ts
   var sfx_exports = {};
@@ -45521,7 +49871,7 @@ void main() {
     asteroid: () => asteroid,
     astronaut: () => astronaut,
     axe: () => axe,
-    band: () => band,
+    band: () => band2,
     bands: () => bands,
     basketballHoop: () => basketballHoop,
     battlements: () => battlements,
@@ -45581,7 +49931,7 @@ void main() {
     escapePod: () => escapePod,
     evenFaces: () => evenFaces,
     exhaust: () => exhaust,
-    eyes: () => eyes,
+    eyes: () => eyes2,
     fighter: () => fighter,
     fire: () => fire,
     fishingRod: () => fishingRod,
@@ -45597,7 +49947,7 @@ void main() {
     hammer: () => hammer,
     helicopter: () => helicopter,
     house: () => house,
-    hull: () => hull,
+    hull: () => hull2,
     island: () => island,
     jigsaw: () => jigsaw,
     jitter: () => jitter,
@@ -45610,7 +49960,7 @@ void main() {
     marketStall: () => marketStall,
     merge: () => merge,
     mirrored: () => mirrored,
-    mix: () => mix,
+    mix: () => mix2,
     moon: () => moon,
     mothership: () => mothership,
     motorcycle: () => motorcycle,
@@ -45636,7 +49986,7 @@ void main() {
     pyramidRoof: () => pyramidRoof,
     rake: () => rake,
     ribbon: () => ribbon,
-    ring: () => ring,
+    ring: () => ring2,
     ringedPlanet: () => ringedPlanet,
     rock: () => rock,
     rocket: () => rocket,
@@ -45687,156 +50037,6 @@ void main() {
     wheel: () => wheel,
     windmill: () => windmill
   });
-
-  // node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
-  function mergeGeometries(geometries, useGroups = false) {
-    const isIndexed = geometries[0].index !== null;
-    const attributesUsed = new Set(Object.keys(geometries[0].attributes));
-    const morphAttributesUsed = new Set(Object.keys(geometries[0].morphAttributes));
-    const attributes = {};
-    const morphAttributes = {};
-    const morphTargetsRelative = geometries[0].morphTargetsRelative;
-    const mergedGeometry = new BufferGeometry();
-    let offset = 0;
-    for (let i = 0; i < geometries.length; ++i) {
-      const geometry = geometries[i];
-      let attributesCount = 0;
-      if (isIndexed !== (geometry.index !== null)) {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them.");
-        return null;
-      }
-      for (const name in geometry.attributes) {
-        if (!attributesUsed.has(name)) {
-          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + '. All geometries must have compatible attributes; make sure "' + name + '" attribute exists among all geometries, or in none of them.');
-          return null;
-        }
-        if (attributes[name] === void 0) attributes[name] = [];
-        attributes[name].push(geometry.attributes[name]);
-        attributesCount++;
-      }
-      if (attributesCount !== attributesUsed.size) {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". Make sure all geometries have the same number of attributes.");
-        return null;
-      }
-      if (morphTargetsRelative !== geometry.morphTargetsRelative) {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". .morphTargetsRelative must be consistent throughout all geometries.");
-        return null;
-      }
-      for (const name in geometry.morphAttributes) {
-        if (!morphAttributesUsed.has(name)) {
-          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ".  .morphAttributes must be consistent throughout all geometries.");
-          return null;
-        }
-        if (morphAttributes[name] === void 0) morphAttributes[name] = [];
-        morphAttributes[name].push(geometry.morphAttributes[name]);
-      }
-      if (useGroups) {
-        let count;
-        if (isIndexed) {
-          count = geometry.index.count;
-        } else if (geometry.attributes.position !== void 0) {
-          count = geometry.attributes.position.count;
-        } else {
-          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + i + ". The geometry must have either an index or a position attribute");
-          return null;
-        }
-        mergedGeometry.addGroup(offset, count, i);
-        offset += count;
-      }
-    }
-    if (isIndexed) {
-      let indexOffset = 0;
-      const mergedIndex = [];
-      for (let i = 0; i < geometries.length; ++i) {
-        const index = geometries[i].index;
-        for (let j = 0; j < index.count; ++j) {
-          mergedIndex.push(index.getX(j) + indexOffset);
-        }
-        indexOffset += geometries[i].attributes.position.count;
-      }
-      mergedGeometry.setIndex(mergedIndex);
-    }
-    for (const name in attributes) {
-      const mergedAttribute = mergeAttributes(attributes[name]);
-      if (!mergedAttribute) {
-        console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " attribute.");
-        return null;
-      }
-      mergedGeometry.setAttribute(name, mergedAttribute);
-    }
-    for (const name in morphAttributes) {
-      const numMorphTargets = morphAttributes[name][0].length;
-      if (numMorphTargets === 0) continue;
-      mergedGeometry.morphAttributes = mergedGeometry.morphAttributes || {};
-      mergedGeometry.morphAttributes[name] = [];
-      for (let i = 0; i < numMorphTargets; ++i) {
-        const morphAttributesToMerge = [];
-        for (let j = 0; j < morphAttributes[name].length; ++j) {
-          morphAttributesToMerge.push(morphAttributes[name][j][i]);
-        }
-        const mergedMorphAttribute = mergeAttributes(morphAttributesToMerge);
-        if (!mergedMorphAttribute) {
-          console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + name + " morphAttribute.");
-          return null;
-        }
-        mergedGeometry.morphAttributes[name].push(mergedMorphAttribute);
-      }
-    }
-    return mergedGeometry;
-  }
-  function mergeAttributes(attributes) {
-    let TypedArray;
-    let itemSize;
-    let normalized;
-    let gpuType = -1;
-    let arrayLength = 0;
-    for (let i = 0; i < attributes.length; ++i) {
-      const attribute = attributes[i];
-      if (TypedArray === void 0) TypedArray = attribute.array.constructor;
-      if (TypedArray !== attribute.array.constructor) {
-        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes.");
-        return null;
-      }
-      if (itemSize === void 0) itemSize = attribute.itemSize;
-      if (itemSize !== attribute.itemSize) {
-        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes.");
-        return null;
-      }
-      if (normalized === void 0) normalized = attribute.normalized;
-      if (normalized !== attribute.normalized) {
-        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes.");
-        return null;
-      }
-      if (gpuType === -1) gpuType = attribute.gpuType;
-      if (gpuType !== attribute.gpuType) {
-        console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes.");
-        return null;
-      }
-      arrayLength += attribute.count * itemSize;
-    }
-    const array = new TypedArray(arrayLength);
-    const result = new BufferAttribute(array, itemSize, normalized);
-    let offset = 0;
-    for (let i = 0; i < attributes.length; ++i) {
-      const attribute = attributes[i];
-      if (attribute.isInterleavedBufferAttribute) {
-        const tupleOffset = offset / itemSize;
-        for (let j = 0, l = attribute.count; j < l; j++) {
-          for (let c = 0; c < itemSize; c++) {
-            const value = attribute.getComponent(j, c);
-            result.setComponent(j + tupleOffset, c, value);
-          }
-        }
-      } else {
-        array.set(attribute.array, offset);
-      }
-      offset += attribute.count * itemSize;
-    }
-    if (gpuType !== void 0) {
-      result.gpuType = gpuType;
-    }
-    return result;
-  }
 
   // src/punto/splash/models/kit.ts
   var rng = (seed) => () => ((seed = seed * 16807 % 2147483647) - 1) / 2147483646;
@@ -45897,11 +50097,11 @@ void main() {
   }
   function ringLoft(edge, rings, end, seed, endUp, R, rising = false) {
     const r = rng(seed), n = edge.length;
-    const pts = rings.map((ring2) => edge.map(({ a, k }) => {
-      const s = R * k * ring2.s * (1 + (r() - 0.5) * ring2.wobble);
-      return new Vector3(Math.cos(a) * s + (ring2.dx ?? 0), ring2.y + (r() - 0.5) * ring2.wobble * 0.3, -Math.sin(a) * s + (ring2.dz ?? 0));
+    const pts = rings.map((ring3) => edge.map(({ a, k }) => {
+      const s = R * k * ring3.s * (1 + (r() - 0.5) * ring3.wobble);
+      return new Vector3(Math.cos(a) * s + (ring3.dx ?? 0), ring3.y + (r() - 0.5) * ring3.wobble * 0.3, -Math.sin(a) * s + (ring3.dz ?? 0));
     }));
-    const tri = [], push = (...v) => v.forEach((p) => tri.push(p.x, p.y, p.z));
+    const tri2 = [], push = (...v) => v.forEach((p) => tri2.push(p.x, p.y, p.z));
     for (let k = 0; k < pts.length - 1; k++) for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, a = pts[k][i], b = pts[k][j], c = pts[k + 1][i], d = pts[k + 1][j];
       if (rising) {
@@ -45918,7 +50118,7 @@ void main() {
       endUp ? push(end, last[i], last[j]) : push(end, last[j], last[i]);
     }
     const geo = new BufferGeometry();
-    geo.setAttribute("position", new Float32BufferAttribute(tri, 3));
+    geo.setAttribute("position", new Float32BufferAttribute(tri2, 3));
     geo.computeVertexNormals();
     return geo;
   }
@@ -45933,7 +50133,7 @@ void main() {
     geo.translate(0, 0, -(d - 2 * r) / 2);
     return geo;
   }
-  var mix = (a, b, t) => new Color(a).lerp(new Color(b), Math.min(1, Math.max(0, t))).getHex();
+  var mix2 = (a, b, t) => new Color(a).lerp(new Color(b), Math.min(1, Math.max(0, t))).getHex();
   function edgeGlow(geo, color = 8384511, opacity = 0.6, angle = 20) {
     const l = new LineSegments(new EdgesGeometry(geo, angle), new LineBasicMaterial({ color, transparent: true, opacity, blending: AdditiveBlending, depthWrite: false, toneMapped: false }));
     l.name = "EdgeGlow";
@@ -45977,12 +50177,12 @@ void main() {
     shade: 2758712
   };
   var topSide = (top, side, bottom = side) => (_c3, n) => n.y > 0.5 ? top : n.y < -0.5 ? bottom : side;
-  var lit = (color, dark = 0.2) => topSide(color, mix(color, PALETTE.shade, dark), mix(color, PALETTE.shade, dark * 1.75));
+  var lit = (color, dark = 0.2) => topSide(color, mix2(color, PALETTE.shade, dark), mix2(color, PALETTE.shade, dark * 1.75));
   var evenFaces = (color, vary = 0.06, seed = 1) => (c, n) => {
     const base = typeof color === "number" ? color : color(c, n);
     const h = Math.sin(Math.round(n.x * 20) * 12.9898 + Math.round(n.y * 20) * 78.233 + Math.round(n.z * 20) * 37.719 + seed * 4.1) * 43758.5453;
     const t = (h - Math.floor(h) - 0.5) * vary * 2;
-    return t > 0 ? mix(base, 16777215, t) : mix(base, PALETTE.shade, -t);
+    return t > 0 ? mix2(base, 16777215, t) : mix2(base, PALETTE.shade, -t);
   };
   function bands(colors, from, to, options = {}) {
     const r = rng((options.seed ?? 1) * 7919 + 101), p = [r(), r(), r()].map((x) => x * Math.PI * 2), wave = options.wave ?? 0.07;
@@ -45991,7 +50191,7 @@ void main() {
       return colors[Math.min(colors.length - 1, Math.max(0, Math.floor(t * colors.length)))];
     };
   }
-  function ring(inner, outer, thickness, sides = 18) {
+  function ring2(inner, outer, thickness, sides = 18) {
     const t = thickness / 2, profile = [[inner, -t], [outer, -t], [outer, t], [inner, t], [inner, -t]];
     return new LatheGeometry(profile.map(([x, y]) => new Vector2(x, y)), sides);
   }
@@ -46082,7 +50282,7 @@ void main() {
         const pick = typeof color === "number" ? () => color : color;
         return (c, nn) => {
           const t = place(c), base = pick(c, nn);
-          return t < 0.8 ? mix(base, PALETTE.shade, 0.7) : t < 1 ? mix(base, PALETTE.shade, 0.4) : t < 1.2 ? mix(base, 16777215, 0.12) : base;
+          return t < 0.8 ? mix2(base, PALETTE.shade, 0.7) : t < 1 ? mix2(base, PALETTE.shade, 0.4) : t < 1.2 ? mix2(base, 16777215, 0.12) : base;
         };
       }
     };
@@ -46108,7 +50308,7 @@ void main() {
   var flat = (geo) => geo.rotateX(-Math.PI / 2);
   var upright = (geo) => geo.rotateY(-Math.PI / 2);
   var mirrored = (points) => points.map(([x, y]) => [-x, y]).reverse();
-  function hull(sections, options = {}) {
+  function hull2(sections, options = {}) {
     const k = options.shoulder ?? 0.6, rings = sections.map(([z, w, top, bottom]) => [
       new Vector3(-w * k, top, z),
       new Vector3(w * k, top, z),
@@ -46117,20 +50317,20 @@ void main() {
       new Vector3(-w * k, -bottom, z),
       new Vector3(-w, 0, z)
     ]);
-    const v = [], tri = (a, b, c) => v.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+    const v = [], tri2 = (a, b, c) => v.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
     for (let i = 0; i + 1 < rings.length; i++) {
       const a = rings[i], b = rings[i + 1];
       for (let j = 0; j < 6; j++) {
         const j2 = (j + 1) % 6;
-        tri(a[j], a[j2], b[j2]);
-        tri(a[j], b[j2], b[j]);
+        tri2(a[j], a[j2], b[j2]);
+        tri2(a[j], b[j2], b[j]);
       }
     }
     const cap = (r, flip) => {
       const m = new Vector3();
       r.forEach((p) => m.add(p));
       m.divideScalar(6);
-      for (let j = 0; j < 6; j++) flip ? tri(m, r[(j + 1) % 6], r[j]) : tri(m, r[j], r[(j + 1) % 6]);
+      for (let j = 0; j < 6; j++) flip ? tri2(m, r[(j + 1) % 6], r[j]) : tri2(m, r[j], r[(j + 1) % 6]);
     };
     cap(rings[0], true);
     cap(rings[rings.length - 1], false);
@@ -46140,7 +50340,7 @@ void main() {
     return ensureOutward(geo);
   }
   function ensureOutward(geo) {
-    const pos = geo.getAttribute("position"), a = new Vector3(), b = new Vector3(), c = new Vector3(), n = new Vector3(), mid = new Vector3();
+    const pos = geo.getAttribute("position"), a = new Vector3(), b = new Vector3(), c = new Vector3(), n = new Vector3(), mid2 = new Vector3();
     geo.computeBoundingBox();
     const centre = geo.boundingBox.getCenter(new Vector3());
     for (let i = 0; i < pos.count; i += 3) {
@@ -46148,10 +50348,10 @@ void main() {
       b.fromBufferAttribute(pos, i + 1);
       c.fromBufferAttribute(pos, i + 2);
       n.copy(b).sub(a).cross(c.clone().sub(a));
-      mid.copy(a).add(b).add(c).divideScalar(3).sub(centre);
-      mid.x *= 3;
-      mid.y *= 3;
-      if (n.dot(mid) < 0) {
+      mid2.copy(a).add(b).add(c).divideScalar(3).sub(centre);
+      mid2.x *= 3;
+      mid2.y *= 3;
+      if (n.dot(mid2) < 0) {
         pos.setXYZ(i + 1, c.x, c.y, c.z);
         pos.setXYZ(i + 2, b.x, b.y, b.z);
       }
@@ -46164,17 +50364,17 @@ void main() {
   }
   function chamferedBox(w, h, d, r) {
     const X = w / 2, Y = h / 2, Z = d / 2, k = Math.min(r, X * 0.99, Y * 0.99, Z * 0.99), v = [];
-    const pz2 = (sx, sy, sz) => new Vector3(sx * (X - k), sy * (Y - k), sz * Z);
-    const py2 = (sx, sy, sz) => new Vector3(sx * (X - k), sy * Y, sz * (Z - k));
-    const px2 = (sx, sy, sz) => new Vector3(sx * X, sy * (Y - k), sz * (Z - k));
-    const tri = (a, b, c) => {
+    const pz2 = (sx, sy, sz2) => new Vector3(sx * (X - k), sy * (Y - k), sz2 * Z);
+    const py2 = (sx, sy, sz2) => new Vector3(sx * (X - k), sy * Y, sz2 * (Z - k));
+    const px2 = (sx, sy, sz2) => new Vector3(sx * X, sy * (Y - k), sz2 * (Z - k));
+    const tri2 = (a, b, c) => {
       const n = b.clone().sub(a).cross(c.clone().sub(a)), m = a.clone().add(b).add(c);
       if (n.dot(m) < 0) [b, c] = [c, b];
       v.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
     };
     const quad = (a, b, c, e) => {
-      tri(a, b, c);
-      tri(a, c, e);
+      tri2(a, b, c);
+      tri2(a, c, e);
     };
     for (const s of [-1, 1]) {
       quad(pz2(-1, -1, s), pz2(1, -1, s), pz2(1, 1, s), pz2(-1, 1, s));
@@ -46184,7 +50384,7 @@ void main() {
         quad(pz2(-1, s, t), pz2(1, s, t), py2(1, s, t), py2(-1, s, t));
         quad(pz2(s, -1, t), pz2(s, 1, t), px2(s, 1, t), px2(s, -1, t));
         quad(py2(s, t, -1), py2(s, t, 1), px2(s, t, 1), px2(s, t, -1));
-        for (const u of [-1, 1]) tri(px2(s, t, u), py2(s, t, u), pz2(s, t, u));
+        for (const u of [-1, 1]) tri2(px2(s, t, u), py2(s, t, u), pz2(s, t, u));
       }
     }
     const geo = new BufferGeometry();
@@ -46206,14 +50406,14 @@ void main() {
       const s = k / n, x = length * s, y = rise * Math.sin(Math.PI * s * 0.8) - droop * s * s, w = width / 2 * Math.sin(Math.PI * Math.min(1, s * 1.05 + 0.05)) * (s < 1 ? 1 : 0);
       return [new Vector3(x, y - fold * (w / (width / 2)), -w), new Vector3(x, y + fold * 0.3, 0), new Vector3(x, y - fold * (w / (width / 2)), w)];
     };
-    const v = [], tri = (a, b, c) => v.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+    const v = [], tri2 = (a, b, c) => v.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
     for (let k = 0; k < n; k++) {
       const a = station(k), b = station(k + 1);
       for (const j of [0, 1]) {
-        tri(a[j], b[j + 1], a[j + 1]);
-        tri(a[j], b[j], b[j + 1]);
-        tri(a[j], a[j + 1], b[j + 1]);
-        tri(a[j], b[j + 1], b[j]);
+        tri2(a[j], b[j + 1], a[j + 1]);
+        tri2(a[j], b[j], b[j + 1]);
+        tri2(a[j], a[j + 1], b[j + 1]);
+        tri2(a[j], b[j + 1], b[j]);
       }
     }
     const geo = new BufferGeometry();
@@ -46231,17 +50431,17 @@ void main() {
       for (let k = m; k >= 0; k--) row.push(p.clone().addScaledVector(side, (k / m - 0.5) * width).addScaledVector(normal, -thickness / 2));
       rows.push(row);
     });
-    const v = [], tri = (a, b, c) => v.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z), n = rows[0].length;
+    const v = [], tri2 = (a, b, c) => v.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z), n = rows[0].length;
     for (let i = 0; i + 1 < rows.length; i++) for (let k = 0; k < n; k++) {
       const a = rows[i][k], b = rows[i][(k + 1) % n], c = rows[i + 1][(k + 1) % n], d = rows[i + 1][k];
-      tri(a, c, b);
-      tri(a, d, c);
+      tri2(a, c, b);
+      tri2(a, d, c);
     }
     for (const [row, flip] of [[rows[0], false], [rows[rows.length - 1], true]]) {
-      const mid = new Vector3();
-      row.forEach((p) => mid.add(p));
-      mid.divideScalar(n);
-      for (let k = 0; k < n; k++) flip ? tri(mid, row[k], row[(k + 1) % n]) : tri(mid, row[(k + 1) % n], row[k]);
+      const mid2 = new Vector3();
+      row.forEach((p) => mid2.add(p));
+      mid2.divideScalar(n);
+      for (let k = 0; k < n; k++) flip ? tri2(mid2, row[k], row[(k + 1) % n]) : tri2(mid2, row[(k + 1) % n], row[k]);
     }
     const geo = new BufferGeometry();
     geo.setAttribute("position", new Float32BufferAttribute(v, 3));
@@ -46276,7 +50476,7 @@ void main() {
   function byHeight(stops) {
     return (c) => {
       if (c.y <= stops[0][0]) return stops[0][1];
-      for (let i = 1; i < stops.length; i++) if (c.y <= stops[i][0]) return mix(stops[i - 1][1], stops[i][1], (c.y - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]));
+      for (let i = 1; i < stops.length; i++) if (c.y <= stops[i][0]) return mix2(stops[i - 1][1], stops[i][1], (c.y - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]));
       return stops[stops.length - 1][1];
     };
   }
@@ -46288,7 +50488,7 @@ void main() {
     if (finish.shade) {
       shaped.computeBoundingBox();
       const lo = shaped.boundingBox.min.y, h = Math.max(1e-6, shaped.boundingBox.max.y - lo), k = finish.shade;
-      shadedPick = (c, n) => mix(pick(c, n), PALETTE.shade, k * (1 - (c.y - lo) / h));
+      shadedPick = (c, n) => mix2(pick(c, n), PALETTE.shade, k * (1 - (c.y - lo) / h));
     }
     const mesh = new Mesh(paint(shaped, shadedPick, finish.vary ?? 0.08, seed), material(finish));
     mesh.castShadow = true;
@@ -46359,7 +50559,7 @@ void main() {
       const t = i / tiers, s = 1 - t * 0.55, h = height * 0.85 / tiers * 1.5;
       const cone = jitter(new ConeGeometry(w * s, h, 7, 1), w * 0.06, seed + i);
       cone.translate(0, height * 0.16 + t * height * 0.62 + h / 2, 0);
-      g2.add(toy(cone, (_c3, n) => n.y > 0.55 ? mix(color, PALETTE.grassLight, 0.35) : n.y < -0.3 ? mix(color, 0, 0.3) : color, { seed: seed + i * 3 }));
+      g2.add(toy(cone, (_c3, n) => n.y > 0.55 ? mix2(color, PALETTE.grassLight, 0.35) : n.y < -0.3 ? mix2(color, 0, 0.3) : color, { seed: seed + i * 3 }));
     }
     return named(merge(g2), "Pine");
   }
@@ -46373,7 +50573,7 @@ void main() {
     for (let i = 0; i < 5; i++) {
       const s = size * (0.18 + r() * 0.12), b = blob(s, seed + i, 1, 0.12, 0.75);
       b.translate((i / 4 - 0.5) * size * 0.75, (r() - 0.3) * s * 0.6, (r() - 0.5) * s * 0.6);
-      g2.add(toy(b, (_c3, n) => n.y > 0 ? options.color ?? PALETTE.white : mix(options.color ?? PALETTE.white, 10466248, 0.35), { seed: seed + i, vary: 0.04 }));
+      g2.add(toy(b, (_c3, n) => n.y > 0 ? options.color ?? PALETTE.white : mix2(options.color ?? PALETTE.white, 10466248, 0.35), { seed: seed + i, vary: 0.04 }));
     }
     return named(merge(g2), "Cloud");
   }
@@ -46387,7 +50587,7 @@ void main() {
       { s: 1.05, y: -0.07 * k, wobble: 0.04 },
       { s: 0.98, y: -0.13 * k, wobble: 0 }
     ], new Vector3(0, 0.06 * k, 0), seed + 4, true, R);
-    g2.add(toy(cap, (c, n) => n.y > 0.5 ? c.x > 0.2 * k ? PALETTE.grassLight : grass : mix(grass, PALETTE.dirt, 0.2), { seed: seed + 1, vary: 0.12 }));
+    g2.add(toy(cap, (c, n) => n.y > 0.5 ? c.x > 0.2 * k ? PALETTE.grassLight : grass : mix2(grass, PALETTE.dirt, 0.2), { seed: seed + 1, vary: 0.12 }));
     const earth = ringLoft(edge, [
       { s: 0.98, y: -0.13 * k, wobble: 0 },
       { s: 0.95, y: -0.27 * k, wobble: 0.06 },
@@ -46411,7 +50611,7 @@ void main() {
   }
   var named = (o, name) => (o.name = name, o);
   var wrap = (g2) => new Group().add(g2);
-  function eyes(spacing, size, options = {}) {
+  function eyes2(spacing, size, options = {}) {
     const g2 = new Group(), r = size / 2;
     for (const s of [-1, 1]) {
       if (options.whites) {
@@ -46436,7 +50636,7 @@ void main() {
     const shape = new LatheGeometry(profile.map(([x, y]) => new Vector2(x, y)), 14);
     g2.add(toy(shape, tyre, { vary: 0.1 }));
     g2.add(toy(new CylinderGeometry(r * 0.6, r * 0.6, w * 0.82, 10), hub, { vary: 0.06 }));
-    g2.add(toy(new CylinderGeometry(r * 0.22, r * 0.26, w * 0.98, 8), mix(hub, 0, 0.25), { vary: 0.04 }));
+    g2.add(toy(new CylinderGeometry(r * 0.22, r * 0.26, w * 0.98, 8), mix2(hub, 0, 0.25), { vary: 0.04 }));
     const m = merge(g2);
     m.geometry.rotateZ(Math.PI / 2);
     return named(m, "Wheel");
@@ -46446,10 +50646,10 @@ void main() {
     const seed = options.seed ?? 11, g2 = new Group();
     const body = options.round ? new CylinderGeometry(w / 2, w / 2 * 0.94, h, 14) : chamferedBox(w, h, d, h * 0.25);
     body.translate(0, -h / 2 - h * 0.12, 0);
-    g2.add(toy(body, (c, n) => n.y > 0.5 ? grass : c.y > -h * 0.45 ? mix(earth, 16777215, 0.08) : mix(earth, 0, 0.15), { seed, vary: 0.1, rough: h * 0.06 }));
+    g2.add(toy(body, (c, n) => n.y > 0.5 ? grass : c.y > -h * 0.45 ? mix2(earth, 16777215, 0.08) : mix2(earth, 0, 0.15), { seed, vary: 0.1, rough: h * 0.06 }));
     const lip = options.round ? new CylinderGeometry(w / 2 + h * 0.08, w / 2 + h * 0.04, h * 0.28, 14) : chamferedBox(w + h * 0.16, h * 0.28, d + h * 0.16, h * 0.1);
     lip.translate(0, -h * 0.14, 0);
-    g2.add(toy(lip, (c, n) => n.y > 0.5 ? grass : mix(grass, 0, 0.18), { seed: seed + 1, vary: 0.12, rough: h * 0.04 }));
+    g2.add(toy(lip, (c, n) => n.y > 0.5 ? grass : mix2(grass, 0, 0.18), { seed: seed + 1, vary: 0.12, rough: h * 0.04 }));
     return named(merge(g2), "Ground");
   }
 
@@ -46468,15 +50668,15 @@ void main() {
     const body = blob(R, seed, options.detail ?? 2, options.rough ?? 0.04), striped = bands(colors, -R, R, { seed: seed + 9 });
     const pits = options.craters ? craters(options.craters, { seed: seed + 3, depth: options.craterDepth }) : null;
     g2.add(toy(pits ? pits.press(body) : body, pits ? pits.paint(striped) : striped, { seed, vary: 0.07, shade: 0.35 }));
-    if (pits) g2.add(toy(pits.rims(R), lit(mix(colors[0], 16777215, 0.15)), { seed, vary: 0.08, shade: 0.3 }));
+    if (pits) g2.add(toy(pits.rims(R), lit(mix2(colors[0], 16777215, 0.15)), { seed, vary: 0.08, shade: 0.3 }));
     out.add(named2(merge(g2), "Body"));
     if (options.rings) {
       const o = typeof options.rings === "object" ? options.rings : {};
       const ringColors = o.colors ?? [PALETTE.yellow, PALETTE.blue];
       const inner = (o.inner ?? 1.4) * R, outer = (o.outer ?? 2.05) * R, step = (outer - inner) / ringColors.length, rg = new Group();
       ringColors.forEach((c, i) => {
-        const band2 = jitter(ring(inner + i * step, inner + (i + 1) * step - R * 0.07, R * 0.09, 18), R * 0.025, seed + i);
-        rg.add(toy(band2, lit(c), { seed: seed + i, vary: 0.1 }));
+        const band3 = jitter(ring2(inner + i * step, inner + (i + 1) * step - R * 0.07, R * 0.09, 18), R * 0.025, seed + i);
+        rg.add(toy(band3, lit(c), { seed: seed + i, vary: 0.1 }));
       });
       const rings = named2(merge(rg), "Rings");
       rings.rotation.set(options.tilt ?? 0.38, 0, 0.22);
@@ -46522,7 +50722,7 @@ void main() {
     for (let i = 0; i < cols; i++) for (const side of [-1, 1]) {
       const cell = bevelBox(cw * 0.86, h * 0.78, t * 0.6, t * 0.2);
       cell.translate(-w * 0.46 + cw * (i + 0.5), 0, side * t * 0.35);
-      g2.add(toy(cell, (_c3, n) => Math.abs(n.z) > 0.5 ? tint : mix(tint, PALETTE.shade, 0.3), { seed: seed + i + (side > 0 ? 0 : 50), vary: 0.12 }));
+      g2.add(toy(cell, (_c3, n) => Math.abs(n.z) > 0.5 ? tint : mix2(tint, PALETTE.shade, 0.3), { seed: seed + i + (side > 0 ? 0 : 50), vary: 0.12 }));
     }
     return merge(g2);
   }
@@ -46543,8 +50743,8 @@ void main() {
     return merge(g2);
   }
   function satellite(options = {}) {
-    const S = options.size ?? 0.6, seed = options.seed ?? 3, out = named2(new Group(), "Satellite"), body = new Group();
-    const b = S * 0.2, w = b * 1.35, teal = 3131072;
+    const S2 = options.size ?? 0.6, seed = options.seed ?? 3, out = named2(new Group(), "Satellite"), body = new Group();
+    const b = S2 * 0.2, w = b * 1.35, teal = 3131072;
     body.add(toy(bevelBox(w, b, b, b * 0.12, 2), (c, n) => lit(Math.abs(c.x) > w * 0.17 ? PALETTE.blue : PALETTE.yellow)(c, n), { seed, vary: 0.1, shade: 0.2 }));
     const foot = turned([[b * 0.14, 0], [b * 0.14, b * 0.1], [0, b * 0.1]], 6);
     foot.translate(0, b / 2, 0);
@@ -46558,19 +50758,19 @@ void main() {
     out.add(named2(merge(body), "Body"));
     const panels = named2(new Group(), "Panels");
     for (const s of [-1, 1]) {
-      const arm = toy(new CylinderGeometry(b * 0.07, b * 0.07, S * 0.08, 6), lit(teal));
+      const arm = toy(new CylinderGeometry(b * 0.07, b * 0.07, S2 * 0.08, 6), lit(teal));
       arm.rotation.z = Math.PI / 2;
-      arm.position.x = s * (w / 2 + S * 0.04);
+      arm.position.x = s * (w / 2 + S2 * 0.04);
       panels.add(arm);
-      const p = panel(S * 0.32, S * 0.14, seed + (s > 0 ? 1 : 2), { frame: PALETTE.yellow, cell: PALETTE.orange });
+      const p = panel(S2 * 0.32, S2 * 0.14, seed + (s > 0 ? 1 : 2), { frame: PALETTE.yellow, cell: PALETTE.orange });
       p.rotation.x = -0.35;
-      p.position.x = s * (w / 2 + S * 0.08 + S * 0.16);
+      p.position.x = s * (w / 2 + S2 * 0.08 + S2 * 0.16);
       panels.add(p);
     }
     out.add(panels);
     const d = named2(new Group(), "Dish"), dg = new Group(), r = b * 0.55;
     const bowl = turned([[0, 0], [r * 0.45, r * 0.08], [r, r * 0.45], [r * 0.9, r * 0.5], [r * 0.42, r * 0.2], [0, r * 0.15]], 9);
-    dg.add(toy(jitter(bowl, r * 0.03, seed), (_c3, n) => n.y > 0.3 ? PALETTE.red : mix(PALETTE.red, PALETTE.shade, 0.3), { seed, vary: 0.1 }));
+    dg.add(toy(jitter(bowl, r * 0.03, seed), (_c3, n) => n.y > 0.3 ? PALETTE.red : mix2(PALETTE.red, PALETTE.shade, 0.3), { seed, vary: 0.1 }));
     const feed = new CylinderGeometry(r * 0.06, r * 0.06, r * 0.7, 5);
     feed.translate(0, r * 0.5, 0);
     dg.add(toy(feed, lit(teal), { seed }));
@@ -46584,15 +50784,15 @@ void main() {
     return out;
   }
   function spaceStation(options = {}) {
-    const S = options.size ?? 1, seed = options.seed ?? 5, out = named2(new Group(), "Space Station"), g2 = new Group();
-    const r = S * 0.1;
+    const S2 = options.size ?? 1, seed = options.seed ?? 5, out = named2(new Group(), "Space Station"), g2 = new Group();
+    const r = S2 * 0.1;
     const module = (len, x, y, z, rot, i) => {
       const m = new Group(), h = len / 2;
       m.add(toy(turned([[0, -h], [r * 0.7, -h], [r, -h + r * 0.35], [r, h - r * 0.35], [r * 0.7, h], [0, h]], 10), lit(PALETTE.white), { seed: seed + i, vary: 0.06, shade: 0.2 }));
       for (const s of [-1, 1]) {
-        const band2 = turned([[r * 0.95, -len * 0.06], [r * 1.12, -len * 0.05], [r * 1.12, len * 0.05], [r * 0.95, len * 0.06]], 10);
-        band2.translate(0, s * (h - r * 0.55), 0);
-        m.add(toy(band2, lit(PALETTE.blue), { seed: seed + i + s, vary: 0.08 }));
+        const band3 = turned([[r * 0.95, -len * 0.06], [r * 1.12, -len * 0.05], [r * 1.12, len * 0.05], [r * 0.95, len * 0.06]], 10);
+        band3.translate(0, s * (h - r * 0.55), 0);
+        m.add(toy(band3, lit(PALETTE.blue), { seed: seed + i + s, vary: 0.08 }));
         const port = turned([[r * 0.62, 0], [r * 0.55, r * 0.22], [r * 0.4, r * 0.25], [0, r * 0.25]], 8);
         if (s < 0) port.rotateX(Math.PI);
         port.translate(0, s * (h - r * 0.03), 0);
@@ -46602,23 +50802,23 @@ void main() {
       m.rotation.set(...rot);
       g2.add(m);
     };
-    module(S * 0.5, 0, 0, 0, [0, 0, 0], 1);
-    module(S * 0.4, 0, 0, 0, [0, 0, Math.PI / 2], 2);
-    module(S * 0.26, 0, S * 0.02, S * 0.13, [Math.PI / 2, 0, 0], 3);
+    module(S2 * 0.5, 0, 0, 0, [0, 0, 0], 1);
+    module(S2 * 0.4, 0, 0, 0, [0, 0, Math.PI / 2], 2);
+    module(S2 * 0.26, 0, S2 * 0.02, S2 * 0.13, [Math.PI / 2, 0, 0], 3);
     g2.add(toy(blob(r * 1.35, seed, 1, 0.05), lit(PALETTE.white), { seed, vary: 0.06 }));
     out.add(named2(merge(g2), "Body"));
     const panels = named2(new Group(), "Panels");
-    const truss = toy(bevelBox(S * 0.86, r * 0.42, r * 0.42, r * 0.1), lit(10133674), { seed });
-    truss.position.y = S * 0.2;
+    const truss = toy(bevelBox(S2 * 0.86, r * 0.42, r * 0.42, r * 0.1), lit(10133674), { seed });
+    truss.position.y = S2 * 0.2;
     panels.add(truss);
     for (const s of [-1, 1]) for (const t of [-1, 1]) {
-      const p = panel(S * 0.22, S * 0.11, seed + s * 3 + t);
-      p.position.set(s * S * 0.31, S * 0.2 + t * S * 0.07, 0);
+      const p = panel(S2 * 0.22, S2 * 0.11, seed + s * 3 + t);
+      p.position.set(s * S2 * 0.31, S2 * 0.2 + t * S2 * 0.07, 0);
       panels.add(p);
     }
     out.add(panels);
     const d = named2(dish(r * 1.1, seed + 7), "Dish");
-    d.position.set(0, S * 0.25 + r * 0.2, 0);
+    d.position.set(0, S2 * 0.25 + r * 0.2, 0);
     d.rotation.set(0.45, 0, 0);
     out.add(d);
     return out;
@@ -46635,7 +50835,7 @@ void main() {
     const nozzle = turned([[R * 0.42, 0], [R * 0.78, -H * 0.03], [R * 0.66, H * 0.05], [R * 0.45, H * 0.07]], 8);
     nozzle.translate(0, base - H * 0.03, 0);
     g2.add(toy(nozzle, lit(9278366), { seed }));
-    const ringGeo = ring(R * 0.24, R * 0.4, R * 0.14, 10), glass = new CylinderGeometry(R * 0.26, R * 0.26, R * 0.08, 10);
+    const ringGeo = ring2(R * 0.24, R * 0.4, R * 0.14, 10), glass = new CylinderGeometry(R * 0.26, R * 0.26, R * 0.08, 10);
     for (const [geo, color] of [[ringGeo, lit(PALETTE.blue)], [glass, (c) => c.x < -R * 0.05 && c.z < -R * 0.05 ? 7315424 : 2306910]]) {
       const m = toy(geo, color, { seed, vary: 0.08 });
       m.rotation.x = Math.PI / 2;
@@ -46667,31 +50867,31 @@ void main() {
     return m;
   }
   function comet(options = {}) {
-    const S = options.size ?? 0.6, seed = options.seed ?? 12, out = named2(new Group(), "Comet"), r = S * 0.15;
+    const S2 = options.size ?? 0.6, seed = options.seed ?? 12, out = named2(new Group(), "Comet"), r = S2 * 0.15;
     const ice = options.color ?? 7325424;
     out.add(named2(toy(lumps(blob(r * 1.2, seed, 1, 0.08), 3, { amount: 0.2, seed }), lit(15136511, 0.25), { seed, vary: 0.12, shade: 0.25 }), "Head"));
-    const band2 = (c) => c.z < S * 0.35 ? 12576507 : c.z < S * 0.9 ? ice : PALETTE.blue;
+    const band3 = (c) => c.z < S2 * 0.35 ? 12576507 : c.z < S2 * 0.9 ? ice : PALETTE.blue;
     const rnd = random(seed + 1), tail = new Group();
     [[0, 0, 0.72, 1.5], [2.1, 0.32, 0.48, 1.05], [4.2, 0.32, 0.46, 0.95]].forEach(([a, spread, thick, long], i) => {
-      const L = S * long, pts = [];
+      const L = S2 * long, pts = [];
       for (let k = 0; k <= 4; k++) {
         const t = k / 4, w = r * spread * (1 + t * 1.6);
-        pts.push(new Vector3(Math.cos(a) * w, Math.sin(a) * w + S * 0.08 * t * t, r * 0.2 + L * t));
+        pts.push(new Vector3(Math.cos(a) * w, Math.sin(a) * w + S2 * 0.08 * t * t, r * 0.2 + L * t));
       }
-      tail.add(toy(jitter(taperedTube(pts, r * thick, r * 0.06, 6, 6), r * 0.05, seed + i), band2, { seed: seed + i, vary: 0.1 }));
+      tail.add(toy(jitter(taperedTube(pts, r * thick, r * 0.06, 6, 6), r * 0.05, seed + i), band3, { seed: seed + i, vary: 0.1 }));
     });
     for (let i = 0; i < 3; i++) {
       const chip = toy(blob(r * (0.16 + rnd() * 0.08), seed + 30 + i, 0, 0.15), lit(14677247), { seed: seed + 30 + i });
-      chip.position.set((rnd() - 0.5) * r * 3, (rnd() - 0.3) * r * 2.4, S * (0.35 + i * 0.3));
+      chip.position.set((rnd() - 0.5) * r * 3, (rnd() - 0.3) * r * 2.4, S2 * (0.35 + i * 0.3));
       tail.add(chip);
     }
     out.add(named2(merge(tail), "Tail"));
     return out;
   }
   function blackHole(options = {}) {
-    const S = options.size ?? 0.7, R = S / 2, seed = options.seed ?? 9, out = named2(new Group(), "Black Hole"), g2 = new Group();
+    const S2 = options.size ?? 0.7, R = S2 / 2, seed = options.seed ?? 9, out = named2(new Group(), "Black Hole"), g2 = new Group();
     const colours2 = [8277200, 6174384, 7226568, 4861592, 5913256, 3943046, 4864664, 3418234, 4076176, 2760806];
-    const n = colours2.length, H = S * 0.95;
+    const n = colours2.length, H = S2 * 0.95;
     for (let i = 0; i < n; i++) {
       const t = i / (n - 1), r = R * (1 - 0.82 * t ** 0.8), half = R * 0.16 * (1 - 0.5 * t), y = -H * t ** 1.15;
       const ringGeo = jitter(turned([[r - half * 1.1, 0], [r, -half], [r + half * 0.55, 0], [r, half], [r - half * 1.1, 0]], 12), R * 0.02, seed + i);
@@ -46734,17 +50934,17 @@ void main() {
     const head2 = named2(new Group(), "Head");
     head2.position.y = neck;
     const hg = new Group(), hr = 0.3 * k;
-    const helmet = new IcosahedronGeometry(hr, 2);
-    helmet.translate(0, hr * 0.88, 0);
-    hg.add(toy(helmet, lit(suit), { seed: seed + 1, vary: 0.05 }));
+    const helmet2 = new IcosahedronGeometry(hr, 2);
+    helmet2.translate(0, hr * 0.88, 0);
+    hg.add(toy(helmet2, lit(suit), { seed: seed + 1, vary: 0.05 }));
     const collar = lathe([[hr * 0.9, 0], [hr * 0.92, 0.06 * k], [hr * 0.8, 0.09 * k], [hr * 0.6, 0.08 * k], [hr * 0.62, 0]], 12);
     collar.translate(0, -0.03 * k, 0);
     hg.add(toy(collar, grey, { seed }));
     head2.add(merge(hg));
-    const visor = new IcosahedronGeometry(hr * 0.8, 1);
-    visor.scale(1.05, 0.78, 0.55);
-    visor.translate(0, hr * 0.92, hr * 0.62);
-    const v = toy(visor, (c, n) => n.y > 0.4 && c.x < 0 ? 16769162 : options.visor ?? 14721072, { seed: seed + 2, vary: 0.12 });
+    const visor2 = new IcosahedronGeometry(hr * 0.8, 1);
+    visor2.scale(1.05, 0.78, 0.55);
+    visor2.translate(0, hr * 0.92, hr * 0.62);
+    const v = toy(visor2, (c, n) => n.y > 0.4 && c.x < 0 ? 16769162 : options.visor ?? 14721072, { seed: seed + 2, vary: 0.12 });
     v.name = "Visor";
     head2.add(v);
     out.add(head2);
@@ -46753,9 +50953,9 @@ void main() {
       const upper = new CapsuleGeometry(r, seg - r, 3, 8);
       upper.translate(0, -seg / 2, 0);
       g2.add(toy(upper, lit(suit), { seed: seed + s, vary: 0.05 }));
-      const ring2 = new CylinderGeometry(r * 1.08, r * 1.08, len * 0.07, 8);
-      ring2.translate(0, -seg - len * 0.02, 0);
-      g2.add(toy(ring2, grey, { seed }));
+      const ring3 = new CylinderGeometry(r * 1.08, r * 1.08, len * 0.07, 8);
+      ring3.translate(0, -seg - len * 0.02, 0);
+      g2.add(toy(ring3, grey, { seed }));
       const lower = new CapsuleGeometry(r * 0.95, seg - r, 3, 8);
       lower.translate(0, -seg * 1.55, 0);
       g2.add(toy(lower, lit(suit), { seed: seed + s + 1, vary: 0.05 }));
@@ -46794,12 +50994,12 @@ void main() {
   function fighter(options = {}) {
     const L = options.size ?? 0.6, seed = options.seed ?? 1, main = options.color ?? 5208256, accent = options.accent ?? PALETTE.orange;
     const top = 12109016, glass = 2371674, g2 = new Group(), out = named3(new Group(), "Fighter");
-    const paint2 = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix(c, PALETTE.shade, 0.35) : mix(c, PALETTE.shade, 0.12);
-    g2.add(toy(hull([[-0.5 * L, 0, 0, 0], [-0.33 * L, 0.075 * L, 0.055 * L, 0.04 * L], [-0.08 * L, 0.13 * L, 0.09 * L, 0.065 * L], [0.22 * L, 0.16 * L, 0.1 * L, 0.07 * L], [0.4 * L, 0.15 * L, 0.095 * L, 0.07 * L]]), paint2(main, top), { seed, vary: 0.08 }));
+    const paint2 = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix2(c, PALETTE.shade, 0.35) : mix2(c, PALETTE.shade, 0.12);
+    g2.add(toy(hull2([[-0.5 * L, 0, 0, 0], [-0.33 * L, 0.075 * L, 0.055 * L, 0.04 * L], [-0.08 * L, 0.13 * L, 0.09 * L, 0.065 * L], [0.22 * L, 0.16 * L, 0.1 * L, 0.07 * L], [0.4 * L, 0.15 * L, 0.095 * L, 0.07 * L]]), paint2(main, top), { seed, vary: 0.08 }));
     const needle = forward(new CylinderGeometry(4e-3 * L, 8e-3 * L, 0.1 * L, 5));
     needle.translate(0, 0, -0.52 * L);
     g2.add(toy(needle, 7238525, { seed }));
-    const cockpit = hull([[-0.26 * L, 0, 0, 0], [-0.14 * L, 0.06 * L, 0.05 * L, 0], [0.04 * L, 0.07 * L, 0.065 * L, 0], [0.12 * L, 0.065 * L, 0.045 * L, 0]], { shoulder: 0.55 });
+    const cockpit = hull2([[-0.26 * L, 0, 0, 0], [-0.14 * L, 0.06 * L, 0.05 * L, 0], [0.04 * L, 0.07 * L, 0.065 * L, 0], [0.12 * L, 0.065 * L, 0.045 * L, 0]], { shoulder: 0.55 });
     cockpit.translate(0, 0.085 * L, 0);
     g2.add(toy(cockpit, (c, n) => n.y > 0.35 || n.z < -0.4 ? glass : top, { seed: seed + 1, vary: 0.1 }));
     const spine = bevelBox(0.1 * L, 0.05 * L, 0.18 * L, 0.01 * L);
@@ -46811,7 +51011,7 @@ void main() {
       g2.add(toy(intake, glass, { seed }));
       const wing = [[0.12 * L, 0.04 * L], [0.42 * L, -0.13 * L], [0.42 * L, -0.24 * L], [0.12 * L, -0.3 * L]];
       const w = flat(slab(side > 0 ? wing : mirrored(wing), 0.05 * L));
-      g2.add(toy(w, paint2(main, mix(main, top, 0.4)), { seed: seed + 2 + side, vary: 0.08 }));
+      g2.add(toy(w, paint2(main, mix2(main, top, 0.4)), { seed: seed + 2 + side, vary: 0.08 }));
       const cap = bevelBox(0.06 * L, 0.06 * L, 0.12 * L, 0.01 * L);
       cap.translate(side * 0.415 * L, 0, 0.18 * L);
       g2.add(toy(cap, lit(accent), { seed }));
@@ -46842,7 +51042,7 @@ void main() {
     out.add(named3(engines, "Engines"));
     return out;
   }
-  var tone = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix(c, PALETTE.shade, 0.35) : mix(c, PALETTE.shade, 0.12);
+  var tone = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix2(c, PALETTE.shade, 0.35) : mix2(c, PALETTE.shade, 0.12);
   function ship(name, parts) {
     const g2 = new Group(), engines = named3(new Group(), "Engines"), out = named3(new Group(), name);
     parts(g2, engines, out);
@@ -46865,13 +51065,13 @@ void main() {
   function bomber(options = {}) {
     const L = options.size ?? 0.7, seed = options.seed ?? 2, olive = options.color ?? 8165948, yellow = options.accent ?? 15253552;
     const brown = 9067062, glass = 3824304, dark = 2764344;
-    const olivePaint = tone(olive, mix(olive, 16777215, 0.08));
+    const olivePaint = tone(olive, mix2(olive, 16777215, 0.08));
     return ship("Bomber", (g2, engines, out) => {
-      g2.add(toy(hull([[-0.48 * L, 0.03 * L, 0.02 * L, 0.03 * L], [-0.42 * L, 0.075 * L, 0.06 * L, 0.07 * L], [-0.28 * L, 0.11 * L, 0.11 * L, 0.09 * L], [0.06 * L, 0.12 * L, 0.12 * L, 0.09 * L], [0.22 * L, 0.095 * L, 0.1 * L, 0.075 * L], [0.3 * L, 0.06 * L, 0.07 * L, 0.05 * L]], { shoulder: 0.82 }), olivePaint, { seed, vary: 0.08 }));
-      const cockpit = hull([[-0.46 * L, 0, 0, 0], [-0.41 * L, 0.065 * L, 0.05 * L, 0], [-0.3 * L, 0.095 * L, 0.08 * L, 0], [-0.2 * L, 0.095 * L, 0.07 * L, 0]], { shoulder: 0.7 });
+      g2.add(toy(hull2([[-0.48 * L, 0.03 * L, 0.02 * L, 0.03 * L], [-0.42 * L, 0.075 * L, 0.06 * L, 0.07 * L], [-0.28 * L, 0.11 * L, 0.11 * L, 0.09 * L], [0.06 * L, 0.12 * L, 0.12 * L, 0.09 * L], [0.22 * L, 0.095 * L, 0.1 * L, 0.075 * L], [0.3 * L, 0.06 * L, 0.07 * L, 0.05 * L]], { shoulder: 0.82 }), olivePaint, { seed, vary: 0.08 }));
+      const cockpit = hull2([[-0.46 * L, 0, 0, 0], [-0.41 * L, 0.065 * L, 0.05 * L, 0], [-0.3 * L, 0.095 * L, 0.08 * L, 0], [-0.2 * L, 0.095 * L, 0.07 * L, 0]], { shoulder: 0.7 });
       cockpit.translate(0, 0.06 * L, 0);
       g2.add(toy(cockpit, (c, n) => (n.y > 0.25 || n.z < -0.35) && Math.abs(c.x) > 6e-3 * L ? n.y > 0.7 && c.x < 0 ? 7314152 : glass : olive, { seed: seed + 1, vary: 0.06 }));
-      g2.add(toy(block(0.19 * L, 0.035 * L, 0.32 * L, [0, 0.13 * L, 0]), tone(brown, mix(brown, 16777215, 0.08)), { seed: seed + 2 }));
+      g2.add(toy(block(0.19 * L, 0.035 * L, 0.32 * L, [0, 0.13 * L, 0]), tone(brown, mix2(brown, 16777215, 0.08)), { seed: seed + 2 }));
       for (const side of [-1, 1]) g2.add(toy(block(0.045 * L, 0.035 * L, 0.05 * L, [side * 0.075 * L, 0.135 * L, -0.19 * L]), lit(yellow), { seed }));
       g2.add(toy(forward(new CylinderGeometry(7e-3 * L, 0.01 * L, 0.1 * L, 5)).translate(0, -0.035 * L, -0.5 * L), lit(5922666), { seed }));
       muzzleAt(out, 0, -0.035 * L, -0.55 * L);
@@ -46880,7 +51080,7 @@ void main() {
         const wing = [[0.1 * L, 0.08 * L], [0.56 * L, 0.06 * L], [0.56 * L, -0.12 * L], [0.1 * L, -0.14 * L]];
         g2.add(toy(flat(slab(side > 0 ? wing : mirrored(wing), 0.045 * L)).translate(0, 0.01 * L, 0), (c, n) => {
           const ax = Math.abs(c.x);
-          return n.y > 0.5 && (ax > 0.2 * L && ax < 0.28 * L || ax > 0.36 * L && ax < 0.5 * L) && c.z > -0.09 * L && c.z < 0.04 * L ? mix(brown, 16777215, 0.06) : olivePaint(c, n);
+          return n.y > 0.5 && (ax > 0.2 * L && ax < 0.28 * L || ax > 0.36 * L && ax < 0.5 * L) && c.z > -0.09 * L && c.z < 0.04 * L ? mix2(brown, 16777215, 0.06) : olivePaint(c, n);
         }, { seed: seed + 3 + side, vary: 0.07 }));
         g2.add(toy(block(0.05 * L, 0.055 * L, 0.17 * L, [x(0.575), 0.01 * L, -0.02 * L]), lit(yellow), { seed }));
         g2.add(toy(forward(turned([[0, -0.04 * L], [0.022 * L, -0.03 * L], [0.022 * L, 0.03 * L], [0, 0.04 * L]], 6)).translate(x(0.45), -0.03 * L, -0.04 * L), lit(dark), { seed }));
@@ -46907,8 +51107,8 @@ void main() {
       const wing = [[0.02 * L, 0.36 * L], [0.5 * L, -0.3 * L], [0.5 * L, -0.42 * L], [0.02 * L, -0.4 * L]];
       for (const side of [-1, 1]) {
         g2.add(toy(flat(slab(side > 0 ? wing : mirrored(wing), 0.05 * L)), tone(white), { seed: seed + side, vary: 0.06 }));
-        const band2 = [[0.17 * L, 0.1 * L], [0.45 * L, -0.28 * L], [0.3 * L, -0.28 * L], [0.04 * L, 0.06 * L], [0.04 * L, 0.1 * L]];
-        g2.add(toy(flat(slab(side > 0 ? band2 : mirrored(band2), 0.014 * L, 0.2)).translate(0, 0.028 * L, 0), tone(red), { seed: seed + 2 + side, vary: 0.06 }));
+        const band3 = [[0.17 * L, 0.1 * L], [0.45 * L, -0.28 * L], [0.3 * L, -0.28 * L], [0.04 * L, 0.06 * L], [0.04 * L, 0.1 * L]];
+        g2.add(toy(flat(slab(side > 0 ? band3 : mirrored(band3), 0.014 * L, 0.2)).translate(0, 0.028 * L, 0), tone(red), { seed: seed + 2 + side, vary: 0.06 }));
         g2.add(toy(forward(new CylinderGeometry(9e-3 * L, 0.012 * L, 0.16 * L, 5)).translate(side * 0.48 * L, 0, 0.24 * L), lit(9278366), { seed }));
         muzzleAt(out, side * 0.48 * L, 0, 0.16 * L);
         g2.add(toy(block(0.07 * L, 0.035 * L, 0.06 * L, [side * 0.24 * L, 0.035 * L, 0.2 * L]), (c, n) => n.y > 0.5 ? cyan : tone(white)(c, n), { seed }));
@@ -46919,8 +51119,8 @@ void main() {
         ant.translate(side * 0.05 * L, 0.09 * L, 0.18 * L);
         g2.add(toy(ant, lit(9278366), { seed }));
       }
-      g2.add(toy(hull([[-0.5 * L, 0, 0, 0], [-0.32 * L, 0.06 * L, 0.06 * L, 0.03 * L], [0, 0.1 * L, 0.1 * L, 0.04 * L], [0.3 * L, 0.11 * L, 0.1 * L, 0.04 * L], [0.4 * L, 0.09 * L, 0.08 * L, 0.04 * L]], { shoulder: 0.72 }), tone(white, red), { seed: seed + 3, vary: 0.06 }));
-      const canopy = hull([[-0.28 * L, 0, 0, 0], [-0.17 * L, 0.05 * L, 0.05 * L, 0], [0.02 * L, 0.06 * L, 0.06 * L, 0], [0.08 * L, 0.05 * L, 0.03 * L, 0]], { shoulder: 0.55 });
+      g2.add(toy(hull2([[-0.5 * L, 0, 0, 0], [-0.32 * L, 0.06 * L, 0.06 * L, 0.03 * L], [0, 0.1 * L, 0.1 * L, 0.04 * L], [0.3 * L, 0.11 * L, 0.1 * L, 0.04 * L], [0.4 * L, 0.09 * L, 0.08 * L, 0.04 * L]], { shoulder: 0.72 }), tone(white, red), { seed: seed + 3, vary: 0.06 }));
+      const canopy = hull2([[-0.28 * L, 0, 0, 0], [-0.17 * L, 0.05 * L, 0.05 * L, 0], [0.02 * L, 0.06 * L, 0.06 * L, 0], [0.08 * L, 0.05 * L, 0.03 * L, 0]], { shoulder: 0.55 });
       canopy.translate(0, 0.085 * L, 0);
       g2.add(toy(canopy, (c, n) => n.y > 0.2 || n.z < -0.4 ? n.y > 0.7 && c.x < 0 ? 12581108 : 4176064 : white, { seed: seed + 4, vary: 0.06 }));
       g2.add(toy(block(0.05 * L, 0.025 * L, 0.05 * L, [0, 0.12 * L, 0.16 * L]), (c, n) => n.y > 0.5 ? cyan : tone(white)(c, n), { seed }));
@@ -46931,9 +51131,9 @@ void main() {
   function cruiser(options = {}) {
     const L = options.size ?? 1, seed = options.seed ?? 4, navy = options.color ?? 3819126, pink = options.accent ?? 13662936;
     const mauve = 11047070, deep = 2501706, cyan = 5953760, metal = 9278366;
-    const navyPaint = tone(navy, mix(navy, 16777215, 0.12)), mauvePaint = tone(mauve, mix(mauve, 16777215, 0.1));
+    const navyPaint = tone(navy, mix2(navy, 16777215, 0.12)), mauvePaint = tone(mauve, mix2(mauve, 16777215, 0.1));
     return ship("Cruiser", (g2, engines, out) => {
-      g2.add(toy(hull([[-0.5 * L, 0.1 * L, 0.06 * L, 0.06 * L], [-0.42 * L, 0.13 * L, 0.1 * L, 0.09 * L], [0.3 * L, 0.14 * L, 0.11 * L, 0.09 * L], [0.38 * L, 0.13 * L, 0.1 * L, 0.09 * L]], { shoulder: 0.86 }), (c, n) => n.z < -0.6 ? deep : navyPaint(c, n), { seed, vary: 0.07 }));
+      g2.add(toy(hull2([[-0.5 * L, 0.1 * L, 0.06 * L, 0.06 * L], [-0.42 * L, 0.13 * L, 0.1 * L, 0.09 * L], [0.3 * L, 0.14 * L, 0.11 * L, 0.09 * L], [0.38 * L, 0.13 * L, 0.1 * L, 0.09 * L]], { shoulder: 0.86 }), (c, n) => n.z < -0.6 ? deep : navyPaint(c, n), { seed, vary: 0.07 }));
       for (const x of [-0.05, 0.05]) g2.add(toy(forward(new CylinderGeometry(8e-3 * L, 0.012 * L, 0.12 * L, 5)).translate(x * L, -0.06 * L, -0.52 * L), lit(metal), { seed }));
       muzzleAt(out, 0, -0.06 * L, -0.58 * L);
       g2.add(toy(block(0.18 * L, 0.03 * L, 0.14 * L, [0, -0.1 * L, -0.38 * L]), mauvePaint, { seed }));
@@ -46953,7 +51153,7 @@ void main() {
       g2.add(toy(block(0.135 * L, 0.02 * L, 0.02 * L, [0, 0.23 * L, 0.13 * L]), lit(cyan), { seed }));
       const plate = flat(slab([[-0.09 * L, 0.06 * L], [0.09 * L, 0.06 * L], [0.07 * L, -0.06 * L], [-0.07 * L, -0.06 * L]], 0.025 * L));
       plate.translate(0, 0.27 * L, 0.22 * L);
-      g2.add(toy(plate, (c, n) => n.y > 0.5 ? mix(mauve, 16777215, 0.15) : lit(cyan)(c, n), { seed }));
+      g2.add(toy(plate, (c, n) => n.y > 0.5 ? mix2(mauve, 16777215, 0.15) : lit(cyan)(c, n), { seed }));
       for (const x of [-0.04, 0.04]) g2.add(toy(new CylinderGeometry(5e-3 * L, 7e-3 * L, 0.1 * L, 5).translate(x * L, 0.33 * L, 0.24 * L), lit(metal), { seed }));
       for (const side of [-1, 1]) {
         g2.add(toy(block(0.13 * L, 0.13 * L, 0.3 * L, [side * 0.21 * L, 0.03 * L, 0.2 * L]), navyPaint, { seed: seed + 4 }));
@@ -46973,7 +51173,7 @@ void main() {
       layers.forEach(([k, t, y, colour], n) => {
         const layer = flat(slab(arrow.map(([x, z]) => [x * k * L, (z * k + (1 - k) * -0.08) * L]), t * L, 0.25));
         layer.translate(0, y * L, 0);
-        g2.add(toy(layer, tone(colour, mix(colour, 16777215, 0.12)), { seed: seed + n, vary: 0.06 }));
+        g2.add(toy(layer, tone(colour, mix2(colour, 16777215, 0.12)), { seed: seed + n, vary: 0.06 }));
       });
       for (const [w, d, x, y, z] of [[0.16, 0.2, 0, 0.152, -0.14], [0.09, 0.08, -0.12, 0.152, 0.12], [0.09, 0.08, 0.12, 0.152, 0.12]]) g2.add(toy(block(w * L, 0.012 * L, d * L, [x * L, y * L, z * L]), lit(lavender), { seed }));
       for (const x of [-0.1, -0.03, 0.04, 0.11]) g2.add(toy(block(0.035 * L, 0.03 * L, 0.03 * L, [x * L, 0.24 * L, 0.06 * L]), lit(purple), { seed }));
@@ -46986,7 +51186,7 @@ void main() {
       [[0.12, 0.035, 0.27, gold], [0.1, 0.035, 0.305, dark], [0.08, 0.035, 0.34, purple], [0.06, 0.03, 0.375, gold]].forEach(([r, h, y, colour], n) => {
         const tier = turned([[r * L, 0], [r * L, h * L], [0, h * L]], 8);
         tier.translate(0, y * L, 0.14 * L);
-        g2.add(toy(tier, n === 1 ? (c, nn) => Math.abs(nn.y) < 0.5 ? 2371674 : dark : tone(colour, mix(colour, 16777215, 0.12)), { seed: seed + 10 + n }));
+        g2.add(toy(tier, n === 1 ? (c, nn) => Math.abs(nn.y) < 0.5 ? 2371674 : dark : tone(colour, mix2(colour, 16777215, 0.12)), { seed: seed + 10 + n }));
       });
       for (const x of [-0.025, 0.025]) g2.add(toy(block(0.03 * L, 0.05 * L, 0.03 * L, [x * L, 0.43 * L, 0.14 * L]), tone(dark), { seed }));
       g2.add(toy(new CylinderGeometry(4e-3 * L, 6e-3 * L, 0.1 * L, 5).translate(0.03 * L, 0.49 * L, 0.15 * L), lit(11844035), { seed }));
@@ -47004,10 +51204,10 @@ void main() {
   }
   function alienSaucer(options = {}) {
     const D = options.size ?? 0.6, R = D / 2, seed = options.seed ?? 6, purple = options.accent ?? 9063120;
-    const shimmer = options.color ? [options.color, mix(options.color, 16777215, 0.2), mix(options.color, 4178096, 0.4)] : [3457136, 2271392, 9228090, 4885208, 3129224];
+    const shimmer = options.color ? [options.color, mix2(options.color, 16777215, 0.2), mix2(options.color, 4178096, 0.4)] : [3457136, 2271392, 9228090, 4885208, 3129224];
     const iridescent = (c, n) => {
       const k = Math.floor(((Math.atan2(c.z, c.x) / Math.PI + 1) * 7 + c.y / R * 6) % shimmer.length + shimmer.length) % shimmer.length;
-      return n.y < -0.3 ? mix(shimmer[k], PALETTE.shade, 0.35) : shimmer[k];
+      return n.y < -0.3 ? mix2(shimmer[k], PALETTE.shade, 0.35) : shimmer[k];
     };
     return ship("Alien Saucer", (g2, engines) => {
       g2.add(toy(turned([[0, -0.1 * R], [0.55 * R, -0.12 * R], [0.95 * R, -0.03 * R], [0.98 * R, 0.03 * R], [0.55 * R, 0.2 * R], [0.45 * R, 0.22 * R], [0, 0.22 * R]], 20), iridescent, { seed, vary: 0.1 }));
@@ -47022,25 +51222,25 @@ void main() {
         crystal.translate(Math.cos(a) * d, -0.1 * R - len / 2, Math.sin(a) * d);
         g2.add(toy(crystal, lit(2310218, 0.3), { seed: seed + k, vary: 0.12 }));
       }
-      const glow = new Mesh(ring(R * 0.22, R * 0.3, R * 0.02, 14), glowMat(7336928));
+      const glow = new Mesh(ring2(R * 0.22, R * 0.3, R * 0.02, 14), glowMat(7336928));
       glow.position.y = -0.13 * R;
       engines.add(glow);
     });
   }
   function cargoHauler(options = {}) {
     const L = options.size ?? 0.9, seed = options.seed ?? 7, brown = options.color ?? 10120788, orange = options.accent ?? 14186554;
-    const tan = 12095600, grey = 9080474, slate = 5662858, teal = 5228736, visor = 6982312, dark = 3027e3;
+    const tan = 12095600, grey = 9080474, slate = 5662858, teal = 5228736, visor2 = 6982312, dark = 3027e3;
     const brownPaint = tone(brown, tan);
     return ship("Cargo Hauler", (g2, engines, out) => {
       g2.add(toy(block(0.2 * L, 0.06 * L, 0.72 * L, [0, -0.08 * L, 0.03 * L]), brownPaint, { seed }));
-      g2.add(toy(hull([[-0.5 * L, 0.09 * L, 0.05 * L, 0.08 * L], [-0.45 * L, 0.13 * L, 0.1 * L, 0.1 * L], [-0.26 * L, 0.14 * L, 0.11 * L, 0.1 * L]], { shoulder: 0.85 }), (c, n) => n.z < -0.35 && c.y > -0.01 * L ? visor : brownPaint(c, n), { seed: seed + 1, vary: 0.07 }));
+      g2.add(toy(hull2([[-0.5 * L, 0.09 * L, 0.05 * L, 0.08 * L], [-0.45 * L, 0.13 * L, 0.1 * L, 0.1 * L], [-0.26 * L, 0.14 * L, 0.11 * L, 0.1 * L]], { shoulder: 0.85 }), (c, n) => n.z < -0.35 && c.y > -0.01 * L ? visor2 : brownPaint(c, n), { seed: seed + 1, vary: 0.07 }));
       g2.add(toy(block(0.18 * L, 0.025 * L, 0.16 * L, [0, 0.12 * L, -0.36 * L]), tone(tan), { seed }));
       for (const x of [-0.07, 0.07]) g2.add(toy(block(0.03 * L, 0.02 * L, 0.02 * L, [x * L, -0.06 * L, -0.5 * L]), lit(16763194), { seed }));
       muzzleAt(out, 0, -0.04 * L, -0.52 * L);
-      for (const z of [-0.25, -0.03, 0.19]) g2.add(toy(block(0.3 * L, 0.26 * L, 0.04 * L, [0, 0.01 * L, z * L]), tone(grey, mix(grey, 16777215, 0.15)), { seed: seed + 2 }));
+      for (const z of [-0.25, -0.03, 0.19]) g2.add(toy(block(0.3 * L, 0.26 * L, 0.04 * L, [0, 0.01 * L, z * L]), tone(grey, mix2(grey, 16777215, 0.15)), { seed: seed + 2 }));
       const crate = (x, y, z, colour, k) => {
-        g2.add(toy(block(0.12 * L, 0.095 * L, 0.18 * L, [x, y, z]), tone(colour, mix(colour, 16777215, 0.12)), { seed: seed + k, vary: 0.08 }));
-        for (let r = -2; r <= 2; r++) g2.add(toy(block(0.124 * L, 0.099 * L, 8e-3 * L, [x, y, z + r * 0.035 * L]), tone(mix(colour, PALETTE.shade, 0.25)), { seed }));
+        g2.add(toy(block(0.12 * L, 0.095 * L, 0.18 * L, [x, y, z]), tone(colour, mix2(colour, 16777215, 0.12)), { seed: seed + k, vary: 0.08 }));
+        for (let r = -2; r <= 2; r++) g2.add(toy(block(0.124 * L, 0.099 * L, 8e-3 * L, [x, y, z + r * 0.035 * L]), tone(mix2(colour, PALETTE.shade, 0.25)), { seed }));
       };
       [-0.14, 0.08].forEach((z, b) => {
         crate(-0.065 * L, 0.07 * L, z * L, b ? slate : orange, b * 4);
@@ -47051,7 +51251,7 @@ void main() {
       g2.add(toy(block(0.26 * L, 0.22 * L, 0.26 * L, [0, 0.02 * L, 0.34 * L]), brownPaint, { seed: seed + 3 }));
       for (const side of [-1, 1]) {
         g2.add(toy(block(0.02 * L, 0.12 * L, 0.18 * L, [side * 0.135 * L, 0.03 * L, 0.33 * L]), lit(orange), { seed }));
-        g2.add(toy(block(0.09 * L, 0.13 * L, 0.2 * L, [side * 0.19 * L, 0, 0.38 * L]), tone(grey, mix(grey, 16777215, 0.15)), { seed: seed + 4 }));
+        g2.add(toy(block(0.09 * L, 0.13 * L, 0.2 * L, [side * 0.19 * L, 0, 0.38 * L]), tone(grey, mix2(grey, 16777215, 0.15)), { seed: seed + 4 }));
         g2.add(toy(block(0.07 * L, 0.1 * L, 0.02 * L, [side * 0.19 * L, 0, 0.485 * L]), dark, { seed }));
         const e = exhaust(0.035 * L, 0.1 * L);
         e.position.set(side * 0.19 * L, 0, 0.49 * L);
@@ -47064,31 +51264,31 @@ void main() {
     });
   }
   function drone(options = {}) {
-    const S = options.size ?? 0.5, seed = options.seed ?? 8, body = options.color ?? 15237690, beige = options.accent ?? 14203036, dark = 4080204;
+    const S2 = options.size ?? 0.5, seed = options.seed ?? 8, body = options.color ?? 15237690, beige = options.accent ?? 14203036, dark = 4080204;
     const spots = [[-0.2, -0.16], [0.2, -0.16], [-0.2, 0.16], [0.2, 0.16]];
     const out = ship("Drone", (g2, engines) => {
-      g2.add(toy(hull([[-0.24 * S, 0.05 * S, 0.035 * S, 0.035 * S], [-0.19 * S, 0.075 * S, 0.06 * S, 0.05 * S], [0.17 * S, 0.075 * S, 0.06 * S, 0.05 * S], [0.22 * S, 0.055 * S, 0.04 * S, 0.035 * S]], { shoulder: 0.7 }), tone(body, mix(body, 16777215, 0.12)), { seed, vary: 0.07 }));
-      g2.add(toy(block(0.08 * S, 0.02 * S, 0.17 * S, [0, 0.065 * S, -0.02 * S], 0.3), lit(15921128), { seed }));
-      g2.add(toy(block(0.07 * S, 0.06 * S, 0.05 * S, [0, -0.01 * S, -0.25 * S], 0.25), lit(dark), { seed }));
-      const lens = new Mesh(new CylinderGeometry(0.02 * S, 0.02 * S, 0.012 * S, 8).rotateX(Math.PI / 2), glowMat(7336959));
-      lens.position.set(0, -0.01 * S, -0.277 * S);
+      g2.add(toy(hull2([[-0.24 * S2, 0.05 * S2, 0.035 * S2, 0.035 * S2], [-0.19 * S2, 0.075 * S2, 0.06 * S2, 0.05 * S2], [0.17 * S2, 0.075 * S2, 0.06 * S2, 0.05 * S2], [0.22 * S2, 0.055 * S2, 0.04 * S2, 0.035 * S2]], { shoulder: 0.7 }), tone(body, mix2(body, 16777215, 0.12)), { seed, vary: 0.07 }));
+      g2.add(toy(block(0.08 * S2, 0.02 * S2, 0.17 * S2, [0, 0.065 * S2, -0.02 * S2], 0.3), lit(15921128), { seed }));
+      g2.add(toy(block(0.07 * S2, 0.06 * S2, 0.05 * S2, [0, -0.01 * S2, -0.25 * S2], 0.25), lit(dark), { seed }));
+      const lens = new Mesh(new CylinderGeometry(0.02 * S2, 0.02 * S2, 0.012 * S2, 8).rotateX(Math.PI / 2), glowMat(7336959));
+      lens.position.set(0, -0.01 * S2, -0.277 * S2);
       engines.add(lens);
       for (const z of [-0.1, 0.1]) {
-        g2.add(toy(block(0.015 * S, 0.06 * S, 0.015 * S, [0, -0.07 * S, z * S]), lit(dark), { seed }));
-        g2.add(toy(block(0.1 * S, 0.015 * S, 0.02 * S, [0, -0.1 * S, z * S]), lit(dark), { seed }));
+        g2.add(toy(block(0.015 * S2, 0.06 * S2, 0.015 * S2, [0, -0.07 * S2, z * S2]), lit(dark), { seed }));
+        g2.add(toy(block(0.1 * S2, 0.015 * S2, 0.02 * S2, [0, -0.1 * S2, z * S2]), lit(dark), { seed }));
       }
       for (const [x, z] of spots) {
-        g2.add(toy(turned([[0.085 * S, 0], [0.1 * S, -0.022 * S], [0.12 * S, -0.012 * S], [0.126 * S, 0.014 * S], [0.11 * S, 0.03 * S], [0.09 * S, 0.026 * S], [0.085 * S, 0]], 14).translate(x * S, 0, z * S), lit(beige), { seed: seed + 1, vary: 0.08 }));
-        g2.add(toy(block(Math.abs(x) * 0.5 * S, 0.025 * S, 0.03 * S, [x * 0.6 * S, 0, z * 0.75 * S]), lit(dark), { seed }));
+        g2.add(toy(turned([[0.085 * S2, 0], [0.1 * S2, -0.022 * S2], [0.12 * S2, -0.012 * S2], [0.126 * S2, 0.014 * S2], [0.11 * S2, 0.03 * S2], [0.09 * S2, 0.026 * S2], [0.085 * S2, 0]], 14).translate(x * S2, 0, z * S2), lit(beige), { seed: seed + 1, vary: 0.08 }));
+        g2.add(toy(block(Math.abs(x) * 0.5 * S2, 0.025 * S2, 0.03 * S2, [x * 0.6 * S2, 0, z * 0.75 * S2]), lit(dark), { seed }));
       }
     });
     const rotors = named3(new Group(), "Rotors");
     for (const [x, z] of spots) {
       const r = new Group(), blades = new Group();
-      for (const a of [0, Math.PI / 2]) blades.add(toy(block(0.17 * S, 8e-3 * S, 0.026 * S, [0, 0, 0], 0.3).rotateY(a + 0.4), lit(dark), { seed }));
-      blades.add(toy(new CylinderGeometry(0.018 * S, 0.018 * S, 0.02 * S, 6), lit(2764084), { seed }));
+      for (const a of [0, Math.PI / 2]) blades.add(toy(block(0.17 * S2, 8e-3 * S2, 0.026 * S2, [0, 0, 0], 0.3).rotateY(a + 0.4), lit(dark), { seed }));
+      blades.add(toy(new CylinderGeometry(0.018 * S2, 0.018 * S2, 0.02 * S2, 6), lit(2764084), { seed }));
       r.add(merge(blades));
-      r.position.set(x * S, 5e-3 * S, z * S);
+      r.position.set(x * S2, 5e-3 * S2, z * S2);
       rotors.add(r);
     }
     out.add(rotors);
@@ -47097,11 +51297,11 @@ void main() {
   function battleship(options = {}) {
     const L = options.size ?? 1.2, seed = options.seed ?? 9, red = options.color ?? 12071994, charcoal = options.accent ?? 3948106;
     const light = 11843780, cyan = 5953760;
-    const coal = tone(charcoal, mix(charcoal, 16777215, 0.12));
+    const coal = tone(charcoal, mix2(charcoal, 16777215, 0.12));
     return ship("Battleship", (g2, engines, out) => {
       const sections = [[-0.5 * L, 0, 0.06 * L, 0], [-0.36 * L, 0.09 * L, 0.065 * L, 0.06 * L], [-0.12 * L, 0.13 * L, 0.065 * L, 0.08 * L], [0.34 * L, 0.13 * L, 0.065 * L, 0.08 * L], [0.44 * L, 0.11 * L, 0.06 * L, 0.07 * L]];
-      g2.add(toy(hull(sections, { shoulder: 0.92 }), (c, n) => n.y > 0.55 ? red : coal(c, n), { seed, vary: 0.07 }));
-      g2.add(toy(hull(sections.map(([z, w, , b]) => [z, w * 1.02, 4e-3 * L, b * 1.03]), { shoulder: 0.92 }), tone(mix(red, PALETTE.shade, 0.15)), { seed: seed + 1, vary: 0.07 }));
+      g2.add(toy(hull2(sections, { shoulder: 0.92 }), (c, n) => n.y > 0.55 ? red : coal(c, n), { seed, vary: 0.07 }));
+      g2.add(toy(hull2(sections.map(([z, w, , b]) => [z, w * 1.02, 4e-3 * L, b * 1.03]), { shoulder: 0.92 }), tone(mix2(red, PALETTE.shade, 0.15)), { seed: seed + 1, vary: 0.07 }));
       [[0.17, 0.06, 0.24, 0.095], [0.13, 0.06, 0.17, 0.155], [0.1, 0.05, 0.11, 0.21], [0.06, 0.04, 0.06, 0.255]].forEach(([w, h, d, y], k) => g2.add(toy(block(w * L, h * L, d * L, [0, y * L, 0.03 * L]), coal, { seed: seed + k })));
       g2.add(toy(block(0.102 * L, 0.014 * L, 0.02 * L, [0, 0.215 * L, -0.026 * L]), lit(cyan), { seed }));
       for (const side of [-1, 1]) for (const z of [-0.02, 0.02, 0.06]) g2.add(toy(block(6e-3 * L, 0.025 * L, 0.012 * L, [side * 0.067 * L, 0.155 * L, z * L]), lit(light), { seed }));
@@ -47138,13 +51338,13 @@ void main() {
         g2.add(m);
       };
       const hatch = block(0.36 * R, 0.44 * H, 0.05 * R);
-      hatch.userData = { face: mix(grey, 16777215, 0.1), edge: grey };
+      hatch.userData = { face: mix2(grey, 16777215, 0.1), edge: grey };
       onSide(hatch, Math.PI + 0.55, -0.04 * H);
       const window2 = block(0.18 * R, 0.16 * H, 0.03 * R).translate(0, 0.06 * H, 0.035 * R);
       window2.userData = { face: dark, edge: dark };
       onSide(window2, Math.PI + 0.55, -0.04 * H);
       const panel2 = block(0.26 * R, 0.2 * H, 0.04 * R);
-      panel2.userData = { face: blue, edge: mix(blue, PALETTE.shade, 0.2) };
+      panel2.userData = { face: blue, edge: mix2(blue, PALETTE.shade, 0.2) };
       onSide(panel2, Math.PI - 0.75, 0);
       const dir = new Vector3(0, 0.5, 0.86).normalize(), up2 = new Vector3(0, 1, 0), q = new Quaternion().setFromUnitVectors(up2, dir);
       for (const x of [-0.27, 0.27]) {
@@ -47152,7 +51352,7 @@ void main() {
         const bell = turned([[0.1 * R, 0], [0.14 * R, 0.12 * R], [0.24 * R, 0.3 * R], [0.31 * R, 0.44 * R], [0.25 * R, 0.44 * R], [0.12 * R, 0.3 * R], [0, 0.3 * R]], 10);
         bell.applyQuaternion(q).translate(at2.x, at2.y, at2.z);
         g2.add(toy(bell, lit(grey, 0.3), { seed: seed + 1, vary: 0.08 }));
-        const rim = ring(0.27 * R, 0.33 * R, 0.05 * R, 10).translate(0, 0.44 * R, 0);
+        const rim = ring2(0.27 * R, 0.33 * R, 0.05 * R, 10).translate(0, 0.44 * R, 0);
         rim.applyQuaternion(q).translate(at2.x, at2.y, at2.z);
         g2.add(toy(rim, lit(orange), { seed }));
         const e = exhaust(0.22 * R, 0.4 * R);
@@ -47197,7 +51397,7 @@ void main() {
       const cup = turned([[r * 0.78, 0], [r, h * 0.82], [r * 0.92, h * 1.04], [0, h * 1.04]], 8);
       cup.rotateZ(-lean * 2 * (i / n) * 0.9);
       cup.translate(p.x, p.y, p.z);
-      g2.add(toy(cup, lit(i % 2 ? tan : mix(tan, 16777215, 0.06), 0.3), { seed: seed + i, vary: 0.07 }));
+      g2.add(toy(cup, lit(i % 2 ? tan : mix2(tan, 16777215, 0.06), 0.3), { seed: seed + i, vary: 0.07 }));
     }
     const top = at2(1).add(new Vector3(0, 0.02 * H, 0));
     for (let k = 0; k < 8; k++) {
@@ -47226,21 +51426,21 @@ void main() {
     return g2;
   }
   function flowers(size = 0.35, options = {}) {
-    const S = size, seed = options.seed ?? 5, g2 = new Group(), stem = 4164142;
+    const S2 = size, seed = options.seed ?? 5, g2 = new Group(), stem = 4164142;
     const colours2 = options.colors ?? [PALETTE.red, PALETTE.yellow, 3837168, 10119904, PALETTE.red, PALETTE.yellow, 3837168];
     const middles = [PALETTE.yellow, PALETTE.red, PALETTE.yellow, PALETTE.yellow, PALETTE.yellow, PALETTE.red, PALETTE.yellow];
     for (let k = 0; k < 11; k++) {
-      const l = leaf(S * (0.3 + k % 3 * 0.05), S * 0.17, { rise: S * 0.1, droop: S * 0.12, fold: 0.3, segments: 4 });
+      const l = leaf(S2 * (0.3 + k % 3 * 0.05), S2 * 0.17, { rise: S2 * 0.1, droop: S2 * 0.12, fold: 0.3, segments: 4 });
       l.rotateY(k / 11 * Math.PI * 2 + 0.2);
       l.rotateZ(k % 2 ? 0.15 : 0);
-      l.translate(0, S * 0.02, 0);
+      l.translate(0, S2 * 0.02, 0);
       g2.add(toy(l, leaves(5220410, 3836462, 2778146), { seed: seed + k, vary: 0.08 }));
     }
     const spots = [[-0.05, -0.1, 0.42, 0.12], [0.13, -0.05, 0.34, 0.09], [-0.22, -0.02, 0.28, 0.08], [0.02, -0.01, 0.31, 0.08], [-0.13, 0.1, 0.24, 0.095], [0.1, 0.1, 0.22, 0.095], [0.25, 0.02, 0.3, 0.1]];
     spots.forEach(([x, z, h, r], k) => {
-      const top = new Vector3(x * S * 1.2, h * S, z * S);
-      g2.add(toy(taperedTube([new Vector3(x * S * 0.5, 0, z * S * 0.5), new Vector3(x * S * 0.9, h * S * 0.5, z * S * 0.8), top], S * 0.012, S * 9e-3, 5, 4), lit(stem), { seed }));
-      const head2 = blossom(r * S, colours2[k % colours2.length], middles[k % middles.length], 7 + k % 2, seed + k * 10);
+      const top = new Vector3(x * S2 * 1.2, h * S2, z * S2);
+      g2.add(toy(taperedTube([new Vector3(x * S2 * 0.5, 0, z * S2 * 0.5), new Vector3(x * S2 * 0.9, h * S2 * 0.5, z * S2 * 0.8), top], S2 * 0.012, S2 * 9e-3, 5, 4), lit(stem), { seed }));
+      const head2 = blossom(r * S2, colours2[k % colours2.length], middles[k % middles.length], 7 + k % 2, seed + k * 10);
       head2.rotation.set(0.5 + k % 3 * 0.1, Math.atan2(x, z + 0.3), 0, "YXZ");
       head2.position.copy(top);
       g2.add(head2);
@@ -47254,7 +51454,7 @@ void main() {
     g2.add(toy(turned([[s * 1.35, 0], [s * 1.15, height * 0.1], [s * 0.92, height * 0.55], [s * 0.85, height], [0, height]], 8), lit(cream, 0.2), { seed, vary: 0.06 }));
     const dome = flatCap ? [[s, 0], [c * 0.98, 0.02 * c], [c, 0.14 * c], [c * 0.8, 0.32 * c], [c * 0.4, 0.42 * c], [0, 0.44 * c]] : [[s, 0], [c * 0.97, 0], [c, 0.14 * c], [c * 0.86, 0.46 * c], [c * 0.52, 0.68 * c], [0, 0.74 * c]];
     const capGeo = turned(dome, 12).translate(0, height - 0.04 * c, 0);
-    g2.add(toy(capGeo, (cc, n) => n.y < -0.3 ? mix(cream, PALETTE.shade, 0.08) : lit(color, 0.2)(cc, n), { seed: seed + 1, vary: 0.08 }));
+    g2.add(toy(capGeo, (cc, n) => n.y < -0.3 ? mix2(cream, PALETTE.shade, 0.08) : lit(color, 0.2)(cc, n), { seed: seed + 1, vary: 0.08 }));
     if (options.dots) {
       const q = new Quaternion(), up2 = new Vector3(0, 1, 0);
       [[0, 0], [0.55, 0.3], [0.6, 2.2], [0.62, 4.1], [0.35, 1.2], [0.4, 3.3], [0.7, 5.3]].forEach(([t, a], k) => {
@@ -47268,7 +51468,7 @@ void main() {
     return g2;
   }
   function mushrooms(size = 0.3, options = {}) {
-    const S = size, seed = options.seed ?? 6, g2 = new Group();
+    const S2 = size, seed = options.seed ?? 6, g2 = new Group();
     const parts = [
       [0, -0.05, 0.48, 0.5, 14172218, true, "dome"],
       [-0.3, 0.05, 0.28, 0.38, 10504746, false, "dome"],
@@ -47278,8 +51478,8 @@ void main() {
       [0.32, 0.22, 0.12, 0.17, 11026474, false, "dome"]
     ];
     parts.forEach(([x, z, h, c, color, dots, shape], k) => {
-      const m = mushroom(h * S, c * S, color, { dots, shape, seed: seed + k * 10 });
-      m.position.set(x * S, 0, z * S);
+      const m = mushroom(h * S2, c * S2, color, { dots, shape, seed: seed + k * 10 });
+      m.position.set(x * S2, 0, z * S2);
       m.rotation.set((z > 0.1 ? 0.12 : 0) * (k % 2 ? 1 : -1), k, x * -0.25);
       g2.add(m);
     });
@@ -47308,7 +51508,7 @@ void main() {
     out.add(Object.assign(merge(g2), { name: "Mountain" }));
     return out;
   }
-  var cliff = (warm = 11036479, cool = 6180424) => (_c3, n) => n.y > 0.6 ? mix(warm, 16777215, 0.08) : n.x - n.z * 0.3 > 0 ? warm : cool;
+  var cliff = (warm = 11036479, cool = 6180424) => (_c3, n) => n.y > 0.6 ? mix2(warm, 16777215, 0.08) : n.x - n.z * 0.3 > 0 ? warm : cool;
   function waterfall(height = 0.5, options = {}) {
     const H = height, seed = options.seed ?? 8, rocks = new Group(), water = new Group(), blue = 3838698, pale = 9097983;
     const stone3 = (w, h, d, x, y, z, k) => rocks.add(toy(jitter(block(w * H, h * H, d * H, [x * H, y * H, z * H], 0.18), H * 0.012, seed + k), cliff(), { seed: seed + k, vary: 0.06 }));
@@ -47319,12 +51519,12 @@ void main() {
       const a = k / 12 * Math.PI * 2;
       edge.push([Math.cos(a) * H * (0.34 + Math.sin(a * 3) * 0.02), Math.sin(a) * H * (0.2 + Math.cos(a * 2) * 0.02) - H * 0.18]);
     }
-    water.add(toy(flat(slab(edge, H * 0.06, 0.2)).translate(0, H * 0.03, 0), (c, n) => n.y > 0.5 ? blue : mix(blue, PALETTE.shade, 0.25), { seed, vary: 0.05 }));
+    water.add(toy(flat(slab(edge, H * 0.06, 0.2)).translate(0, H * 0.03, 0), (c, n) => n.y > 0.5 ? blue : mix2(blue, PALETTE.shade, 0.25), { seed, vary: 0.05 }));
     for (const [r, z] of [[0.14, 0.2], [0.1, 0.26]]) water.add(toy(flat(slab([[-r * H, 0], [r * H, 0], [r * H * 0.9, 0.012 * H], [-r * H * 0.9, 0.012 * H]], H * 8e-3)).translate(0, H * 0.064, z * H), lit(pale), { seed }));
     const path = [new Vector3(0, 0.88 * H, -0.2 * H), new Vector3(0, 0.9 * H, -0.08 * H), new Vector3(0, 0.84 * H, 0), new Vector3(0, 0.62 * H, 0.04 * H), new Vector3(0, 0.34 * H, 0.05 * H), new Vector3(0, 0.08 * H, 0.06 * H)];
     water.add(toy(ribbon(path, 0.26 * H, 0.05 * H, { across: 5 }), (c, n) => {
       const k = Math.round((c.x / (0.26 * H) + 0.5) * 5);
-      return k === 1 || k === 4 ? pale : n.y < -0.5 ? mix(blue, PALETTE.shade, 0.2) : blue;
+      return k === 1 || k === 4 ? pale : n.y < -0.5 ? mix2(blue, PALETTE.shade, 0.2) : blue;
     }, { seed: seed + 1, vary: 0.05 }));
     for (let k = 0; k < 7; k++) water.add(toy(blob(H * (0.045 + k % 3 * 0.01), seed + k, 0, 0.15).scale(1, 0.6, 1).translate((k - 3) * 0.045 * H, 0.08 * H, (0.1 + k % 2 * 0.03) * H), lit(16185596, 0.1), { seed }));
     for (const [x, y] of [[-0.05, 0.2], [0, 0.24], [0.06, 0.2]]) water.add(toy(blob(H * 0.014, seed, 0, 0.1).translate(x * H, y * H, 0.12 * H), lit(16185596, 0.1), { seed }));
@@ -47334,7 +51534,7 @@ void main() {
   }
   function volcano(height = 0.5, options = {}) {
     const H = height, R = H * 0.62, seed = options.seed ?? 9, g2 = new Group(), lava = 16742943, top = 0.8 * H, rTop = 0.3 * R;
-    const rock2 = (c, n) => mix(n.x - n.z * 0.3 > 0 ? 9071192 : 6180952, PALETTE.shade, Math.max(0, 0.3 - c.y / H) * 0.5);
+    const rock2 = (c, n) => mix2(n.x - n.z * 0.3 > 0 ? 9071192 : 6180952, PALETTE.shade, Math.max(0, 0.3 - c.y / H) * 0.5);
     g2.add(toy(turned([[0, 0], [R, 0], [R * 0.97, 0.07 * H], [rTop, top], [rTop * 0.75, top], [rTop * 0.6, top - 0.06 * H], [0, top - 0.06 * H]], 10), rock2, { seed, vary: 0.06 }));
     const radiusAt = (y) => R * 0.97 + (rTop - R * 0.97) * ((y - 0.07 * H) / (top - 0.07 * H));
     g2.add(toy(turned([[radiusAt(0.62 * H) * 1.03, 0.62 * H], [rTop * 1.05, top + 5e-3 * H], [rTop * 0.72, top + 5e-3 * H]], 10), lit(lava, 0.2), { seed: seed + 1, vary: 0.08 }));
@@ -47360,7 +51560,7 @@ void main() {
     out.add(Object.assign(merge(smoke), { name: "Smoke" }));
     return out;
   }
-  var stone = (height, cool = 6056844, warm = 9074816) => (c, n) => mix(n.x + n.z * 0.4 < 0 ? cool : warm, PALETTE.shade, Math.max(0, 0.35 - c.y / height) * 0.6);
+  var stone = (height, cool = 6056844, warm = 9074816) => (c, n) => mix2(n.x + n.z * 0.4 < 0 ? cool : warm, PALETTE.shade, Math.max(0, 0.35 - c.y / height) * 0.6);
   function cave(size = 0.6, options = {}) {
     const R = size / 2, seed = options.seed ?? 10, g2 = new Group(), H = R * 0.85;
     const dome = lumps(blob(R, seed, 2, 0.06), 4, { amount: 0.14, seed });
@@ -47371,47 +51571,47 @@ void main() {
     const rock2 = stone(H, 4872312, 8021616);
     g2.add(toy(dome, rock2, { seed, vary: 0.06 }));
     const arch = [];
-    const mw = R * 0.36, mh = R * 0.56, mx = R * 0.18;
+    const mw = R * 0.36, mh = R * 0.56, mx2 = R * 0.18;
     for (let k = 0; k <= 8; k++) {
       const a = Math.PI * (k / 8);
-      arch.push([mx + Math.cos(a) * mw, Math.sin(a) * mh * (0.85 + 0.15 * Math.sin(a * 3))]);
+      arch.push([mx2 + Math.cos(a) * mw, Math.sin(a) * mh * (0.85 + 0.15 * Math.sin(a * 3))]);
     }
-    const mouth = slab(arch, R * 0.5, 0.05);
-    mouth.translate(0, 0, R * 0.62);
-    g2.add(toy(mouth, (_c3, n) => n.z > 0.5 ? 1381406 : 2368046, { seed }));
+    const mouth2 = slab(arch, R * 0.5, 0.05);
+    mouth2.translate(0, 0, R * 0.62);
+    g2.add(toy(mouth2, (_c3, n) => n.z > 0.5 ? 1381406 : 2368046, { seed }));
     const rim = [];
     for (let k = 0; k <= 10; k++) {
       const a = Math.PI * (k / 10);
-      rim.push(new Vector3(mx + Math.cos(a) * mw * 1.08, Math.sin(a) * mh * 1.05, R * 0.86 - Math.sin(a) * R * 0.1));
+      rim.push(new Vector3(mx2 + Math.cos(a) * mw * 1.08, Math.sin(a) * mh * 1.05, R * 0.86 - Math.sin(a) * R * 0.1));
     }
     g2.add(toy(jitter(taperedTube(rim, R * 0.1, R * 0.09, 6, 10), R * 0.025, seed), rock2, { seed: seed + 1, vary: 0.06 }));
-    for (const side of [-1, 1]) g2.add(toy(blob(R * 0.14, seed + side, 1, 0.15).scale(1, 0.75, 1).translate(mx + side * mw * 1.1, R * 0.07, R * 0.84), rock2, { seed }));
+    for (const side of [-1, 1]) g2.add(toy(blob(R * 0.14, seed + side, 1, 0.15).scale(1, 0.75, 1).translate(mx2 + side * mw * 1.1, R * 0.07, R * 0.84), rock2, { seed }));
     const out = new Group();
     out.add(Object.assign(merge(g2), { name: "Cave" }));
     return out;
   }
   function campfire(size = 0.4, options = {}) {
-    const S = size, seed = options.seed ?? 11, g2 = new Group(), r = random3(seed);
+    const S2 = size, seed = options.seed ?? 11, g2 = new Group(), r = random3(seed);
     for (let k = 0; k < 9; k++) {
-      const a = k / 9 * Math.PI * 2, rr = S * (0.065 + r() * 0.02);
-      g2.add(toy(blob(rr, seed + k, 1, 0.18).scale(1.2, 0.75, 1).translate(Math.cos(a) * S * 0.38, rr * 0.6, Math.sin(a) * S * 0.38), stone(S * 0.3, 7238288, 9339536), { seed: seed + k, vary: 0.06 }));
+      const a = k / 9 * Math.PI * 2, rr = S2 * (0.065 + r() * 0.02);
+      g2.add(toy(blob(rr, seed + k, 1, 0.18).scale(1.2, 0.75, 1).translate(Math.cos(a) * S2 * 0.38, rr * 0.6, Math.sin(a) * S2 * 0.38), stone(S2 * 0.3, 7238288, 9339536), { seed: seed + k, vary: 0.06 }));
     }
     for (let k = 0; k < 4; k++) {
-      const a = k / 4 * Math.PI + 0.3, log2 = new CylinderGeometry(S * 0.035, S * 0.04, S * 0.46, 6);
+      const a = k / 4 * Math.PI + 0.3, log2 = new CylinderGeometry(S2 * 0.035, S2 * 0.04, S2 * 0.46, 6);
       log2.rotateZ(Math.PI / 2 - 0.22);
       log2.rotateY(a);
-      log2.translate(0, S * 0.06, 0);
+      log2.translate(0, S2 * 0.06, 0);
       g2.add(toy(log2, (_c3, n) => Math.abs(n.y) > 0.9 ? 15253642 : lit(10506797, 0.25)(_c3, n), { seed: seed + 20 + k, vary: 0.08 }));
     }
     const out = new Group();
     out.add(Object.assign(merge(g2), { name: "Campfire" }));
-    const flame = fire(S * 0.6, { seed });
-    flame.position.y = S * 0.05;
+    const flame = fire(S2 * 0.6, { seed });
+    flame.position.y = S2 * 0.05;
     out.add(flame);
     const sparks = new Group();
     for (const [x, y, z] of [[-0.06, 0.75, 0.02], [0.03, 0.85, -0.02], [0.1, 0.7, 0.04]]) {
-      const spark = new Mesh(new ConeGeometry(S * 0.012, S * 0.04, 4), glowMat(16752688));
-      spark.position.set(x * S, y * S, z * S);
+      const spark = new Mesh(new ConeGeometry(S2 * 0.012, S2 * 0.04, 4), glowMat(16752688));
+      spark.position.set(x * S2, y * S2, z * S2);
       sparks.add(spark);
     }
     out.add(Object.assign(sparks, { name: "Sparks" }));
@@ -47458,28 +51658,28 @@ void main() {
 
   // src/punto/style/gear.ts
   var named4 = (o, name) => (o.name = name, o);
-  var tone2 = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix(c, PALETTE.shade, 0.35) : mix(c, PALETTE.shade, 0.1);
+  var tone2 = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix2(c, PALETTE.shade, 0.35) : mix2(c, PALETTE.shade, 0.1);
   function pistol(options = {}) {
     const L = options.size ?? 0.2, blue = options.color ?? 4157392, grey = options.frame ?? 8028310, g2 = new Group(), out = named4(new Group(), "Pistol");
     const k = L / 0.2;
     const v = (x) => x * k;
-    g2.add(toy(hull([[v(-0.172), v(0.028), v(0.024), v(0.02)], [v(-0.16), v(0.032), v(0.028), v(0.022)], [v(0.02), v(0.032), v(0.028), v(0.022)], [v(0.036), v(0.028), v(0.022), v(0.02)]], { shoulder: 0.82 }).translate(0, v(0.035), 0), tone2(blue, mix(blue, 16777215, 0.22)), { vary: 0.08 }));
-    for (let i = 0; i < 4; i++) g2.add(toy(block(v(0.066), v(0.03), v(4e-3), [0, v(0.04), v(0 + i * 8e-3)]), tone2(mix(blue, PALETTE.shade, 0.25)), {}));
-    g2.add(toy(ring(v(9e-3), v(0.016), v(0.012), 8).rotateX(Math.PI / 2).translate(0, v(0.035), v(-0.176)), lit(grey), {}));
+    g2.add(toy(hull2([[v(-0.172), v(0.028), v(0.024), v(0.02)], [v(-0.16), v(0.032), v(0.028), v(0.022)], [v(0.02), v(0.032), v(0.028), v(0.022)], [v(0.036), v(0.028), v(0.022), v(0.02)]], { shoulder: 0.82 }).translate(0, v(0.035), 0), tone2(blue, mix2(blue, 16777215, 0.22)), { vary: 0.08 }));
+    for (let i = 0; i < 4; i++) g2.add(toy(block(v(0.066), v(0.03), v(4e-3), [0, v(0.04), v(0 + i * 8e-3)]), tone2(mix2(blue, PALETTE.shade, 0.25)), {}));
+    g2.add(toy(ring2(v(9e-3), v(0.016), v(0.012), 8).rotateX(Math.PI / 2).translate(0, v(0.035), v(-0.176)), lit(grey), {}));
     g2.add(toy(new CylinderGeometry(v(9e-3), v(9e-3), v(6e-3), 8).rotateX(Math.PI / 2).translate(0, v(0.035), v(-0.175)), 1842726, {}));
     g2.add(toy(block(v(0.01), v(0.01), v(0.012), [0, v(0.064), v(-0.155)]), lit(grey), {}));
     g2.add(toy(block(v(0.03), v(0.01), v(0.01), [0, v(0.064), v(0.026)]), lit(grey), {}));
-    g2.add(toy(block(v(0.05), v(0.022), v(0.15), [0, v(6e-3), v(-0.06)]), tone2(grey, mix(grey, 16777215, 0.15)), {}));
+    g2.add(toy(block(v(0.05), v(0.022), v(0.15), [0, v(6e-3), v(-0.06)]), tone2(grey, mix2(grey, 16777215, 0.15)), {}));
     g2.add(toy(block(v(0.04), v(0.01), v(0.05), [0, v(-0.032), v(-0.04)]), lit(grey), {}));
     g2.add(toy(block(v(0.04), v(0.034), v(0.01), [0, v(-0.015), v(-0.068)]), lit(grey), {}));
     g2.add(toy(block(v(0.012), v(0.024), v(8e-3), [0, v(-0.012), v(-0.035)]), lit(4869722), {}));
     const grip = new Group();
-    grip.add(toy(block(v(0.046), v(0.11), v(0.05), [0, v(-0.05), 0]), tone2(grey, mix(grey, 16777215, 0.12)), {}));
+    grip.add(toy(block(v(0.046), v(0.11), v(0.05), [0, v(-0.05), 0]), tone2(grey, mix2(grey, 16777215, 0.12)), {}));
     for (const side of [-1, 1]) {
-      grip.add(toy(block(v(6e-3), v(0.075), v(0.036), [side * v(0.023), v(-0.052), 0]), tone2(mix(grey, 9071194, 0.35)), {}));
+      grip.add(toy(block(v(6e-3), v(0.075), v(0.036), [side * v(0.023), v(-0.052), 0]), tone2(mix2(grey, 9071194, 0.35)), {}));
       for (const y of [-0.028, -0.078]) grip.add(toy(new CylinderGeometry(v(5e-3), v(5e-3), v(4e-3), 6).rotateZ(Math.PI / 2).translate(side * v(0.027), v(y), 0), lit(12106952), {}));
     }
-    grip.add(toy(block(v(0.05), v(0.012), v(0.056), [0, v(-0.108), 0]), lit(mix(grey, PALETTE.shade, 0.2)), {}));
+    grip.add(toy(block(v(0.05), v(0.012), v(0.056), [0, v(-0.108), 0]), lit(mix2(grey, PALETTE.shade, 0.2)), {}));
     grip.rotation.x = -0.28;
     grip.position.set(0, v(0), v(0.01));
     g2.add(grip);
@@ -47503,8 +51703,8 @@ void main() {
       }
     }
     g2.add(toy(forward(new CylinderGeometry(v(0.012), v(0.012), v(0.12), 8)).translate(0, v(0.04), v(-0.14)), lit(purple, 0.2), {}));
-    [[0.024, -0.098], [0.029, -0.124], [0.034, -0.15]].forEach(([r, z]) => g2.add(toy(ring(v(r) * 0.72, v(r), v(8e-3), 10).rotateX(Math.PI / 2).translate(0, v(0.04), v(z)), lit(orange, 0.2), {})));
-    g2.add(toy(ring(v(0.022), v(0.036), v(0.01), 10).rotateX(Math.PI / 2).translate(0, v(0.04), v(-0.168)), lit(purple, 0.2), {}));
+    [[0.024, -0.098], [0.029, -0.124], [0.034, -0.15]].forEach(([r, z]) => g2.add(toy(ring2(v(r) * 0.72, v(r), v(8e-3), 10).rotateX(Math.PI / 2).translate(0, v(0.04), v(z)), lit(orange, 0.2), {})));
+    g2.add(toy(ring2(v(0.022), v(0.036), v(0.01), 10).rotateX(Math.PI / 2).translate(0, v(0.04), v(-0.168)), lit(purple, 0.2), {}));
     g2.add(toy(blob(v(0.016), 3, 1, 0.05).translate(0, v(0.04), v(-0.21)), lit(16756800, 0.15), { emissive: 3807232 }));
     const grip = new Group();
     grip.add(toy(block(v(0.042), v(0.09), v(0.046), [0, v(-0.04), 0]), lit(orange, 0.25), {}));
@@ -47512,7 +51712,7 @@ void main() {
     grip.rotation.x = -0.3;
     grip.position.set(0, 0, v(0.02));
     g2.add(grip);
-    g2.add(toy(ring(v(0.012), v(0.02), v(8e-3), 8).rotateZ(Math.PI / 2).translate(0, v(-8e-3), v(-0.03)), lit(orange, 0.25), {}));
+    g2.add(toy(ring2(v(0.012), v(0.02), v(8e-3), 8).rotateZ(Math.PI / 2).translate(0, v(-8e-3), v(-0.03)), lit(orange, 0.25), {}));
     g2.add(toy(block(v(8e-3), v(0.018), v(6e-3), [0, v(-6e-3), v(-0.026)]), lit(purple), {}));
     out.add(named4(merge(g2), "Body"), named4(vents, "Vents"));
     const muzzle = named4(new Object3D(), "Muzzle");
@@ -47523,8 +51723,8 @@ void main() {
   function sword(options = {}) {
     const k = (options.size ?? 0.75) / 0.75, v = (x) => x * k, steel = options.steel ?? 11847396, gem = options.gem ?? 3836648;
     const leather = 9062956, g2 = new Group(), out = named4(new Group(), "Sword");
-    const steelPaint = (c, n) => n.x < -0.3 ? mix(steel, 4876968, 0.5) : n.z > 0.3 ? mix(steel, 16777215, 0.3) : n.x > 0.3 ? mix(steel, 9085136, 0.3) : steel;
-    const blade = hull([[v(-0.66), 0, 0, 0], [v(-0.57), v(0.052), v(0.017), v(0.017)], [v(-0.36), v(0.055), v(0.018), v(0.018)], [v(-0.34), v(0.048), v(0.017), v(0.017)], [0, v(0.056), v(0.019), v(0.019)]], { shoulder: 0.25 });
+    const steelPaint = (c, n) => n.x < -0.3 ? mix2(steel, 4876968, 0.5) : n.z > 0.3 ? mix2(steel, 16777215, 0.3) : n.x > 0.3 ? mix2(steel, 9085136, 0.3) : steel;
+    const blade = hull2([[v(-0.66), 0, 0, 0], [v(-0.57), v(0.052), v(0.017), v(0.017)], [v(-0.36), v(0.055), v(0.018), v(0.018)], [v(-0.34), v(0.048), v(0.017), v(0.017)], [0, v(0.056), v(0.019), v(0.019)]], { shoulder: 0.25 });
     blade.rotateX(Math.PI / 2).translate(0, v(0.09), 0);
     const bladeMesh = toy(blade, steelPaint, { vary: 0.07 });
     const fuller = new Group();
@@ -47532,11 +51732,11 @@ void main() {
     const guard = slab([[v(-0.12), 0], [v(-0.07), v(-0.022)], [v(0.07), v(-0.022)], [v(0.12), 0], [v(0.07), v(0.03)], [v(-0.07), v(0.03)]], v(0.04), 0.3);
     g2.add(toy(guard.translate(0, v(0.075), 0), steelPaint, {}));
     for (const side of [-1, 1]) {
-      g2.add(toy(block(v(0.05), v(0.05), v(0.012), [0, v(0.078), side * v(0.022)]), lit(mix(steel, 6982336, 0.3)), {}));
+      g2.add(toy(block(v(0.05), v(0.05), v(0.012), [0, v(0.078), side * v(0.022)]), lit(mix2(steel, 6982336, 0.3)), {}));
       g2.add(toy(new OctahedronGeometry(v(0.02)).scale(1, 1, 0.5).translate(0, v(0.078), side * v(0.03)), lit(gem, 0.15), { vary: 0.12 }));
     }
     g2.add(toy(new CylinderGeometry(v(0.018), v(0.02), v(0.13), 6), lit(leather, 0.25), {}));
-    for (const y of [-0.045, -0.015, 0.015, 0.045]) g2.add(toy(new CylinderGeometry(v(0.022), v(0.022), v(0.01), 6).rotateY(0.3).translate(0, v(y), 0), lit(mix(leather, PALETTE.shade, 0.25)), {}));
+    for (const y of [-0.045, -0.015, 0.015, 0.045]) g2.add(toy(new CylinderGeometry(v(0.022), v(0.022), v(0.01), 6).rotateY(0.3).translate(0, v(y), 0), lit(mix2(leather, PALETTE.shade, 0.25)), {}));
     g2.add(toy(new OctahedronGeometry(v(0.032)).scale(1, 1.2, 0.7).translate(0, v(-0.09), 0), steelPaint, {}));
     out.add(named4(merge(g2), "Hilt"));
     const bladeGroup = named4(new Group(), "Blade");
@@ -47559,7 +51759,7 @@ void main() {
       g2.add(toy(new CylinderGeometry(v(0.019), v(0.019), v(0.035), 6).translate(0, side * v(0.385), v(0.14)), lit(14206106, 0.2), {}));
       g2.add(toy(new CylinderGeometry(v(0.046), v(0.046), v(0.065), 6).scale(1.1, 1, 0.85).translate(0, side * v(0.08), v(3e-3)), lit(wrap2, 0.25), { vary: 0.08 }));
     }
-    g2.add(toy(new CylinderGeometry(v(0.03), v(0.03), v(0.12), 6), lit(mix(wood, PALETTE.shade, 0.15), 0.25), {}));
+    g2.add(toy(new CylinderGeometry(v(0.03), v(0.03), v(0.12), 6), lit(mix2(wood, PALETTE.shade, 0.15), 0.25), {}));
     out.add(named4(merge(g2), "Body"));
     out.add(named4(toy(rod(new Vector3(0, tipY, tipZ), new Vector3(0, -tipY, tipZ), v(45e-4)), lit(14673130), {}), "String"));
     const arrow = new Group();
@@ -47578,7 +51778,7 @@ void main() {
     return out;
   }
   function slingshot(options = {}) {
-    const k = (options.size ?? 0.24) / 0.24, v = (x) => x * k, wood = options.wood ?? 13133882, band2 = options.band ?? 11020842;
+    const k = (options.size ?? 0.24) / 0.24, v = (x) => x * k, wood = options.wood ?? 13133882, band3 = options.band ?? 11020842;
     const g2 = new Group(), out = named4(new Group(), "Slingshot");
     g2.add(toy(taperedTube([new Vector3(0, v(-0.11), 0), new Vector3(0, v(-0.04), v(4e-3)), new Vector3(0, v(0.02), 0)], v(0.02), v(0.018), 6, 3), lit(wood, 0.3), { vary: 0.08 }));
     const tips = [];
@@ -47586,12 +51786,12 @@ void main() {
       const tip = new Vector3(side * v(0.06), v(0.115), 0);
       tips.push(tip);
       g2.add(toy(taperedTube([new Vector3(0, v(0.01), 0), new Vector3(side * v(0.025), v(0.05), 0), new Vector3(side * v(0.05), v(0.085), 0), tip], v(0.018), v(0.016), 6, 4), lit(wood, 0.3), { vary: 0.08 }));
-      g2.add(toy(new CylinderGeometry(v(0.02), v(0.02), v(0.022), 6).rotateZ(side * -0.3).translate(side * v(0.055), v(0.1), 0), lit(band2, 0.2), {}));
+      g2.add(toy(new CylinderGeometry(v(0.02), v(0.02), v(0.022), 6).rotateZ(side * -0.3).translate(side * v(0.055), v(0.1), 0), lit(band3, 0.2), {}));
     }
     out.add(named4(merge(g2), "Body"));
     const pouchAt = new Vector3(0, v(0.07), v(0.17)), bands2 = new Group();
-    for (const tip of tips) bands2.add(toy(ribbon([tip.clone().add(new Vector3(0, v(4e-3), v(5e-3))), tip.clone().lerp(pouchAt, 0.5), pouchAt], v(0.012), v(5e-3), { side: new Vector3(0, 1, 0) }), lit(band2, 0.2), {}));
-    bands2.add(toy(blob(v(0.02), 4, 1, 0.1).scale(1.3, 1, 0.7).translate(pouchAt.x, pouchAt.y, pouchAt.z), lit(mix(band2, PALETTE.shade, 0.2), 0.2), {}));
+    for (const tip of tips) bands2.add(toy(ribbon([tip.clone().add(new Vector3(0, v(4e-3), v(5e-3))), tip.clone().lerp(pouchAt, 0.5), pouchAt], v(0.012), v(5e-3), { side: new Vector3(0, 1, 0) }), lit(band3, 0.2), {}));
+    bands2.add(toy(blob(v(0.02), 4, 1, 0.1).scale(1.3, 1, 0.7).translate(pouchAt.x, pouchAt.y, pouchAt.z), lit(mix2(band3, PALETTE.shade, 0.2), 0.2), {}));
     out.add(named4(merge(bands2), "Pouch"));
     out.add(named4(toy(blob(v(0.021), 7, 1, 0.08).translate(pouchAt.x, pouchAt.y + v(6e-3), pouchAt.z - v(0.012)), lit(16774360, 0.1), { emissive: 11571272 }), "Stone"));
     const muzzle = named4(new Object3D(), "Muzzle");
@@ -47603,7 +51803,7 @@ void main() {
     const R = (options.size ?? 0.5) / 2, field = options.field ?? 6270522, gold = options.metal ?? 15249456, rim = 11838614;
     const g2 = new Group(), out = named4(new Group(), "Shield"), front = -0.05 * R / 0.25;
     const toFront = (geo, z) => geo.rotateX(-Math.PI / 2).translate(0, 0, front - z);
-    g2.add(toy(ring(R * 0.84, R, R * 0.16, 12).rotateX(Math.PI / 2).translate(0, 0, front), lit(rim, 0.25), { vary: 0.07 }));
+    g2.add(toy(ring2(R * 0.84, R, R * 0.16, 12).rotateX(Math.PI / 2).translate(0, 0, front), lit(rim, 0.25), { vary: 0.07 }));
     g2.add(toy(toFront(turned([[0, 0], [R * 0.86, 0], [R * 0.85, R * 0.06], [R * 0.5, R * 0.17], [0, R * 0.2]], 12), 0), (c, n) => lit(field, 0.2)(c, n), { vary: 0.14 }));
     for (let k = 0; k < 4; k++) {
       const arm = slab([[R * 0.18, -R * 0.08], [R * 0.6, -R * 0.07], [R * 0.76, 0], [R * 0.6, R * 0.07], [R * 0.18, R * 0.08]], R * 0.07, 0.3);
@@ -47621,7 +51821,7 @@ void main() {
     const k = (options.size ?? 0.36) / 0.36, v = (x) => x * k, shaft = options.shaft ?? 5913288, gold = options.metal ?? 15247416;
     const g2 = new Group(), out = named4(new Group(), "Wand"), shimmer = [3850480, 3826400, 10109664, 5933816];
     const crystalPaint = (c, n) => shimmer[Math.floor(Math.abs(n.x * 3.1 + n.y * 2.3 + n.z * 1.7) * 2) % shimmer.length];
-    g2.add(toy(hull([[v(-0.26), v(0.019), v(0.016), v(0.016)], [v(0.07), v(0.024), v(0.021), v(0.021)]], { shoulder: 0.5 }), (c, n) => lit(mix(shaft, 9067248, Math.max(0, -c.z / v(0.26)) * 0.4), 0.25)(c, n), { vary: 0.1 }));
+    g2.add(toy(hull2([[v(-0.26), v(0.019), v(0.016), v(0.016)], [v(0.07), v(0.024), v(0.021), v(0.021)]], { shoulder: 0.5 }), (c, n) => lit(mix2(shaft, 9067248, Math.max(0, -c.z / v(0.26)) * 0.4), 0.25)(c, n), { vary: 0.1 }));
     for (const z of [-0.255, 0.065]) g2.add(toy(forward(turned([[v(0.028), v(-0.014)], [v(0.031), 0], [v(0.028), v(0.014)], [0, v(0.014)], [0, v(-0.014)]], 6)).translate(0, 0, v(z)), lit(gold, 0.25), {}));
     g2.add(toy(new OctahedronGeometry(v(0.026)).scale(1, 1, 1.6).translate(0, 0, v(0.105)), crystalPaint, {}));
     out.add(named4(merge(g2), "Shaft"));
@@ -47642,7 +51842,7 @@ void main() {
   function hammer(options = {}) {
     const k = (options.size ?? 0.45) / 0.45, v = (x) => x * k, wood = options.wood ?? 8014380;
     const cool = options.head ?? 7636136, warm = 12099744;
-    const stonePaint = (c, n) => n.y > 0.6 ? mix(warm, 16777215, 0.1) : n.x > 0.4 ? warm : n.x < -0.4 ? mix(cool, PALETTE.shade, 0.15) : cool;
+    const stonePaint = (c, n) => n.y > 0.6 ? mix2(warm, 16777215, 0.1) : n.x > 0.4 ? warm : n.x < -0.4 ? mix2(cool, PALETTE.shade, 0.15) : cool;
     const g2 = new Group(), head2 = new Group(), out = named4(new Group(), "Hammer");
     g2.add(toy(turned([[v(0.022), v(-0.115)], [v(0.02), v(0.1)], [v(0.017), v(0.27)], [0, v(0.27)]], 6), lit(wood, 0.3), { vary: 0.08 }));
     g2.add(toy(turned([[0, v(-0.15)], [v(0.026), v(-0.15)], [v(0.03), v(-0.135)], [v(0.03), v(-0.11)], [v(0.024), v(-0.1)], [0, v(-0.1)]], 8), lit(9080474, 0.25), {}));
@@ -47658,7 +51858,7 @@ void main() {
     g2.add(toy(forward(turned([[0, v(-0.07)], [v(0.026), v(-0.07)], [v(0.028), v(-0.06)], [v(0.028), v(0.09)], [v(0.032), v(0.1)], [0, v(0.1)]], 8)), lit(yellow, 0.25), { vary: 0.08 }));
     g2.add(toy(forward(turned([[0, v(-0.1)], [v(0.026), v(-0.1)], [v(0.031), v(-0.09)], [v(0.031), v(-0.065)], [v(0.026), v(-0.06)], [0, v(-0.06)]], 8)), lit(black, 0.25), {}));
     g2.add(toy(forward(turned([[0, v(0.095)], [v(0.031), v(0.095)], [v(0.044), v(0.14)], [v(0.046), v(0.16)], [0, v(0.16)]], 8)), lit(black, 0.25), {}));
-    g2.add(toy(ring(v(0.036), v(0.048), v(0.01), 8).rotateX(Math.PI / 2).translate(0, 0, v(-0.163)), lit(15237690, 0.2), {}));
+    g2.add(toy(ring2(v(0.036), v(0.048), v(0.01), 8).rotateX(Math.PI / 2).translate(0, 0, v(-0.163)), lit(15237690, 0.2), {}));
     g2.add(toy(block(v(0.014), v(0.014), v(0.03), [0, v(0.028), v(-0.03)], 0.25), lit(black, 0.2), {}));
     out.add(named4(merge(g2), "Body"));
     const lens = new Mesh(new CylinderGeometry(v(0.036), v(0.036), v(6e-3), 8).rotateX(Math.PI / 2), glowMat(16773824));
@@ -47667,8 +51867,8 @@ void main() {
     const reach = options.reach ?? v(0.3);
     const beamGeo = new ConeGeometry(reach * 0.32, reach, 12, 1, true);
     beamGeo.rotateX(Math.PI / 2).translate(0, 0, v(-0.165) - reach / 2);
-    const beam = new Mesh(beamGeo, glowMat(options.beam ?? 16773296, 0.18));
-    out.add(named4(beam, "Beam"));
+    const beam2 = new Mesh(beamGeo, glowMat(options.beam ?? 16773296, 0.18));
+    out.add(named4(beam2, "Beam"));
     const muzzle = named4(new Object3D(), "Muzzle");
     muzzle.position.set(0, 0, v(-0.17));
     out.add(muzzle);
@@ -47683,7 +51883,7 @@ void main() {
     const guides = [0.3, 0.52, 0.72, 0.88].map((t) => {
       const i = Math.min(2, Math.floor(t * 3)), p = along[i].clone().lerp(along[i + 1], t * 3 - i), at2 = p.clone().add(new Vector3(0, 0, v(0.036)));
       g2.add(toy(rod(p, at2.clone().add(new Vector3(0, 0, -v(8e-3))), v(3e-3), 4), lit(white, 0.15), {}));
-      g2.add(toy(ring(v(6e-3), v(0.011), v(3e-3), 8).translate(at2.x, at2.y, at2.z), lit(white, 0.15), {}));
+      g2.add(toy(ring2(v(6e-3), v(0.011), v(3e-3), 8).translate(at2.x, at2.y, at2.z), lit(white, 0.15), {}));
       return at2;
     });
     out.add(named4(merge(g2), "Rod"));
@@ -47711,13 +51911,13 @@ void main() {
   // src/punto/style/sports.ts
   var named5 = (o, name) => (o.name = name, o);
   function bullseyeTarget(options = {}) {
-    const R = (options.size ?? 0.6) / 2, H = options.height ?? 0.55, out = named5(new Group(), "Target"), face = new Group(), stand = new Group();
+    const R = (options.size ?? 0.6) / 2, H = options.height ?? 0.55, out = named5(new Group(), "Target"), face2 = new Group(), stand = new Group();
     const colours2 = options.colors ?? [15921386, 2771656, 6988008, 14694446, 15921386];
     colours2.forEach((c, i) => {
       const r = R * (1 - i * 0.2), t = R * (0.16 + i * 0.03);
-      face.add(toy(turned([[r, 0], [r, t * 0.8], [r * 0.96, t], [0, t]], 14).rotateX(Math.PI / 2).translate(0, H, -t / 2 + R * 0.08), (cc, n) => n.z > 0.5 ? c : mix(c, PALETTE.shade, 0.15), { seed: i, vary: 0.05 }));
+      face2.add(toy(turned([[r, 0], [r, t * 0.8], [r * 0.96, t], [0, t]], 14).rotateX(Math.PI / 2).translate(0, H, -t / 2 + R * 0.08), (cc, n) => n.z > 0.5 ? c : mix2(c, PALETTE.shade, 0.15), { seed: i, vary: 0.05 }));
     });
-    out.add(named5(merge(face), "Face"));
+    out.add(named5(merge(face2), "Face"));
     out.userData.target = { centre: new Vector3(0, H, 0), radius: R, rings: colours2.length };
     const wood = 12088382;
     for (const side of [-1, 1]) stand.add(toy(taperedTube([new Vector3(side * R * 0.4, H - R * 0.3, -R * 0.12), new Vector3(side * R * 0.95, 0, R * 0.15)], R * 0.1, R * 0.085, 4, 2), lit(wood, 0.3), {}));
@@ -47790,9 +51990,9 @@ void main() {
       }
       v.push(0, 0, z, ...[Math.cos(a0) * DART_RINGS[0] * R, Math.sin(a0) * DART_RINGS[0] * R, z], ...[Math.cos(a1) * DART_RINGS[0] * R, Math.sin(a1) * DART_RINGS[0] * R, z]);
     }
-    const face = new BufferGeometry();
-    face.setAttribute("position", new Float32BufferAttribute(v, 3));
-    face.computeVertexNormals();
+    const face2 = new BufferGeometry();
+    face2.setAttribute("position", new Float32BufferAttribute(v, 3));
+    face2.computeVertexNormals();
     const paint2 = (c) => {
       const r = Math.hypot(c.x, c.y) / R, k = Math.floor((Math.PI / 2 - Math.atan2(c.y, c.x) + step / 2 + Math.PI * 4) % (Math.PI * 2) / step), odd = k % 2 === 1;
       if (r < DART_RINGS[0]) return 14170674;
@@ -47802,7 +52002,7 @@ void main() {
     };
     const g2 = new Group();
     g2.add(toy(body, lit(4862504, 0.25), { vary: 0.07 }));
-    g2.add(toy(face, paint2, { vary: 0.04 }));
+    g2.add(toy(face2, paint2, { vary: 0.04 }));
     const faceMesh = named5(merge(g2), "Face");
     faceMesh.position.y = H;
     out.add(faceMesh);
@@ -47844,7 +52044,7 @@ void main() {
     g2.add(toy(slab([[-0.17, 0], [0.17, 0], [0.17, 0.24], [-0.17, 0.24]], 0.012, 0.2, [[[-0.14, 0.03], [0.14, 0.03], [0.14, 0.21], [-0.14, 0.21]]]).translate(0, H + 0.02, boardZ + 0.02), lit(orange, 0.2), {}));
     g2.add(toy(block(0.12, 0.05, 0.13, [0, H, boardZ + 0.08]), lit(orange, 0.25), {}));
     out.add(named5(merge(g2), "Board"));
-    out.add(named5(toy(ring(rimR, rimR + 0.025, 0.03, 14).translate(0, H, rimZ), lit(orange, 0.2), { vary: 0.06 }), "Rim"));
+    out.add(named5(toy(ring2(rimR, rimR + 0.025, 0.03, 14).translate(0, H, rimZ), lit(orange, 0.2), { vary: 0.06 }), "Rim"));
     const net = new Group(), n = 12, at2 = (k, y, r) => new Vector3(Math.cos(k / n * Math.PI * 2) * r, H - y, rimZ + Math.sin(k / n * Math.PI * 2) * r);
     const levels = [[0, rimR], [0.12, rimR * 0.82], [0.24, rimR * 0.66], [0.34, rimR * 0.55]];
     for (let k = 0; k < n; k++) for (let i = 0; i + 1 < levels.length; i++) {
@@ -47934,7 +52134,7 @@ void main() {
   function pingPongTable(options = {}) {
     const L = options.length ?? 2.2, W = L * 0.56, H = 0.76, T = 0.04, green = 3115594, out = named5(new Group(), "Ping-Pong Table");
     const top = new Group(), legs = new Group(), net = new Group(), white = lit(15922424, 0.1), dark = lit(4864564, 0.25);
-    top.add(toy(block(W, T, L, [0, H - T / 2, 0], 0.15), (c, n) => n.y > 0.5 ? green : mix(green, PALETTE.shade, 0.3), { vary: 0.04 }));
+    top.add(toy(block(W, T, L, [0, H - T / 2, 0], 0.15), (c, n) => n.y > 0.5 ? green : mix2(green, PALETTE.shade, 0.3), { vary: 0.04 }));
     const line = 0.018;
     for (const side of [-1, 1]) {
       top.add(toy(block(line, 4e-3, L - 0.01, [side * (W / 2 - line), H + 1e-3, 0]), white, {}));
@@ -47942,8 +52142,8 @@ void main() {
     }
     top.add(toy(block(line * 0.6, 4e-3, L - 0.04, [0, H + 1e-3, 0]), white, {}));
     out.add(named5(merge(top), "Top"));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) legs.add(toy(block(0.06, H - T, 0.06, [sx * (W / 2 - 0.08), (H - T) / 2, sz * (L / 2 - 0.12)]), dark, {}));
-    for (const sz of [-1, 1]) legs.add(toy(block(W - 0.16, 0.04, 0.04, [0, H * 0.35, sz * (L / 2 - 0.12)]), dark, {}));
+    for (const sx of [-1, 1]) for (const sz2 of [-1, 1]) legs.add(toy(block(0.06, H - T, 0.06, [sx * (W / 2 - 0.08), (H - T) / 2, sz2 * (L / 2 - 0.12)]), dark, {}));
+    for (const sz2 of [-1, 1]) legs.add(toy(block(W - 0.16, 0.04, 0.04, [0, H * 0.35, sz2 * (L / 2 - 0.12)]), dark, {}));
     for (const sx of [-1, 1]) legs.add(toy(block(0.04, 0.04, L - 0.24, [sx * (W / 2 - 0.08), H * 0.35, 0]), dark, {}));
     out.add(named5(merge(legs), "Legs"));
     const nh = 0.15;
@@ -47979,7 +52179,7 @@ void main() {
       gap.push([hole.x + Math.cos(a) * hr, -hole.z + Math.sin(a) * hr]);
     }
     const T = R * 0.16, E = R * 0.14;
-    green.add(toy(flat(slab(edge.map(([x, y]) => [x * 0.96, y * 0.96]), E, 0.15)).translate(0, E / 2, 0), (c, n) => n.y > 0.5 ? 5933626 : mix(6965812, PALETTE.shade, 0.3), { seed, vary: 0.07 }));
+    green.add(toy(flat(slab(edge.map(([x, y]) => [x * 0.96, y * 0.96]), E, 0.15)).translate(0, E / 2, 0), (c, n) => n.y > 0.5 ? 5933626 : mix2(6965812, PALETTE.shade, 0.3), { seed, vary: 0.07 }));
     green.add(toy(flat(slab(edge, T, 0.45, [gap])).translate(0, E + T / 2, 0), lit(9096252, 0.2), { seed: seed + 1, vary: 0.08 }));
     green.add(toy(new CylinderGeometry(hr * 0.99, hr * 0.99, T * 0.9, 10).translate(hole.x, E + T * 0.45, hole.z), (c, n) => n.y > 0.5 ? 1317908 : 2767396, {}));
     for (const [x, z] of [[0.45, -0.4], [0.3, 0.45], [-0.45, 0.35]]) for (let k = 0; k < 3; k++) {
@@ -48007,7 +52207,7 @@ void main() {
   function chain(a, b, link) {
     const g2 = new Group(), n = Math.max(1, Math.round(a.distanceTo(b) / (link * 0.8))), d = b.clone().sub(a), q = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), d.clone().normalize());
     for (let i = 0; i < n; i++) {
-      const r = ring(link * 0.22, link * 0.4, link * 0.12, 6).scale(1, 1, 1.6).rotateX(Math.PI / 2).rotateY(i % 2 ? Math.PI / 2 : 0);
+      const r = ring2(link * 0.22, link * 0.4, link * 0.12, 6).scale(1, 1, 1.6).rotateX(Math.PI / 2).rotateY(i % 2 ? Math.PI / 2 : 0);
       r.applyQuaternion(q);
       const p = a.clone().lerp(b, (i + 0.5) / n);
       g2.add(toy(r.translate(p.x, p.y, p.z), lit(11054264, 0.2), {}));
@@ -48044,7 +52244,7 @@ void main() {
     g2.add(toy(block(v(0.2), v(0.08), v(0.16), [0, v(0.04), 0], 0.12), lit(wood, 0.3), { vary: 0.06 }));
     g2.add(toy(block(v(0.09), v(0.035), v(8e-3), [0, v(0.04), v(0.082)], 0.15), lit(gold, 0.2), {}));
     const profile = [[0, 0.08], [0.07, 0.08], [0.07, 0.095], [0.045, 0.112], [0.02, 0.13], [0.017, 0.16], [0.034, 0.17], [0.017, 0.182], [0.03, 0.2], [0.07, 0.235], [0.09, 0.29], [0.096, 0.335], [0.104, 0.345], [0.104, 0.355], [0.086, 0.355], [0.08, 0.3], [0.058, 0.25], [0, 0.245]];
-    g2.add(toy(turned(profile.map(([r, y]) => [v(r), v(y)]), 10), (c, n) => n.y > 0.6 && c.y < v(0.3) ? mix(gold, 9067024, 0.35) : lit(gold, 0.25)(c, n), { vary: 0.1 }));
+    g2.add(toy(turned(profile.map(([r, y]) => [v(r), v(y)]), 10), (c, n) => n.y > 0.6 && c.y < v(0.3) ? mix2(gold, 9067024, 0.35) : lit(gold, 0.25)(c, n), { vary: 0.1 }));
     for (const side of [-1, 1]) {
       const pts = [[0.088, 0.325], [0.15, 0.315], [0.165, 0.27], [0.135, 0.225], [0.085, 0.22], [0.072, 0.235]].map(([x, y]) => new Vector3(side * v(x), v(y), 0));
       g2.add(toy(taperedTube(pts, v(0.013), v(0.011), 6, 10), lit(gold, 0.25), { vary: 0.08 }));
@@ -48056,8 +52256,8 @@ void main() {
 
   // src/punto/style/vehicles.ts
   var named6 = (o, name) => (o.name = name, o);
-  var tone3 = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix(c, PALETTE.shade, 0.35) : mix(c, PALETTE.shade, 0.1);
-  var GLASS = 5938912;
+  var tone3 = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix2(c, PALETTE.shade, 0.35) : mix2(c, PALETTE.shade, 0.1);
+  var GLASS2 = 5938912;
   function wheels(out, spots, r, w, hub = 11843780) {
     return spots.map(([x, z]) => {
       const m = wheel(r, w, { hub });
@@ -48075,14 +52275,14 @@ void main() {
   }
   function car(options = {}) {
     const L = options.size ?? 0.4, red = options.color ?? 14698558, out = named6(new Group(), "Car"), g2 = new Group();
-    const r = 0.095 * L, y0 = r * 1.15, paint2 = tone3(red, mix(red, 16777215, 0.1));
-    g2.add(toy(hull([[-0.5 * L, 0.18 * L, 0.05 * L, 0.06 * L], [-0.46 * L, 0.205 * L, 0.075 * L, 0.06 * L], [0.44 * L, 0.205 * L, 0.075 * L, 0.06 * L], [0.5 * L, 0.18 * L, 0.06 * L, 0.06 * L]], { shoulder: 0.9 }).translate(0, y0, 0), paint2, { vary: 0.07 }));
-    const cabin = hull([[-0.25 * L, 0.185 * L, 4e-3 * L, 0.03 * L], [-0.1 * L, 0.17 * L, 0.15 * L, 0.03 * L], [0.15 * L, 0.17 * L, 0.15 * L, 0.03 * L], [0.27 * L, 0.185 * L, 4e-3 * L, 0.03 * L]], { shoulder: 0.86 });
+    const r = 0.095 * L, y0 = r * 1.15, paint2 = tone3(red, mix2(red, 16777215, 0.1));
+    g2.add(toy(hull2([[-0.5 * L, 0.18 * L, 0.05 * L, 0.06 * L], [-0.46 * L, 0.205 * L, 0.075 * L, 0.06 * L], [0.44 * L, 0.205 * L, 0.075 * L, 0.06 * L], [0.5 * L, 0.18 * L, 0.06 * L, 0.06 * L]], { shoulder: 0.9 }).translate(0, y0, 0), paint2, { vary: 0.07 }));
+    const cabin = hull2([[-0.25 * L, 0.185 * L, 4e-3 * L, 0.03 * L], [-0.1 * L, 0.17 * L, 0.15 * L, 0.03 * L], [0.15 * L, 0.17 * L, 0.15 * L, 0.03 * L], [0.27 * L, 0.185 * L, 4e-3 * L, 0.03 * L]], { shoulder: 0.86 });
     cabin.translate(0, y0 + 0.1 * L, 0);
     g2.add(toy(cabin, (c, n) => {
-      if (n.y > 0.75) return mix(red, 16777215, 0.1);
+      if (n.y > 0.75) return mix2(red, 16777215, 0.1);
       if (Math.abs(c.z - 0.03 * L) < 0.025 * L && Math.abs(n.x) > 0.5) return red;
-      return n.y > 0.2 && Math.abs(n.z) > 0.3 ? mix(GLASS, 16777215, 0.2) : GLASS;
+      return n.y > 0.2 && Math.abs(n.z) > 0.3 ? mix2(GLASS2, 16777215, 0.2) : GLASS2;
     }, { vary: 0.05 }));
     for (const side of [-1, 1]) {
       g2.add(toy(block(0.014 * L, 0.15 * L, 0.04 * L, [0, 0, 0], 0.2).rotateZ(side * 0.16).translate(side * 0.166 * L, y0 + 0.175 * L, 0.025 * L), lit(red, 0.15), {}));
@@ -48100,13 +52300,13 @@ void main() {
   }
   function truck(options = {}) {
     const L = options.size ?? 0.42, blue = options.color ?? 3826384, out = named6(new Group(), "Truck"), g2 = new Group();
-    const r = 0.13 * L, y0 = r * 1.45, paint2 = tone3(blue, mix(blue, 16777215, 0.1)), grey = 9080474;
+    const r = 0.13 * L, y0 = r * 1.45, paint2 = tone3(blue, mix2(blue, 16777215, 0.1)), grey = 9080474;
     g2.add(toy(block(0.44 * L, 0.13 * L, 0.96 * L, [0, y0, 0], 0.18), paint2, { vary: 0.06 }));
     const cy = y0 + 0.065 * L + 0.1 * L;
     g2.add(toy(block(0.42 * L, 0.2 * L, 0.3 * L, [0, cy, -0.02 * L], 0.12), paint2, { vary: 0.06 }));
-    g2.add(toy(block(0.36 * L, 0.11 * L, 0.02 * L, [0, cy + 0.02 * L, -0.172 * L], 0.15), lit(GLASS, 0.15), {}));
+    g2.add(toy(block(0.36 * L, 0.11 * L, 0.02 * L, [0, cy + 0.02 * L, -0.172 * L], 0.15), lit(GLASS2, 0.15), {}));
     for (const side of [-1, 1]) {
-      g2.add(toy(block(0.02 * L, 0.1 * L, 0.22 * L, [side * 0.212 * L, cy + 0.025 * L, -0.02 * L], 0.15), lit(GLASS, 0.15), {}));
+      g2.add(toy(block(0.02 * L, 0.1 * L, 0.22 * L, [side * 0.212 * L, cy + 0.025 * L, -0.02 * L], 0.15), lit(GLASS2, 0.15), {}));
       g2.add(toy(block(0.05 * L, 0.04 * L, 0.03 * L, [side * 0.24 * L, cy, -0.16 * L], 0.2), paint2, {}));
     }
     for (const side of [-1, 1]) g2.add(toy(block(0.03 * L, 0.08 * L, 0.36 * L, [side * 0.205 * L, y0 + 0.105 * L, 0.29 * L], 0.15), paint2, {}));
@@ -48119,14 +52319,14 @@ void main() {
       g2.add(toy(block(0.05 * L, 0.02 * L, 0.02 * L, [side * 0.16 * L, y0 - 0.025 * L, -0.485 * L], 0.2), lit(15764010, 0.1), {}));
     }
     g2.add(toy(block(0.46 * L, 0.04 * L, 0.05 * L, [0, y0 - 0.06 * L, -0.5 * L], 0.3), lit(grey, 0.2), {}));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g2.add(toy(block(0.07 * L, 0.035 * L, 0.32 * L, [sx * 0.235 * L, y0 + 0.03 * L, sz * 0.28 * L], 0.25), lit(grey, 0.2), {}));
+    for (const sx of [-1, 1]) for (const sz2 of [-1, 1]) g2.add(toy(block(0.07 * L, 0.035 * L, 0.32 * L, [sx * 0.235 * L, y0 + 0.03 * L, sz2 * 0.28 * L], 0.25), lit(grey, 0.2), {}));
     out.add(named6(merge(g2), "Body"));
     wheels(out, [[-0.23 * L, -0.28 * L], [0.23 * L, -0.28 * L], [-0.23 * L, 0.28 * L], [0.23 * L, 0.28 * L]], r, 0.11 * L, 10127994);
     return out;
   }
   function bus(options = {}) {
     const L = options.size ?? 0.55, yellow = options.color ?? 15906847, out = named6(new Group(), "Bus"), g2 = new Group();
-    const r = 0.075 * L, y0 = r * 1.2, paint2 = tone3(yellow, mix(yellow, 16777215, 0.12)), black = 2763828, W = 0.36 * L;
+    const r = 0.075 * L, y0 = r * 1.2, paint2 = tone3(yellow, mix2(yellow, 16777215, 0.12)), black = 2763828, W = 0.36 * L;
     const bodyZ = 0.08 * L, bodyL = 0.8 * L, H = 0.34 * L, front = bodyZ - bodyL / 2;
     g2.add(toy(block(W, H, bodyL, [0, y0 + H / 2, bodyZ], 0.22), paint2, { vary: 0.06 }));
     g2.add(toy(block(W * 0.86, 0.14 * L, 0.16 * L, [0, y0 + 0.07 * L, front - 0.07 * L], 0.18), paint2, { vary: 0.06 }));
@@ -48135,9 +52335,9 @@ void main() {
     for (let i = 0; i < 4; i++) g2.add(toy(block(0.15 * L, 8e-3 * L, 0.01 * L, [0, y0 + (0.105 - i * 0.022) * L, nose - 0.01 * L]), black, {}));
     for (const side of [-1, 1]) {
       g2.add(toy(block(0.04 * L, 0.035 * L, 0.02 * L, [side * 0.12 * L, y0 + 0.05 * L, nose], 0.2), lit(16053488, 0.1), { emissive: 2763306 }));
-      g2.add(toy(block(0.14 * L, 0.12 * L, 0.012 * L, [side * 0.082 * L, y0 + 0.22 * L, front - 4e-3 * L], 0.15), lit(GLASS, 0.15), {}));
+      g2.add(toy(block(0.14 * L, 0.12 * L, 0.012 * L, [side * 0.082 * L, y0 + 0.22 * L, front - 4e-3 * L], 0.15), lit(GLASS2, 0.15), {}));
       g2.add(toy(block(0.04 * L, 0.025 * L, 0.012 * L, [side * 0.1 * L, y0 + 0.31 * L, front - 4e-3 * L], 0.2), lit(14166058, 0.1), {}));
-      for (let k = 0; k < 5; k++) g2.add(toy(block(0.012 * L, 0.1 * L, 0.11 * L, [side * (W / 2 + 3e-3 * L), y0 + 0.24 * L, front + (0.14 + k * 0.135) * L], 0.15), lit(GLASS, 0.15), {}));
+      for (let k = 0; k < 5; k++) g2.add(toy(block(0.012 * L, 0.1 * L, 0.11 * L, [side * (W / 2 + 3e-3 * L), y0 + 0.24 * L, front + (0.14 + k * 0.135) * L], 0.15), lit(GLASS2, 0.15), {}));
       for (const y of [0.15, 0.115]) g2.add(toy(block(0.01 * L, 0.014 * L, bodyL * 0.86, [side * (W / 2 + 3e-3 * L), y0 + y * L, bodyZ + 0.03 * L]), black, {}));
       g2.add(toy(block(0.05 * L, 0.01 * L, 0.01 * L, [side * (W / 2 + 0.025 * L), y0 + 0.2 * L, front - 0.01 * L]), black, {}));
       g2.add(toy(block(0.015 * L, 0.06 * L, 0.03 * L, [side * (W / 2 + 0.05 * L), y0 + 0.18 * L, front - 0.01 * L], 0.2), black, {}));
@@ -48150,14 +52350,14 @@ void main() {
   }
   function spokedWheel(r, w, options = {}) {
     const c = options.color ?? 11037274, n = options.spokes ?? 8, g2 = new Group();
-    g2.add(toy(ring(r * 0.78, r, w, 14).rotateZ(Math.PI / 2), lit(c, 0.25), { vary: 0.06 }));
+    g2.add(toy(ring2(r * 0.78, r, w, 14).rotateZ(Math.PI / 2), lit(c, 0.25), { vary: 0.06 }));
     for (let k = 0; k < n; k++) g2.add(toy(block(w * 0.5, r * 0.85, r * 0.1, [0, r * 0.42, 0]).rotateX(k / n * Math.PI * 2), lit(c, 0.25), {}));
-    g2.add(toy(forward(turned([[r * 0.2, -w * 0.6], [r * 0.2, w * 0.6], [0, w * 0.6], [0, -w * 0.6]], 8)).rotateY(Math.PI / 2), lit(mix(c, PALETTE.shade, 0.2), 0.25), {}));
+    g2.add(toy(forward(turned([[r * 0.2, -w * 0.6], [r * 0.2, w * 0.6], [0, w * 0.6], [0, -w * 0.6]], 8)).rotateY(Math.PI / 2), lit(mix2(c, PALETTE.shade, 0.2), 0.25), {}));
     return named6(merge(g2), "Wheel");
   }
   function train(options = {}) {
     const L = options.size ?? 0.5, green = options.color ?? 5941306, out = named6(new Group(), "Train"), g2 = new Group();
-    const dark = 4864564, darkGreen = mix(green, PALETTE.shade, 0.35), paint2 = tone3(green, mix(green, 16777215, 0.1));
+    const dark = 4864564, darkGreen = mix2(green, PALETTE.shade, 0.35), paint2 = tone3(green, mix2(green, 16777215, 0.1));
     g2.add(toy(block(0.26 * L, 0.06 * L, 0.86 * L, [0, 0.15 * L, 0], 0.15), lit(dark, 0.25), {}));
     const by = 0.29 * L, br = 0.12 * L;
     g2.add(toy(forward(turned([[0, -0.25 * L], [br, -0.25 * L], [br, 0.25 * L], [0, 0.25 * L]], 8)).translate(0, by, -0.17 * L), paint2, { vary: 0.06 }));
@@ -48204,8 +52404,8 @@ void main() {
   function airplane(options = {}) {
     const L = options.size ?? 0.5, red = options.color ?? 14170674, white = 15921388, out = named6(new Group(), "Airplane"), g2 = new Group();
     const y0 = 0.16 * L;
-    g2.add(toy(hull([[-0.5 * L, 0.075 * L, 0.075 * L, 0.075 * L], [-0.42 * L, 0.125 * L, 0.13 * L, 0.115 * L], [-0.15 * L, 0.135 * L, 0.14 * L, 0.115 * L], [0.2 * L, 0.1 * L, 0.105 * L, 0.07 * L], [0.48 * L, 0.035 * L, 0.06 * L, 0.015 * L]], { shoulder: 0.75 }).translate(0, y0, 0), (c, n) => c.z < -0.36 * L || n.y < -0.35 ? red : lit(white, 0.15)(c, n), { vary: 0.06 }));
-    g2.add(toy(hull([[-0.34 * L, 0, 0, 0], [-0.28 * L, 0.07 * L, 0.04 * L, 0], [-0.18 * L, 0.075 * L, 0.05 * L, 0], [-0.1 * L, 0.07 * L, 0.02 * L, 0]], { shoulder: 0.7 }).translate(0, y0 + 0.1 * L, 0), (c, n) => n.y > 0.85 ? white : 4899048, {}));
+    g2.add(toy(hull2([[-0.5 * L, 0.075 * L, 0.075 * L, 0.075 * L], [-0.42 * L, 0.125 * L, 0.13 * L, 0.115 * L], [-0.15 * L, 0.135 * L, 0.14 * L, 0.115 * L], [0.2 * L, 0.1 * L, 0.105 * L, 0.07 * L], [0.48 * L, 0.035 * L, 0.06 * L, 0.015 * L]], { shoulder: 0.75 }).translate(0, y0, 0), (c, n) => c.z < -0.36 * L || n.y < -0.35 ? red : lit(white, 0.15)(c, n), { vary: 0.06 }));
+    g2.add(toy(hull2([[-0.34 * L, 0, 0, 0], [-0.28 * L, 0.07 * L, 0.04 * L, 0], [-0.18 * L, 0.075 * L, 0.05 * L, 0], [-0.1 * L, 0.07 * L, 0.02 * L, 0]], { shoulder: 0.7 }).translate(0, y0 + 0.1 * L, 0), (c, n) => n.y > 0.85 ? white : 4899048, {}));
     for (const side of [-1, 1]) for (const z of [-0.06, 0.02, 0.1]) g2.add(toy(block(0.01 * L, 0.04 * L, 0.05 * L, [side * 0.124 * L, y0 + 0.05 * L, z * L], 0.2), lit(4899048, 0.1), {}));
     const wing = [[0.07 * L, 0.06 * L], [0.6 * L, 0.06 * L], [0.6 * L, -0.12 * L], [0.07 * L, -0.12 * L]];
     for (const side of [-1, 1]) {
@@ -48234,7 +52434,7 @@ void main() {
     const L = options.size ?? 0.55, orange = options.color ?? 15764010, out = named6(new Group(), "Helicopter"), g2 = new Group();
     const y0 = 0.22 * L, grey = 10133680, glass = 5941472;
     g2.add(toy(forward(turned([[0, -0.2 * L], [0.1 * L, -0.18 * L], [0.15 * L, -0.06 * L], [0.15 * L, 0.08 * L], [0.1 * L, 0.18 * L], [0, 0.2 * L]], 9)).scale(0.95, 1, 1).translate(0, y0, 0.02 * L), lit(orange, 0.25), { vary: 0.08 }));
-    g2.add(toy(blob(0.14 * L, 3, 1, 0.03).scale(0.95, 0.92, 1.05).translate(0, y0 + 0.01 * L, -0.11 * L), (c, n) => n.y < -0.3 ? orange : n.y > 0.5 && c.x < 0 ? mix(glass, 16777215, 0.35) : lit(glass, 0.2)(c, n), { vary: 0.12 }));
+    g2.add(toy(blob(0.14 * L, 3, 1, 0.03).scale(0.95, 0.92, 1.05).translate(0, y0 + 0.01 * L, -0.11 * L), (c, n) => n.y < -0.3 ? orange : n.y > 0.5 && c.x < 0 ? mix2(glass, 16777215, 0.35) : lit(glass, 0.2)(c, n), { vary: 0.12 }));
     for (const side of [-1, 1]) g2.add(toy(block(0.012 * L, 0.08 * L, 0.09 * L, [side * 0.143 * L, y0 + 0.02 * L, 0.05 * L], 0.2), lit(glass, 0.15), {}));
     g2.add(toy(taperedTube([new Vector3(0, y0 + 0.04 * L, 0.15 * L), new Vector3(0, y0 + 0.08 * L, 0.36 * L), new Vector3(0, y0 + 0.11 * L, 0.56 * L)], 0.065 * L, 0.03 * L, 6, 4), lit(orange, 0.25), {}));
     g2.add(toy(upright(slab([[0.5 * L, 0], [0.6 * L, 0], [0.62 * L, 0.18 * L], [0.56 * L, 0.18 * L]], 0.03 * L)).translate(0, y0 + 0.07 * L, 0), lit(orange, 0.25), {}));
@@ -48253,15 +52453,15 @@ void main() {
     out.add(main);
     const tail = new Group();
     for (let k = 0; k < 2; k++) tail.add(toy(block(0.012 * L, 0.16 * L, 0.03 * L).rotateX(k * Math.PI / 2), lit(grey, 0.2), {}));
-    const tr = named6(merge(tail), "TailRotor");
-    tr.position.set(0.03 * L, y0 + 0.17 * L, 0.6 * L);
-    out.add(tr);
+    const tr2 = named6(merge(tail), "TailRotor");
+    tr2.position.set(0.03 * L, y0 + 0.17 * L, 0.6 * L);
+    out.add(tr2);
     return out;
   }
   function boat(options = {}) {
     const L = options.size ?? 0.5, blue = options.color ?? 3104456, out = named6(new Group(), "Boat"), g2 = new Group();
     const top = 0.15 * L, outline = [[0, 0.5 * L], [-0.15 * L, 0.25 * L], [-0.19 * L, 0], [-0.18 * L, -0.42 * L], [0.18 * L, -0.42 * L], [0.19 * L, 0], [0.15 * L, 0.25 * L]];
-    g2.add(toy(hull([[-0.5 * L, 0, 0, 0], [-0.36 * L, 0.13 * L, 0, 0.1 * L], [0, 0.185 * L, 0, 0.14 * L], [0.42 * L, 0.175 * L, 0, 0.12 * L]], { shoulder: 0.85 }).translate(0, top, 0), tone3(blue, blue), { vary: 0.06 }));
+    g2.add(toy(hull2([[-0.5 * L, 0, 0, 0], [-0.36 * L, 0.13 * L, 0, 0.1 * L], [0, 0.185 * L, 0, 0.14 * L], [0.42 * L, 0.175 * L, 0, 0.12 * L]], { shoulder: 0.85 }).translate(0, top, 0), tone3(blue, blue), { vary: 0.06 }));
     const inner = outline.map(([x, y]) => [x * 0.84, y * 0.86 - 0.02 * L]);
     g2.add(toy(flat(slab(outline.map(([x, y]) => [x * 1.02, y * 1.01]), 0.035 * L, 0.25, [inner])).translate(0, top + 0.012 * L, 0), lit(15921386, 0.15), { vary: 0.05 }));
     g2.add(toy(flat(slab(inner, 0.02 * L, 0.1)).translate(0, top + 2e-3 * L, 0), lit(14465162, 0.15), { vary: 0.06 }));
@@ -48269,7 +52469,7 @@ void main() {
     g2.add(toy(block(0.24 * L, 0.15 * L, 0.2 * L, [0, cy, cz], 0.12), lit(15787734, 0.15), { vary: 0.05 }));
     g2.add(toy(block(0.19 * L, 0.07 * L, 0.012 * L, [0, cy + 0.025 * L, cz - 0.102 * L], 0.15), lit(4896968, 0.1), {}));
     for (const side of [-1, 1]) g2.add(toy(block(0.012 * L, 0.06 * L, 0.12 * L, [side * 0.122 * L, cy + 0.025 * L, cz], 0.15), lit(4896968, 0.1), {}));
-    g2.add(toy(block(0.3 * L, 0.03 * L, 0.27 * L, [0, cy + 0.09 * L, cz + 0.01 * L], 0.25), tone3(blue, mix(blue, 16777215, 0.15)), {}));
+    g2.add(toy(block(0.3 * L, 0.03 * L, 0.27 * L, [0, cy + 0.09 * L, cz + 0.01 * L], 0.25), tone3(blue, mix2(blue, 16777215, 0.15)), {}));
     g2.add(toy(new IcosahedronGeometry(1, 0).scale(6e-3 * L, 0.11 * L, 6e-3 * L).rotateX(0.35).translate(0.04 * L, cy + 0.19 * L, cz + 0.04 * L), lit(10133674), {}));
     out.add(named6(merge(g2), "Hull"));
     const motor = new Group();
@@ -48284,10 +52484,10 @@ void main() {
     const L = options.size ?? 0.5, yellow = options.color ?? 15906847, out = named6(new Group(), "Submarine"), g2 = new Group();
     const R = 0.16 * L, copper = 11038810, teal = 7000280, paint2 = lit(yellow, 0.25);
     g2.add(toy(forward(turned([[0, -0.5 * L], [R * 0.55, -0.47 * L], [R * 0.9, -0.38 * L], [R, -0.2 * L], [R, 0.12 * L], [R * 0.75, 0.3 * L], [R * 0.4, 0.42 * L], [0, 0.45 * L]], 10)), paint2, { vary: 0.08 }));
-    g2.add(toy(hull([[-0.16 * L, 0.05 * L, 0, 0], [-0.1 * L, 0.075 * L, 0.11 * L, 0], [0.06 * L, 0.075 * L, 0.11 * L, 0], [0.12 * L, 0.05 * L, 0.02 * L, 0]], { shoulder: 0.8 }).translate(0, R * 0.85, 0), paint2, { vary: 0.08 }));
+    g2.add(toy(hull2([[-0.16 * L, 0.05 * L, 0, 0], [-0.1 * L, 0.075 * L, 0.11 * L, 0], [0.06 * L, 0.075 * L, 0.11 * L, 0], [0.12 * L, 0.05 * L, 0.02 * L, 0]], { shoulder: 0.8 }).translate(0, R * 0.85, 0), paint2, { vary: 0.08 }));
     g2.add(toy(new CylinderGeometry(0.01 * L, 0.012 * L, 0.06 * L, 6).translate(0.03 * L, R * 0.85 + 0.11 * L + 0.03 * L, 0.03 * L), lit(10128026), {}));
     for (const side of [-1, 1]) for (const z of [-0.12, 0, 0.12]) {
-      g2.add(toy(ring(0.026 * L, 0.04 * L, 0.02 * L, 10).rotateZ(Math.PI / 2).translate(side * R * 0.96, -0.01 * L, z * L), lit(copper, 0.2), {}));
+      g2.add(toy(ring2(0.026 * L, 0.04 * L, 0.02 * L, 10).rotateZ(Math.PI / 2).translate(side * R * 0.96, -0.01 * L, z * L), lit(copper, 0.2), {}));
       g2.add(toy(new CylinderGeometry(0.027 * L, 0.027 * L, 0.012 * L, 10).rotateZ(Math.PI / 2).translate(side * R * 0.95, -0.01 * L, z * L), lit(teal, 0.1), {}));
     }
     const fin = [[0.28 * L, 0], [0.45 * L, 0], [0.47 * L, 0.11 * L], [0.38 * L, 0.11 * L]];
@@ -48312,22 +52512,22 @@ void main() {
   };
   var sliced = (front, back, n) => Array.from({ length: n + 1 }, (_, i) => [front[0] + (back[0] - front[0]) * i / n, front[1], front[2], front[3]]);
   function tank(options = {}) {
-    const L = options.size ?? 0.5, colours2 = options.colors ?? [9091130, 5208622, 12105808], skin = camo(colours2, 28 / L), out = named6(new Group(), "Tank"), g2 = new Group();
+    const L = options.size ?? 0.5, colours2 = options.colors ?? [9091130, 5208622, 12105808], skin2 = camo(colours2, 28 / L), out = named6(new Group(), "Tank"), g2 = new Group();
     const y0 = 0.17 * L;
     for (const side of [-1, 1]) {
       g2.add(toy(block(0.11 * L, 0.13 * L, 0.88 * L, [side * 0.2 * L, 0.07 * L, 0], 0.45), lit(5915188, 0.25), { vary: 0.08 }));
       for (let k = 0; k < 5; k++) g2.add(toy(new CylinderGeometry(0.045 * L, 0.045 * L, 0.02 * L, 8).rotateZ(Math.PI / 2).translate(side * 0.258 * L, 0.06 * L, (-0.3 + k * 0.15) * L), (c, n) => Math.abs(n.x) > 0.6 ? 10119764 : 6964276, {}));
     }
-    g2.add(toy(hull([[-0.48 * L, 0.2 * L, 0.02 * L, 0.02 * L], ...sliced([-0.36 * L, 0.25 * L, 0.07 * L, 0.04 * L], [0.38 * L, 0.25 * L, 0.07 * L, 0.04 * L], 7), [0.46 * L, 0.22 * L, 0.05 * L, 0.03 * L]], { shoulder: 0.9 }).translate(0, y0, 0), skin, { vary: 0.05 }));
-    for (const side of [-1, 1]) g2.add(toy(block(0.07 * L, 0.035 * L, 0.12 * L, [side * 0.17 * L, y0 + 0.08 * L, 0.18 * L], 0.2), skin, {}));
+    g2.add(toy(hull2([[-0.48 * L, 0.2 * L, 0.02 * L, 0.02 * L], ...sliced([-0.36 * L, 0.25 * L, 0.07 * L, 0.04 * L], [0.38 * L, 0.25 * L, 0.07 * L, 0.04 * L], 7), [0.46 * L, 0.22 * L, 0.05 * L, 0.03 * L]], { shoulder: 0.9 }).translate(0, y0, 0), skin2, { vary: 0.05 }));
+    for (const side of [-1, 1]) g2.add(toy(block(0.07 * L, 0.035 * L, 0.12 * L, [side * 0.17 * L, y0 + 0.08 * L, 0.18 * L], 0.2), skin2, {}));
     g2.add(toy(block(0.14 * L, 0.015 * L, 0.1 * L, [0, y0 + 0.075 * L, 0.36 * L], 0.15), lit(3820078), {}));
     for (let k = 0; k < 4; k++) g2.add(toy(block(0.12 * L, 6e-3 * L, 0.012 * L, [0, y0 + 0.084 * L, (0.325 + k * 0.022) * L]), lit(9083498), {}));
     out.add(named6(merge(g2), "Hull"));
     const t = new Group(), ty = y0 + 0.085 * L;
-    t.add(toy(hull([[-0.22 * L, 0.12 * L, 0.04 * L, 0.01 * L], ...sliced([-0.14 * L, 0.16 * L, 0.13 * L, 0.01 * L], [0.14 * L, 0.16 * L, 0.13 * L, 0.01 * L], 4), [0.2 * L, 0.13 * L, 0.06 * L, 0.01 * L]], { shoulder: 0.78 }), skin, { vary: 0.05 }));
-    t.add(toy(turned([[0.06 * L, 0], [0.06 * L, 0.025 * L], [0.04 * L, 0.04 * L], [0, 0.04 * L]], 8).translate(0.02 * L, 0.12 * L, 0.03 * L), skin, {}));
+    t.add(toy(hull2([[-0.22 * L, 0.12 * L, 0.04 * L, 0.01 * L], ...sliced([-0.14 * L, 0.16 * L, 0.13 * L, 0.01 * L], [0.14 * L, 0.16 * L, 0.13 * L, 0.01 * L], 4), [0.2 * L, 0.13 * L, 0.06 * L, 0.01 * L]], { shoulder: 0.78 }), skin2, { vary: 0.05 }));
+    t.add(toy(turned([[0.06 * L, 0], [0.06 * L, 0.025 * L], [0.04 * L, 0.04 * L], [0, 0.04 * L]], 8).translate(0.02 * L, 0.12 * L, 0.03 * L), skin2, {}));
     const barrel = new Group();
-    barrel.add(toy(forward(new CylinderGeometry(0.022 * L, 0.026 * L, 0.36 * L, 8)).translate(0, 0, -0.18 * L), skin, {}));
+    barrel.add(toy(forward(new CylinderGeometry(0.022 * L, 0.026 * L, 0.36 * L, 8)).translate(0, 0, -0.18 * L), skin2, {}));
     barrel.add(toy(forward(new CylinderGeometry(0.034 * L, 0.034 * L, 0.06 * L, 8)).translate(0, 0, -0.37 * L), lit(colours2[1], 0.25), {}));
     const b = named6(merge(barrel), "Barrel");
     b.position.set(0, 0.06 * L, -0.18 * L);
@@ -48352,7 +52552,7 @@ void main() {
     g2.add(toy(taperedTube([new Vector3(0, 0.36 * L, -0.24 * L), new Vector3(0, 0.2 * L, -0.12 * L), new Vector3(0, 0.15 * L, 0.06 * L), new Vector3(0, r, back)], 0.014 * L, 0.012 * L, 5, 6), lit(dark), {}));
     for (const [a, x] of [[-0.45, -0.02], [0.45, 0.02]]) g2.add(toy(block(0.06 * L, 0.1 * L, 0.06 * L, [0, 0, 0], 0.25).rotateX(a).translate(x * L, 0.2 * L, (-0.05 + a * 0.06) * L), lit(9080474, 0.25), {}));
     g2.add(toy(block(0.08 * L, 0.05 * L, 0.14 * L, [0, 0.15 * L, -0.03 * L], 0.25), lit(6975098, 0.25), {}));
-    g2.add(toy(hull([[-0.21 * L, 0.04 * L, 0.03 * L, 0.03 * L], [-0.16 * L, 0.07 * L, 0.06 * L, 0.045 * L], [0.02 * L, 0.065 * L, 0.06 * L, 0.045 * L], [0.07 * L, 0.045 * L, 0.035 * L, 0.03 * L]], { shoulder: 0.8 }).translate(0, 0.31 * L, 0), tone3(red, mix(red, 16777215, 0.12)), {}));
+    g2.add(toy(hull2([[-0.21 * L, 0.04 * L, 0.03 * L, 0.03 * L], [-0.16 * L, 0.07 * L, 0.06 * L, 0.045 * L], [0.02 * L, 0.065 * L, 0.06 * L, 0.045 * L], [0.07 * L, 0.045 * L, 0.035 * L, 0.03 * L]], { shoulder: 0.8 }).translate(0, 0.31 * L, 0), tone3(red, mix2(red, 16777215, 0.12)), {}));
     g2.add(toy(block(0.11 * L, 0.045 * L, 0.13 * L, [0, 0.31 * L, 0.12 * L], 0.3), lit(dark, 0.2), {}));
     g2.add(toy(block(0.1 * L, 0.08 * L, 0.12 * L, [0, 0.24 * L, 0.12 * L], 0.25), lit(red, 0.2), {}));
     g2.add(toy(block(0.1 * L, 0.06 * L, 0.09 * L, [0, 0.35 * L, 0.21 * L], 0.3), lit(dark, 0.2), {}));
@@ -48373,59 +52573,59 @@ void main() {
 
   // src/punto/style/buildings.ts
   var named7 = (o, name) => (o.name = name, o);
-  var tone4 = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix(c, PALETTE.shade, 0.35) : mix(c, PALETTE.shade, 0.1);
+  var tone4 = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix2(c, PALETTE.shade, 0.35) : mix2(c, PALETTE.shade, 0.1);
   var LIT = 16762970;
   function gableRoof(width, depth, height, color = 14178362) {
     const g2 = new Group(), d = depth / 2;
-    g2.add(toy(upright(slab([[-d, 0], [d, 0], [0, height]], width, 5e-3)), tone4(color, mix(color, 16777215, 0.08)), { vary: 0.06 }));
+    g2.add(toy(upright(slab([[-d, 0], [d, 0], [0, height]], width, 5e-3)), tone4(color, mix2(color, 16777215, 0.08)), { vary: 0.06 }));
     const slope = Math.atan2(height, d), rows = 4, len = Math.hypot(height, d);
     for (const side of [-1, 1]) for (let i = 0; i < rows; i++) {
       const t = (i + 0.5) / rows, th = len * 0.04, tile = block(width * 1.01, th, len / rows * 1.02, [0, 0, 0], 0.3);
       tile.rotateX(side > 0 ? slope : Math.PI - slope);
       const nz = side * height / len, ny = d / len;
       tile.translate(0, height * (1 - t) + ny * th * 0.6, side * d * t + nz * th * 0.6);
-      g2.add(toy(tile, tone4(i % 2 ? color : mix(color, 9054746, 0.18)), { vary: 0.07 }));
+      g2.add(toy(tile, tone4(i % 2 ? color : mix2(color, 9054746, 0.18)), { vary: 0.07 }));
     }
     return g2;
   }
   function house(options = {}) {
-    const S = options.size ?? 0.5, cream = options.walls ?? 15254662, wood = 9065010, out = named7(new Group(), "House"), g2 = new Group();
-    const W = 0.52 * S, D = 0.4 * S, H = 0.3 * S, z0 = -0.04 * S;
-    if (options.ground !== false) g2.add(ground(S, S * 0.86, { height: 0.07 * S, seed: 3 }));
+    const S2 = options.size ?? 0.5, cream = options.walls ?? 15254662, wood = 9065010, out = named7(new Group(), "House"), g2 = new Group();
+    const W = 0.52 * S2, D = 0.4 * S2, H = 0.3 * S2, z0 = -0.04 * S2;
+    if (options.ground !== false) g2.add(ground(S2, S2 * 0.86, { height: 0.07 * S2, seed: 3 }));
     g2.add(toy(block(W, H, D, [0, H / 2, z0], 0.04), lit(cream, 0.12), { vary: 0.06 }));
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) g2.add(toy(block(0.025 * S, H, 0.025 * S, [sx * W / 2, H / 2, z0 + sz * D / 2]), lit(wood, 0.2), {}));
-    for (const y of [H * 0.5, H - 0.012 * S]) {
-      for (const sz of [-1, 1]) g2.add(toy(block(W + 0.01 * S, 0.02 * S, 0.02 * S, [0, y, z0 + sz * (D / 2 + 3e-3 * S)]), lit(wood, 0.2), {}));
-      for (const sx of [-1, 1]) g2.add(toy(block(0.02 * S, 0.02 * S, D + 0.01 * S, [sx * (W / 2 + 3e-3 * S), y, z0]), lit(wood, 0.2), {}));
+    for (const sx of [-1, 1]) for (const sz2 of [-1, 1]) g2.add(toy(block(0.025 * S2, H, 0.025 * S2, [sx * W / 2, H / 2, z0 + sz2 * D / 2]), lit(wood, 0.2), {}));
+    for (const y of [H * 0.5, H - 0.012 * S2]) {
+      for (const sz2 of [-1, 1]) g2.add(toy(block(W + 0.01 * S2, 0.02 * S2, 0.02 * S2, [0, y, z0 + sz2 * (D / 2 + 3e-3 * S2)]), lit(wood, 0.2), {}));
+      for (const sx of [-1, 1]) g2.add(toy(block(0.02 * S2, 0.02 * S2, D + 0.01 * S2, [sx * (W / 2 + 3e-3 * S2), y, z0]), lit(wood, 0.2), {}));
     }
-    const roof = gableRoof(D + 0.09 * S, W + 0.07 * S, 0.22 * S, options.roof ?? 14178362);
+    const roof = gableRoof(D + 0.09 * S2, W + 0.07 * S2, 0.22 * S2, options.roof ?? 14178362);
     roof.rotation.y = Math.PI / 2;
     roof.position.set(0, H, z0);
     g2.add(roof);
-    g2.add(toy(block(0.06 * S, 0.16 * S, 0.06 * S, [W * 0.28, H + 0.14 * S, z0 - D * 0.18], 0.1), (c, n) => tone4(10132132)(c, n), { vary: 0.12 }));
-    g2.add(toy(block(0.075 * S, 0.02 * S, 0.075 * S, [W * 0.28, H + 0.225 * S, z0 - D * 0.18], 0.2), lit(8026756), {}));
+    g2.add(toy(block(0.06 * S2, 0.16 * S2, 0.06 * S2, [W * 0.28, H + 0.14 * S2, z0 - D * 0.18], 0.1), (c, n) => tone4(10132132)(c, n), { vary: 0.12 }));
+    g2.add(toy(block(0.075 * S2, 0.02 * S2, 0.075 * S2, [W * 0.28, H + 0.225 * S2, z0 - D * 0.18], 0.2), lit(8026756), {}));
     const window2 = (x, y, z, side) => {
-      const [w, d] = side ? [0.012 * S, 0.07 * S] : [0.07 * S, 0.012 * S];
-      g2.add(toy(block(w * (side ? 1 : 1.25), 0.085 * S, d * (side ? 1.25 : 1), [x, y, z], 0.1), lit(wood, 0.2), {}));
-      g2.add(toy(block(w, 0.065 * S, d, [x + (side ? Math.sign(x) * 3e-3 * S : 0), y, z + (side ? 0 : 3e-3 * S)]), LIT, { emissive: 6963200 }));
-      g2.add(toy(block(side ? w * 1.1 : 8e-3 * S, 0.07 * S, side ? 8e-3 * S : d * 1.1, [x + (side ? Math.sign(x) * 5e-3 * S : 0), y, z + (side ? 0 : 5e-3 * S)]), lit(wood), {}));
+      const [w, d] = side ? [0.012 * S2, 0.07 * S2] : [0.07 * S2, 0.012 * S2];
+      g2.add(toy(block(w * (side ? 1 : 1.25), 0.085 * S2, d * (side ? 1.25 : 1), [x, y, z], 0.1), lit(wood, 0.2), {}));
+      g2.add(toy(block(w, 0.065 * S2, d, [x + (side ? Math.sign(x) * 3e-3 * S2 : 0), y, z + (side ? 0 : 3e-3 * S2)]), LIT, { emissive: 6963200 }));
+      g2.add(toy(block(side ? w * 1.1 : 8e-3 * S2, 0.07 * S2, side ? 8e-3 * S2 : d * 1.1, [x + (side ? Math.sign(x) * 5e-3 * S2 : 0), y, z + (side ? 0 : 5e-3 * S2)]), lit(wood), {}));
     };
-    window2(-W * 0.28, H * 0.55, z0 + D / 2 + 4e-3 * S, false);
-    window2(W * 0.3, H * 0.55, z0 + D / 2 + 4e-3 * S, false);
-    for (const sx of [-1, 1]) window2(sx * (W / 2 + 4e-3 * S), H * 0.55, z0, true);
-    for (let i = 0; i < 4; i++) g2.add(toy(block(0.015 * S, 0.06 * S, 0.015 * S, [-0.44 * S + i * 0.05 * S, 0.03 * S, 0.34 * S]), lit(wood, 0.2), {}));
-    for (const y of [0.025, 0.045]) g2.add(toy(block(0.17 * S, 0.01 * S, 0.01 * S, [-0.365 * S, y * S, 0.34 * S]), lit(wood, 0.2), {}));
-    const tree = roundTree(0.32 * S, { seed: 4 });
-    tree.position.set(0.38 * S, 0, -0.22 * S);
+    window2(-W * 0.28, H * 0.55, z0 + D / 2 + 4e-3 * S2, false);
+    window2(W * 0.3, H * 0.55, z0 + D / 2 + 4e-3 * S2, false);
+    for (const sx of [-1, 1]) window2(sx * (W / 2 + 4e-3 * S2), H * 0.55, z0, true);
+    for (let i = 0; i < 4; i++) g2.add(toy(block(0.015 * S2, 0.06 * S2, 0.015 * S2, [-0.44 * S2 + i * 0.05 * S2, 0.03 * S2, 0.34 * S2]), lit(wood, 0.2), {}));
+    for (const y of [0.025, 0.045]) g2.add(toy(block(0.17 * S2, 0.01 * S2, 0.01 * S2, [-0.365 * S2, y * S2, 0.34 * S2]), lit(wood, 0.2), {}));
+    const tree = roundTree(0.32 * S2, { seed: 4 });
+    tree.position.set(0.38 * S2, 0, -0.22 * S2);
     g2.add(tree);
-    for (const [x, z] of [[0, 0.22], [0.03, 0.29], [-0.01, 0.36]]) g2.add(toy(blob(0.025 * S, 7, 0, 0.1).scale(1.3, 0.3, 1).translate(x * S, 4e-3 * S, z * S), lit(11842748), {}));
+    for (const [x, z] of [[0, 0.22], [0.03, 0.29], [-0.01, 0.36]]) g2.add(toy(blob(0.025 * S2, 7, 0, 0.1).scale(1.3, 0.3, 1).translate(x * S2, 4e-3 * S2, z * S2), lit(11842748), {}));
     out.add(named7(merge(g2), "Body"));
-    const door = named7(toy(block(0.07 * S, 0.13 * S, 0.012 * S, [0.035 * S, 0.065 * S, 0], 0.1), (c, n) => n.z > 0.5 ? mix(wood, 16777215, 0.1) : wood, {}), "Door");
-    door.position.set(-0.035 * S, 0, z0 + D / 2 + 6e-3 * S);
+    const door = named7(toy(block(0.07 * S2, 0.13 * S2, 0.012 * S2, [0.035 * S2, 0.065 * S2, 0], 0.1), (c, n) => n.z > 0.5 ? mix2(wood, 16777215, 0.1) : wood, {}), "Door");
+    door.position.set(-0.035 * S2, 0, z0 + D / 2 + 6e-3 * S2);
     out.add(door);
     return out;
   }
-  var stone2 = (c = 9079448) => tone4(c, mix(c, 16777215, 0.12));
+  var stone2 = (c = 9079448) => tone4(c, mix2(c, 16777215, 0.12));
   var random4 = (seed) => () => (seed = (seed * 16807 + 11) % 2147483647) / 2147483647;
   function battlements(length, thickness, size, color = 9079448) {
     const g2 = new Group(), n = Math.max(2, Math.round(length / (size * 1.6)));
@@ -48436,59 +52636,59 @@ void main() {
     const r = random4(seed);
     for (let i = 0; i < count; i++) {
       const a = (r() - 0.5) * w * 0.85, y = r() * h * 0.85 + h * 0.07, bw = w * (0.08 + r() * 0.06), bh = h * 0.05;
-      const shade = mix(color, r() > 0.5 ? 16777215 : 3816008, 0.15);
-      g2.add(toy(facing === "z" ? block(bw, bh, w * 0.02, [at2[0] + a, at2[1] + y, at2[2]]) : block(w * 0.02, bh, bw, [at2[0], at2[1] + y, at2[2] + a]), stone2(shade), {}));
+      const shade2 = mix2(color, r() > 0.5 ? 16777215 : 3816008, 0.15);
+      g2.add(toy(facing === "z" ? block(bw, bh, w * 0.02, [at2[0] + a, at2[1] + y, at2[2]]) : block(w * 0.02, bh, bw, [at2[0], at2[1] + y, at2[2] + a]), stone2(shade2), {}));
     }
   }
   function pyramidRoof(width, height, color = 4877016) {
     const g2 = new Group();
-    g2.add(toy(new ConeGeometry(width * 0.74, height, 4).rotateY(Math.PI / 4).translate(0, height / 2, 0), tone4(color, mix(color, 16777215, 0.12)), { vary: 0.08 }));
+    g2.add(toy(new ConeGeometry(width * 0.74, height, 4).rotateY(Math.PI / 4).translate(0, height / 2, 0), tone4(color, mix2(color, 16777215, 0.12)), { vary: 0.08 }));
     g2.add(toy(new ConeGeometry(width * 0.08, height * 0.25, 5).translate(0, height * 1.05, 0), lit(15237690, 0.2), {}));
     return g2;
   }
   function castle(options = {}) {
-    const S = options.size ?? 0.6, grey = options.stone ?? 9079448, blue = options.roof ?? 4877016, out = named7(new Group(), "Castle"), g2 = new Group();
+    const S2 = options.size ?? 0.6, grey = options.stone ?? 9079448, blue = options.roof ?? 4877016, out = named7(new Group(), "Castle"), g2 = new Group();
     if (options.ground !== false) {
-      g2.add(ground(S * 0.78, S * 0.74, { height: 0.07 * S, seed: 5 }));
-      g2.add(toy(block(0.1 * S, 6e-3 * S, 0.1 * S, [0, 3e-3 * S, 0.32 * S], 0.2), lit(14203018, 0.15), {}));
+      g2.add(ground(S2 * 0.78, S2 * 0.74, { height: 0.07 * S2, seed: 5 }));
+      g2.add(toy(block(0.1 * S2, 6e-3 * S2, 0.1 * S2, [0, 3e-3 * S2, 0.32 * S2], 0.2), lit(14203018, 0.15), {}));
     }
-    const wallH = 0.17 * S, T = 0.05 * S, add = (geo, x, y, z, ry = 0) => {
+    const wallH = 0.17 * S2, T = 0.05 * S2, add = (geo, x, y, z, ry = 0) => {
       geo.rotation.y = ry;
       geo.position.set(x, y, z);
       g2.add(geo);
     };
-    const walls = [[0, 0.2 * S, 0.5 * S, 0], [0, -0.2 * S, 0.5 * S, 0], [-0.25 * S, 0, 0.4 * S, Math.PI / 2], [0.25 * S, 0, 0.4 * S, Math.PI / 2]];
+    const walls = [[0, 0.2 * S2, 0.5 * S2, 0], [0, -0.2 * S2, 0.5 * S2, 0], [-0.25 * S2, 0, 0.4 * S2, Math.PI / 2], [0.25 * S2, 0, 0.4 * S2, Math.PI / 2]];
     walls.forEach(([x, z, len, ry], k) => {
       const w = new Group();
       w.add(toy(block(len, wallH, T, [0, wallH / 2, 0], 0.05), stone2(grey), { vary: 0.06 }));
-      w.add(battlements(len, T, 0.04 * S, grey).translateY(wallH));
-      stonework(w, len, wallH, [0, 0, T / 2 + 4e-3 * S], "z", 7, k + 1, grey);
+      w.add(battlements(len, T, 0.04 * S2, grey).translateY(wallH));
+      stonework(w, len, wallH, [0, 0, T / 2 + 4e-3 * S2], "z", 7, k + 1, grey);
       add(w, x, 0, z, ry);
     });
-    const keep = new Group(), kh = 0.36 * S;
-    keep.add(toy(block(0.2 * S, kh, 0.18 * S, [0, kh / 2, 0], 0.04), stone2(grey), { vary: 0.06 }));
-    keep.add(battlements(0.2 * S, 0.18 * S, 0.045 * S, grey).translateY(kh));
-    for (const x of [-0.04, 0.05]) keep.add(toy(block(0.025 * S, 0.045 * S, 0.01 * S, [x * S, kh * 0.62, 0.091 * S], 0.2), 2763316, {}));
-    stonework(keep, 0.2 * S, kh, [0, 0, 0.091 * S], "z", 6, 11, grey);
-    add(keep, 0.02 * S, 0, -0.06 * S);
+    const keep = new Group(), kh = 0.36 * S2;
+    keep.add(toy(block(0.2 * S2, kh, 0.18 * S2, [0, kh / 2, 0], 0.04), stone2(grey), { vary: 0.06 }));
+    keep.add(battlements(0.2 * S2, 0.18 * S2, 0.045 * S2, grey).translateY(kh));
+    for (const x of [-0.04, 0.05]) keep.add(toy(block(0.025 * S2, 0.045 * S2, 0.01 * S2, [x * S2, kh * 0.62, 0.091 * S2], 0.2), 2763316, {}));
+    stonework(keep, 0.2 * S2, kh, [0, 0, 0.091 * S2], "z", 6, 11, grey);
+    add(keep, 0.02 * S2, 0, -0.06 * S2);
     for (const [x, z, h] of [[-0.25, 0.05, 0.36], [0.25, -0.02, 0.38], [0, -0.22, 0.44]]) {
-      const t = new Group(), th = h * S, tw = 0.15 * S;
+      const t = new Group(), th = h * S2, tw = 0.15 * S2;
       t.add(toy(block(tw, th, tw, [0, th / 2, 0], 0.05), stone2(grey), { vary: 0.06 }));
-      t.add(toy(block(tw * 1.12, 0.025 * S, tw * 1.12, [0, th, 0], 0.15), stone2(mix(grey, 3816008, 0.15)), {}));
-      t.add(pyramidRoof(tw * 1.15, 0.17 * S, blue).translateY(th + 0.012 * S));
-      for (const sx of [-1, 1]) t.add(toy(block(0.022 * S, 0.04 * S, 0.01 * S, [sx * 0.025 * S, th * 0.82, tw / 2 + 3e-3 * S], 0.2), 2763316, {}));
-      stonework(t, tw, th, [0, 0, tw / 2 + 4e-3 * S], "z", 4, Math.round(h * 100), grey);
-      add(t, x * S, 0, z * S);
+      t.add(toy(block(tw * 1.12, 0.025 * S2, tw * 1.12, [0, th, 0], 0.15), stone2(mix2(grey, 3816008, 0.15)), {}));
+      t.add(pyramidRoof(tw * 1.15, 0.17 * S2, blue).translateY(th + 0.012 * S2));
+      for (const sx of [-1, 1]) t.add(toy(block(0.022 * S2, 0.04 * S2, 0.01 * S2, [sx * 0.025 * S2, th * 0.82, tw / 2 + 3e-3 * S2], 0.2), 2763316, {}));
+      stonework(t, tw, th, [0, 0, tw / 2 + 4e-3 * S2], "z", 4, Math.round(h * 100), grey);
+      add(t, x * S2, 0, z * S2);
     }
-    const gate = new Group(), gh = 0.22 * S;
-    gate.add(toy(block(0.15 * S, gh, 0.09 * S, [0, gh / 2, 0], 0.05), stone2(grey), { vary: 0.06 }));
-    gate.add(battlements(0.15 * S, 0.09 * S, 0.04 * S, grey).translateY(gh));
-    const arch = [[-0.045 * S, 0], [0.045 * S, 0], [0.045 * S, 0.08 * S], [0.032 * S, 0.105 * S], [0, 0.115 * S], [-0.032 * S, 0.105 * S], [-0.045 * S, 0.08 * S]];
-    gate.add(toy(slab(arch.map(([x, y]) => [x * 1.35, y * 1.15]), 0.012 * S, 0.2).translate(0, 0, 0.046 * S), stone2(mix(grey, 3816008, 0.2)), {}));
-    add(gate, 0, 0, 0.21 * S);
+    const gate = new Group(), gh = 0.22 * S2;
+    gate.add(toy(block(0.15 * S2, gh, 0.09 * S2, [0, gh / 2, 0], 0.05), stone2(grey), { vary: 0.06 }));
+    gate.add(battlements(0.15 * S2, 0.09 * S2, 0.04 * S2, grey).translateY(gh));
+    const arch = [[-0.045 * S2, 0], [0.045 * S2, 0], [0.045 * S2, 0.08 * S2], [0.032 * S2, 0.105 * S2], [0, 0.115 * S2], [-0.032 * S2, 0.105 * S2], [-0.045 * S2, 0.08 * S2]];
+    gate.add(toy(slab(arch.map(([x, y]) => [x * 1.35, y * 1.15]), 0.012 * S2, 0.2).translate(0, 0, 0.046 * S2), stone2(mix2(grey, 3816008, 0.2)), {}));
+    add(gate, 0, 0, 0.21 * S2);
     out.add(named7(merge(g2), "Walls"));
-    const door = named7(toy(slab(arch.map(([x, y]) => [x + 0.045 * S, y]), 0.014 * S, 0.15), (c, n) => Math.abs(n.z) > 0.5 ? 10117684 : 6963748, { vary: 0.06 }), "Gate");
-    door.position.set(-0.045 * S, 0, 0.21 * S + 0.053 * S);
+    const door = named7(toy(slab(arch.map(([x, y]) => [x + 0.045 * S2, y]), 0.014 * S2, 0.15), (c, n) => Math.abs(n.z) > 0.5 ? 10117684 : 6963748, { vary: 0.06 }), "Gate");
+    door.position.set(-0.045 * S2, 0, 0.21 * S2 + 0.053 * S2);
     out.add(door);
     return out;
   }
@@ -48496,246 +52696,246 @@ void main() {
     const g2 = new Group();
     for (let i = 0; i < tiers; i++) {
       const t0 = i / tiers, t1 = (i + 1.25) / tiers, r0 = radius * (1 - t0), r1 = Math.max(0, radius * (1 - t1));
-      g2.add(toy(turned([[r0 * 0.96, height * t0], [r0, height * t0 + height * 0.03], [r1, height * Math.min(1, t1)], [0, height * Math.min(1, t1)]], sides), tone4(i % 2 ? color : mix(color, 9054746, 0.15)), { vary: 0.07 }));
+      g2.add(toy(turned([[r0 * 0.96, height * t0], [r0, height * t0 + height * 0.03], [r1, height * Math.min(1, t1)], [0, height * Math.min(1, t1)]], sides), tone4(i % 2 ? color : mix2(color, 9054746, 0.15)), { vary: 0.07 }));
     }
     g2.add(toy(new ConeGeometry(radius * 0.08, height * 0.2, 5).translate(0, height * 1.05, 0), lit(15247418, 0.2), {}));
     return g2;
   }
   function tower(options = {}) {
-    const S = options.size ?? 0.35, grey = options.stone ?? 9079448, out = named7(new Group(), "Tower"), g2 = new Group(), r = random4(7);
+    const S2 = options.size ?? 0.35, grey = options.stone ?? 9079448, out = named7(new Group(), "Tower"), g2 = new Group(), r = random4(7);
     for (let k = 0; k < 9; k++) {
       const a = k / 9 * Math.PI * 2;
-      g2.add(toy(blob(S * (0.12 + r() * 0.05), k + 3, 0, 0.25).scale(1, 1.2, 1).translate(Math.cos(a) * S * 0.32, -S * 0.17, Math.sin(a) * S * 0.32), stone2(10132134), { vary: 0.1 }));
+      g2.add(toy(blob(S2 * (0.12 + r() * 0.05), k + 3, 0, 0.25).scale(1, 1.2, 1).translate(Math.cos(a) * S2 * 0.32, -S2 * 0.17, Math.sin(a) * S2 * 0.32), stone2(10132134), { vary: 0.1 }));
     }
-    g2.add(toy(blob(S * 0.3, 5, 1, 0.15).scale(1.25, 0.8, 1.25).translate(0, -S * 0.2, 0), stone2(9079446), {}));
-    g2.add(toy(turned([[S * 0.42, 0], [S * 0.43, S * 0.04], [0, S * 0.04]], 8).translate(0, -S * 0.02, 0), lit(6995770, 0.2), {}));
-    const H = S * 1.15, R = S * 0.3;
-    g2.add(toy(turned([[R, 0], [R * 0.84, H * 0.86], [R * 0.95, H * 0.9], [R * 0.95, H], [0, H]], 8).translate(0, S * 0.02, 0), stone2(grey), { vary: 0.06 }));
+    g2.add(toy(blob(S2 * 0.3, 5, 1, 0.15).scale(1.25, 0.8, 1.25).translate(0, -S2 * 0.2, 0), stone2(9079446), {}));
+    g2.add(toy(turned([[S2 * 0.42, 0], [S2 * 0.43, S2 * 0.04], [0, S2 * 0.04]], 8).translate(0, -S2 * 0.02, 0), lit(6995770, 0.2), {}));
+    const H = S2 * 1.15, R = S2 * 0.3;
+    g2.add(toy(turned([[R, 0], [R * 0.84, H * 0.86], [R * 0.95, H * 0.9], [R * 0.95, H], [0, H]], 8).translate(0, S2 * 0.02, 0), stone2(grey), { vary: 0.06 }));
     const port = (a, y, rad) => {
       const d = (R - R * 0.16 * y / H) * 0.98, x = Math.sin(a) * d, z = Math.cos(a) * d;
-      g2.add(toy(ring(rad * 0.65, rad, rad * 0.5, 8).rotateX(Math.PI / 2).rotateY(a).translate(x, y, z), stone2(mix(grey, 3816008, 0.15)), {}));
+      g2.add(toy(ring2(rad * 0.65, rad, rad * 0.5, 8).rotateX(Math.PI / 2).rotateY(a).translate(x, y, z), stone2(mix2(grey, 3816008, 0.15)), {}));
       g2.add(toy(new CylinderGeometry(rad * 0.66, rad * 0.66, rad * 0.3, 8).rotateX(Math.PI / 2).rotateY(a).translate(x, y, z), lit(4885216, 0.15), {}));
     };
-    for (const a of [0.4, 2, 3.6, 5.2]) port(a, H * 0.82, S * 0.06);
-    port(0.6, H * 0.52, S * 0.05);
+    for (const a of [0.4, 2, 3.6, 5.2]) port(a, H * 0.82, S2 * 0.06);
+    port(0.6, H * 0.52, S2 * 0.05);
     for (let k = 0; k < 10; k++) {
       const a = r() * Math.PI * 2, y = r() * H * 0.75 + H * 0.08, d = R * (1 - 0.16 * y / H);
-      g2.add(toy(block(S * 0.07, S * 0.03, S * 0.02).rotateY(a).translate(Math.sin(a) * d, y, Math.cos(a) * d), stone2(mix(grey, r() > 0.5 ? 16777215 : 3816008, 0.15)), {}));
+      g2.add(toy(block(S2 * 0.07, S2 * 0.03, S2 * 0.02).rotateY(a).translate(Math.sin(a) * d, y, Math.cos(a) * d), stone2(mix2(grey, r() > 0.5 ? 16777215 : 3816008, 0.15)), {}));
     }
-    const arch = [[-0.05 * S, 0], [0.05 * S, 0], [0.05 * S, 0.1 * S], [0.035 * S, 0.13 * S], [0, 0.14 * S], [-0.035 * S, 0.13 * S], [-0.05 * S, 0.1 * S]];
-    g2.add(toy(slab(arch.map(([x, y]) => [x * 1.35, y * 1.15]), 0.02 * S, 0.2).translate(0, S * 0.02, R * 0.97), stone2(mix(grey, 3816008, 0.2)), {}));
-    const roof = tieredRoof(R * 1.35, S * 0.5, options.roof ?? 14178362);
-    roof.position.y = S * 0.02 + H;
+    const arch = [[-0.05 * S2, 0], [0.05 * S2, 0], [0.05 * S2, 0.1 * S2], [0.035 * S2, 0.13 * S2], [0, 0.14 * S2], [-0.035 * S2, 0.13 * S2], [-0.05 * S2, 0.1 * S2]];
+    g2.add(toy(slab(arch.map(([x, y]) => [x * 1.35, y * 1.15]), 0.02 * S2, 0.2).translate(0, S2 * 0.02, R * 0.97), stone2(mix2(grey, 3816008, 0.2)), {}));
+    const roof = tieredRoof(R * 1.35, S2 * 0.5, options.roof ?? 14178362);
+    roof.position.y = S2 * 0.02 + H;
     g2.add(roof);
     out.add(named7(merge(g2), "Body"));
-    const door = named7(toy(slab(arch.map(([x, y]) => [x + 0.05 * S, y]), 0.02 * S, 0.15), (c, n) => Math.abs(n.z) > 0.5 ? 10117684 : 6963748, {}), "Door");
-    door.position.set(-0.05 * S, S * 0.02, R * 0.99 + 6e-3 * S);
+    const door = named7(toy(slab(arch.map(([x, y]) => [x + 0.05 * S2, y]), 0.02 * S2, 0.15), (c, n) => Math.abs(n.z) > 0.5 ? 10117684 : 6963748, {}), "Door");
+    door.position.set(-0.05 * S2, S2 * 0.02, R * 0.99 + 6e-3 * S2);
     out.add(door);
     return out;
   }
   function lighthouse(options = {}) {
-    const S = options.size ?? 0.4, red = options.color ?? 14170158, white = 15921386, wood = 11037242, out = named7(new Group(), "Lighthouse"), g2 = new Group();
-    g2.add(toy(blob(S * 0.42, 9, 1, 0.12).scale(1.2, 0.35, 1.2).translate(0, -S * 0.07, 0), (c, n) => n.y > 0.5 ? 14207144 : 11061472, { vary: 0.1 }));
-    g2.add(toy(turned([[S * 0.4, 0], [S * 0.4, S * 0.03], [0, S * 0.03]], 9), lit(14730394, 0.2), { vary: 0.06 }));
-    g2.add(toy(block(S * 0.14, S * 0.02, S * 0.3, [S * 0.2, S * 0.025, S * 0.32], 0.15), lit(wood, 0.25), {}));
-    for (const [x, z] of [[0.14, 0.45], [0.26, 0.45], [0.26, 0.25]]) g2.add(toy(block(S * 0.025, S * 0.1, S * 0.025, [x * S, S * 0, z * S]), lit(mix(wood, PALETTE.shade, 0.2)), {}));
-    g2.add(toy(turned([[S * 0.17, S * 0.03], [S * 0.17, S * 0.11], [S * 0.15, S * 0.12], [0, S * 0.12]], 8), lit(white, 0.15), {}));
-    const bands2 = 6, y0 = S * 0.12, h = S * 0.68, r0 = S * 0.14, r1 = S * 0.095;
+    const S2 = options.size ?? 0.4, red = options.color ?? 14170158, white = 15921386, wood = 11037242, out = named7(new Group(), "Lighthouse"), g2 = new Group();
+    g2.add(toy(blob(S2 * 0.42, 9, 1, 0.12).scale(1.2, 0.35, 1.2).translate(0, -S2 * 0.07, 0), (c, n) => n.y > 0.5 ? 14207144 : 11061472, { vary: 0.1 }));
+    g2.add(toy(turned([[S2 * 0.4, 0], [S2 * 0.4, S2 * 0.03], [0, S2 * 0.03]], 9), lit(14730394, 0.2), { vary: 0.06 }));
+    g2.add(toy(block(S2 * 0.14, S2 * 0.02, S2 * 0.3, [S2 * 0.2, S2 * 0.025, S2 * 0.32], 0.15), lit(wood, 0.25), {}));
+    for (const [x, z] of [[0.14, 0.45], [0.26, 0.45], [0.26, 0.25]]) g2.add(toy(block(S2 * 0.025, S2 * 0.1, S2 * 0.025, [x * S2, S2 * 0, z * S2]), lit(mix2(wood, PALETTE.shade, 0.2)), {}));
+    g2.add(toy(turned([[S2 * 0.17, S2 * 0.03], [S2 * 0.17, S2 * 0.11], [S2 * 0.15, S2 * 0.12], [0, S2 * 0.12]], 8), lit(white, 0.15), {}));
+    const bands2 = 6, y0 = S2 * 0.12, h = S2 * 0.68, r0 = S2 * 0.14, r1 = S2 * 0.095;
     for (let i = 0; i < bands2; i++) {
       const a = i / bands2, b = (i + 1) / bands2, ra = r0 + (r1 - r0) * a, rb = r0 + (r1 - r0) * b;
       g2.add(toy(turned([[ra, y0 + h * a], [rb, y0 + h * b], [0, y0 + h * b]], 8), lit(i % 2 ? white : red, 0.2), { vary: 0.05 }));
     }
-    g2.add(toy(block(S * 0.06, S * 0.1, S * 0.01, [0, S * 0.17, r0 * 0.98], 0.1), 3811876, {}));
+    g2.add(toy(block(S2 * 0.06, S2 * 0.1, S2 * 0.01, [0, S2 * 0.17, r0 * 0.98], 0.1), 3811876, {}));
     const gy = y0 + h;
-    g2.add(toy(turned([[r1 * 0.95, gy], [r1 * 1.5, gy + S * 0.01], [r1 * 1.5, gy + S * 0.03], [0, gy + S * 0.03]], 8), lit(red, 0.2), {}));
+    g2.add(toy(turned([[r1 * 0.95, gy], [r1 * 1.5, gy + S2 * 0.01], [r1 * 1.5, gy + S2 * 0.03], [0, gy + S2 * 0.03]], 8), lit(red, 0.2), {}));
     for (let k = 0; k < 8; k++) {
       const a = k / 8 * Math.PI * 2;
-      g2.add(toy(block(S * 0.01, S * 0.06, S * 0.01, [Math.cos(a) * r1 * 1.42, gy + S * 0.06, Math.sin(a) * r1 * 1.42]), lit(3816516), {}));
+      g2.add(toy(block(S2 * 0.01, S2 * 0.06, S2 * 0.01, [Math.cos(a) * r1 * 1.42, gy + S2 * 0.06, Math.sin(a) * r1 * 1.42]), lit(3816516), {}));
     }
-    g2.add(toy(ring(r1 * 1.36, r1 * 1.48, S * 0.012, 8).translate(0, gy + S * 0.09, 0), lit(3816516), {}));
-    const ly = gy + S * 0.03, lh = S * 0.12, lr = r1 * 0.85;
+    g2.add(toy(ring2(r1 * 1.36, r1 * 1.48, S2 * 0.012, 8).translate(0, gy + S2 * 0.09, 0), lit(3816516), {}));
+    const ly = gy + S2 * 0.03, lh = S2 * 0.12, lr = r1 * 0.85;
     for (let k = 0; k < 8; k++) {
       const a = k / 8 * Math.PI * 2 + Math.PI / 8;
-      g2.add(toy(block(S * 0.012, lh, S * 0.012, [Math.cos(a) * lr, ly + lh / 2, Math.sin(a) * lr]), lit(3816516), {}));
+      g2.add(toy(block(S2 * 0.012, lh, S2 * 0.012, [Math.cos(a) * lr, ly + lh / 2, Math.sin(a) * lr]), lit(3816516), {}));
     }
-    g2.add(toy(turned([[lr * 1.15, ly + lh], [lr * 1.15, ly + lh + S * 0.025], [0, ly + lh + S * 0.025]], 8), lit(red, 0.2), {}));
-    g2.add(toy(turned([[lr * 1.1, ly + lh + S * 0.025], [lr * 0.8, ly + lh + S * 0.07], [lr * 0.3, ly + lh + S * 0.1], [0, ly + lh + S * 0.105]], 8), lit(white, 0.15), {}));
-    g2.add(toy(new ConeGeometry(S * 0.012, S * 0.04, 5).translate(0, ly + lh + S * 0.12, 0), lit(3816516), {}));
+    g2.add(toy(turned([[lr * 1.15, ly + lh], [lr * 1.15, ly + lh + S2 * 0.025], [0, ly + lh + S2 * 0.025]], 8), lit(red, 0.2), {}));
+    g2.add(toy(turned([[lr * 1.1, ly + lh + S2 * 0.025], [lr * 0.8, ly + lh + S2 * 0.07], [lr * 0.3, ly + lh + S2 * 0.1], [0, ly + lh + S2 * 0.105]], 8), lit(white, 0.15), {}));
+    g2.add(toy(new ConeGeometry(S2 * 0.012, S2 * 0.04, 5).translate(0, ly + lh + S2 * 0.12, 0), lit(3816516), {}));
     out.add(named7(merge(g2), "Body"));
     const light = new Mesh(new CylinderGeometry(lr * 0.85, lr * 0.85, lh * 0.9, 8).translate(0, ly + lh / 2, 0), glowMat(16773280));
     out.add(named7(light, "Light"));
     return out;
   }
   function windmill(options = {}) {
-    const S = options.size ?? 0.45, wood = options.wood ?? 11561530, cream = 15259832, out = named7(new Group(), "Windmill"), g2 = new Group();
+    const S2 = options.size ?? 0.45, wood = options.wood ?? 11561530, cream = 15259832, out = named7(new Group(), "Windmill"), g2 = new Group();
     if (options.ground !== false) {
-      g2.add(ground(S, S, { round: true, height: 0.08 * S, seed: 7 }));
-      for (const [x, z] of [[-0.3, 0.1], [0.25, 0.25], [0.1, -0.32]]) for (let k = 0; k < 3; k++) g2.add(toy(slab([[-S * 0.012, 0], [S * 0.012, 0], [0, S * (0.05 + k * 0.015)]], S * 0.01, 0.2).rotateY(k * 1.1).rotateZ((k - 1) * 0.3).translate(x * S + (k - 1) * S * 0.012, 0, z * S), lit(4892730), {}));
+      g2.add(ground(S2, S2, { round: true, height: 0.08 * S2, seed: 7 }));
+      for (const [x, z] of [[-0.3, 0.1], [0.25, 0.25], [0.1, -0.32]]) for (let k = 0; k < 3; k++) g2.add(toy(slab([[-S2 * 0.012, 0], [S2 * 0.012, 0], [0, S2 * (0.05 + k * 0.015)]], S2 * 0.01, 0.2).rotateY(k * 1.1).rotateZ((k - 1) * 0.3).translate(x * S2 + (k - 1) * S2 * 0.012, 0, z * S2), lit(4892730), {}));
     }
-    g2.add(toy(turned([[S * 0.2, 0], [S * 0.19, S * 0.12], [0, S * 0.12]], 8), stone2(13154468), { vary: 0.08 }));
-    const r0 = S * 0.175, r1 = S * 0.12, h = S * 0.5, y0 = S * 0.12;
-    g2.add(toy(turned([[r0, y0], [r1, y0 + h], [0, y0 + h]], 8), tone4(wood, mix(wood, 16777215, 0.1)), { vary: 0.1 }));
+    g2.add(toy(turned([[S2 * 0.2, 0], [S2 * 0.19, S2 * 0.12], [0, S2 * 0.12]], 8), stone2(13154468), { vary: 0.08 }));
+    const r0 = S2 * 0.175, r1 = S2 * 0.12, h = S2 * 0.5, y0 = S2 * 0.12;
+    g2.add(toy(turned([[r0, y0], [r1, y0 + h], [0, y0 + h]], 8), tone4(wood, mix2(wood, 16777215, 0.1)), { vary: 0.1 }));
     for (let k = 0; k < 16; k++) {
-      const a = k / 16 * Math.PI * 2 + Math.PI / 16, seam = block(S * 6e-3, h * 0.98, S * 6e-3);
+      const a = k / 16 * Math.PI * 2 + Math.PI / 16, seam = block(S2 * 6e-3, h * 0.98, S2 * 6e-3);
       seam.rotateX(Math.atan2(r0 - r1, h) * 0).rotateY(a);
       const rm = (r0 + r1) / 2 * Math.cos(Math.PI / 8) * 1;
-      g2.add(toy(seam.translate(Math.sin(a) * rm, y0 + h / 2, Math.cos(a) * rm), mix(wood, PALETTE.shade, 0.35), {}));
+      g2.add(toy(seam.translate(Math.sin(a) * rm, y0 + h / 2, Math.cos(a) * rm), mix2(wood, PALETTE.shade, 0.35), {}));
     }
-    g2.add(toy(turned([[r1 * 1.12, y0 + h], [r1 * 1.1, y0 + h + S * 0.06], [r1 * 0.7, y0 + h + S * 0.14], [0, y0 + h + S * 0.2]], 8), tone4(mix(wood, 8014380, 0.3), wood), { vary: 0.08 }));
-    g2.add(toy(block(S * 0.08, S * 0.1, S * 0.012, [0, S * 0.05, S * 0.19], 0.1), (c, n) => n.z > 0.5 ? 8014380 : 5913124, {}));
+    g2.add(toy(turned([[r1 * 1.12, y0 + h], [r1 * 1.1, y0 + h + S2 * 0.06], [r1 * 0.7, y0 + h + S2 * 0.14], [0, y0 + h + S2 * 0.2]], 8), tone4(mix2(wood, 8014380, 0.3), wood), { vary: 0.08 }));
+    g2.add(toy(block(S2 * 0.08, S2 * 0.1, S2 * 0.012, [0, S2 * 0.05, S2 * 0.19], 0.1), (c, n) => n.z > 0.5 ? 8014380 : 5913124, {}));
     out.add(named7(merge(g2), "Body"));
-    const sails = new Group(), L = S * 0.52, w = S * 0.15;
+    const sails = new Group(), L = S2 * 0.52, w = S2 * 0.15;
     for (let k = 0; k < 4; k++) {
       const arm = new Group();
-      arm.add(toy(block(S * 0.018, L, S * 0.015, [0, L / 2, 0]), lit(cream, 0.15), {}));
-      for (const x of [w / 2, 0]) arm.add(toy(block(S * 0.012, L * 0.75, S * 0.012, [x + w / 2 + S * 0.01, L * 0.6, 0]), lit(cream, 0.15), {}));
-      for (let i = 0; i <= 5; i++) arm.add(toy(block(w, S * 0.01, S * 0.01, [w / 2 + S * 0.01, L * 0.225 + i * L * 0.75 / 5, 0]), lit(cream, 0.15), {}));
+      arm.add(toy(block(S2 * 0.018, L, S2 * 0.015, [0, L / 2, 0]), lit(cream, 0.15), {}));
+      for (const x of [w / 2, 0]) arm.add(toy(block(S2 * 0.012, L * 0.75, S2 * 0.012, [x + w / 2 + S2 * 0.01, L * 0.6, 0]), lit(cream, 0.15), {}));
+      for (let i = 0; i <= 5; i++) arm.add(toy(block(w, S2 * 0.01, S2 * 0.01, [w / 2 + S2 * 0.01, L * 0.225 + i * L * 0.75 / 5, 0]), lit(cream, 0.15), {}));
       arm.rotation.z = k * Math.PI / 2;
       sails.add(arm);
     }
-    sails.add(toy(new CylinderGeometry(S * 0.03, S * 0.03, S * 0.05, 8).rotateX(Math.PI / 2), lit(9071178), {}));
+    sails.add(toy(new CylinderGeometry(S2 * 0.03, S2 * 0.03, S2 * 0.05, 8).rotateX(Math.PI / 2), lit(9071178), {}));
     const sailMesh = named7(merge(sails), "Sails");
-    sailMesh.position.set(0, y0 + h * 0.92, r1 + S * 0.04);
+    sailMesh.position.set(0, y0 + h * 0.92, r1 + S2 * 0.04);
     sailMesh.rotation.z = 0.5;
     out.add(sailMesh);
     return out;
   }
   function bridge(options = {}) {
-    const S = options.size ?? 0.6, grey = options.stone ?? 10131104, out = named7(new Group(), "Bridge"), g2 = new Group(), r = random4(3);
+    const S2 = options.size ?? 0.6, grey = options.stone ?? 10131104, out = named7(new Group(), "Bridge"), g2 = new Group(), r = random4(3);
     for (const side of [-1, 1]) {
-      const bank = ground(S * 0.34, S * 0.75, { height: 0.08 * S, seed: 4 + side });
-      bank.position.x = side * 0.33 * S;
+      const bank = ground(S2 * 0.34, S2 * 0.75, { height: 0.08 * S2, seed: 4 + side });
+      bank.position.x = side * 0.33 * S2;
       g2.add(bank);
     }
-    g2.add(toy(block(S * 0.32, S * 0.04, S * 0.75, [0, -0.07 * S, 0], 0.1), lit(9067062, 0.2), {}));
-    const span = 0.42 * S, rise = 0.2 * S, hole = 0.15 * S, W = 0.27 * S, arch = [];
+    g2.add(toy(block(S2 * 0.32, S2 * 0.04, S2 * 0.75, [0, -0.07 * S2, 0], 0.1), lit(9067062, 0.2), {}));
+    const span = 0.42 * S2, rise = 0.2 * S2, hole = 0.15 * S2, W = 0.27 * S2, arch = [];
     for (let k = 0; k <= 10; k++) {
       const t = k / 10, x = -span + 2 * span * t;
-      arch.push([x, 0.06 * S + rise * Math.sin(Math.PI * t) * 0.75]);
+      arch.push([x, 0.06 * S2 + rise * Math.sin(Math.PI * t) * 0.75]);
     }
-    arch.push([span, -0.02 * S]);
+    arch.push([span, -0.02 * S2]);
     for (let k = 0; k <= 8; k++) {
       const a = k / 8 * Math.PI;
-      arch.push([Math.cos(a) * hole, -0.02 * S + Math.sin(a) * hole * 0.9]);
+      arch.push([Math.cos(a) * hole, -0.02 * S2 + Math.sin(a) * hole * 0.9]);
     }
-    arch.push([-span, -0.02 * S]);
+    arch.push([-span, -0.02 * S2]);
     g2.add(toy(slab(arch, W, 8e-3), stone2(grey), { vary: 0.1 }));
-    const top = (x) => 0.06 * S + rise * Math.sin(Math.PI * ((x + span) / (2 * span))) * 0.75;
+    const top = (x) => 0.06 * S2 + rise * Math.sin(Math.PI * ((x + span) / (2 * span))) * 0.75;
     for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) {
-      const x = -span * 0.9 + (i + 0.5) * (span * 1.8) / 9, slope = Math.atan2(top(x + 0.01 * S) - top(x - 0.01 * S), 0.02 * S);
-      const p = block(span * 0.18, 0.012 * S, W * 0.28, [0, 0, 0], 0.2);
+      const x = -span * 0.9 + (i + 0.5) * (span * 1.8) / 9, slope = Math.atan2(top(x + 0.01 * S2) - top(x - 0.01 * S2), 0.02 * S2);
+      const p = block(span * 0.18, 0.012 * S2, W * 0.28, [0, 0, 0], 0.2);
       p.rotateZ(slope);
-      p.translate(x, top(x) + 6e-3 * S, (j - 1) * W * 0.3);
+      p.translate(x, top(x) + 6e-3 * S2, (j - 1) * W * 0.3);
       g2.add(toy(p, lit(r() > 0.5 ? 14203016 : 11052208, 0.15), {}));
     }
     for (const side of [-1, 1]) {
       for (let i = 0; i < 7; i++) {
-        const x = -span * 0.75 + (i + 0.5) * (span * 1.5) / 7, slope = Math.atan2(top(x + 0.01 * S) - top(x - 0.01 * S), 0.02 * S);
-        const b = block(span * 0.21, 0.05 * S, 0.04 * S, [0, 0, 0], 0.15);
+        const x = -span * 0.75 + (i + 0.5) * (span * 1.5) / 7, slope = Math.atan2(top(x + 0.01 * S2) - top(x - 0.01 * S2), 0.02 * S2);
+        const b = block(span * 0.21, 0.05 * S2, 0.04 * S2, [0, 0, 0], 0.15);
         b.rotateZ(slope);
-        b.translate(x, top(x) + 0.03 * S, side * (W / 2 - 0 * S));
-        g2.add(toy(b, stone2(mix(grey, r() > 0.5 ? 14203016 : 6974072, 0.2)), {}));
+        b.translate(x, top(x) + 0.03 * S2, side * (W / 2 - 0 * S2));
+        g2.add(toy(b, stone2(mix2(grey, r() > 0.5 ? 14203016 : 6974072, 0.2)), {}));
       }
-      for (const end of [-1, 1]) g2.add(toy(block(0.05 * S, 0.09 * S, 0.05 * S, [end * span * 0.92, 0.1 * S, side * W / 2], 0.12), stone2(mix(grey, 14203016, 0.25)), {}));
+      for (const end of [-1, 1]) g2.add(toy(block(0.05 * S2, 0.09 * S2, 0.05 * S2, [end * span * 0.92, 0.1 * S2, side * W / 2], 0.12), stone2(mix2(grey, 14203016, 0.25)), {}));
     }
-    const t1 = roundTree(0.3 * S, { seed: 2 });
-    t1.position.set(-0.42 * S, 0, -0.22 * S);
+    const t1 = roundTree(0.3 * S2, { seed: 2 });
+    t1.position.set(-0.42 * S2, 0, -0.22 * S2);
     g2.add(t1);
-    const t2 = roundTree(0.26 * S, { seed: 5 });
-    t2.position.set(0.42 * S, 0, -0.24 * S);
+    const t2 = roundTree(0.26 * S2, { seed: 5 });
+    t2.position.set(0.42 * S2, 0, -0.24 * S2);
     g2.add(t2);
-    const t3 = pineTree(0.36 * S, { seed: 6 });
-    t3.position.set(-0.26 * S, 0, -0.3 * S);
+    const t3 = pineTree(0.36 * S2, { seed: 6 });
+    t3.position.set(-0.26 * S2, 0, -0.3 * S2);
     g2.add(t3);
     out.add(named7(merge(g2), "Body"));
-    out.add(named7(toy(block(S * 0.32, S * 0.03, S * 0.74, [0, -0.04 * S, 0], 0.1), (c, n) => n.y > 0.5 ? 3836640 : 2779312, { vary: 0.05 }), "Water"));
+    out.add(named7(toy(block(S2 * 0.32, S2 * 0.03, S2 * 0.74, [0, -0.04 * S2, 0], 0.1), (c, n) => n.y > 0.5 ? 3836640 : 2779312, { vary: 0.05 }), "Water"));
     return out;
   }
   function tent(options = {}) {
-    const S = options.size ?? 0.5, [green, tan] = options.colors ?? [5933626, 14203012], wood = 10117684, out = named7(new Group(), "Tent"), g2 = new Group();
+    const S2 = options.size ?? 0.5, [green, tan] = options.colors ?? [5933626, 14203012], wood = 10117684, out = named7(new Group(), "Tent"), g2 = new Group();
     if (options.ground !== false) {
-      g2.add(ground(S, S * 0.9, { height: 0.07 * S, seed: 9 }));
-      g2.add(toy(blob(S * 0.12, 4, 1, 0.1).scale(1.3, 0.05, 1).translate(-S * 0.08, 2e-3 * S, S * 0.25), lit(13150330, 0.1), {}));
+      g2.add(ground(S2, S2 * 0.9, { height: 0.07 * S2, seed: 9 }));
+      g2.add(toy(blob(S2 * 0.12, 4, 1, 0.1).scale(1.3, 0.05, 1).translate(-S2 * 0.08, 2e-3 * S2, S2 * 0.25), lit(13150330, 0.1), {}));
     }
-    const w = S * 0.31, h = S * 0.36, d = S * 0.27, zc = -S * 0.07, len = Math.hypot(w, h), slope = Math.atan2(h, w), strips = 6;
+    const w = S2 * 0.31, h = S2 * 0.36, d = S2 * 0.27, zc = -S2 * 0.07, len = Math.hypot(w, h), slope = Math.atan2(h, w), strips = 6;
     for (const side of [-1, 1]) for (let i = 0; i < strips; i++) {
-      const strip = block(len, S * 0.012, 2 * d / strips * 1.01, [0, 0, 0], 0.2);
+      const strip = block(len, S2 * 0.012, 2 * d / strips * 1.01, [0, 0, 0], 0.2);
       strip.rotateZ(side * -slope);
       strip.translate(side * w / 2, h / 2, zc - d + (i + 0.5) * 2 * d / strips);
       g2.add(toy(strip, tone4(i % 2 ? tan : green), { vary: 0.06 }));
     }
-    g2.add(toy(slab([[-w, 0], [w, 0], [0, h]], S * 0.01, 0.1).translate(0, 0, zc - d), lit(green, 0.2), {}));
-    g2.add(toy(slab([[-w * 0.6, 0], [w * 0.6, 0], [0, h * 0.62]], S * 5e-3, 0.1).translate(0, 0, zc + d - S * 0.02), 1976858, {}));
-    g2.add(toy(slab([[-w, 0], [-w * 0.05, 0], [0, h]], S * 0.01, 0.1).translate(0, 0, zc + d), lit(tan, 0.2), {}));
-    g2.add(toy(slab([[w * 0.55, 0], [w, 0], [w * 0.2, h * 0.82]], S * 0.01, 0.1).translate(0, 0, zc + d + 5e-3 * S), lit(green, 0.2), {}));
-    for (const z of [zc - d - 0.01 * S, zc + d + 0.012 * S]) {
-      for (const side of [-1, 1]) g2.add(toy(taperedTube([new Vector3(side * w * 0.42, 0, z), new Vector3(-side * w * 0.2, h + 0.08 * S, z)], 0.012 * S, 0.01 * S, 5, 1), lit(wood, 0.25), {}));
-      const zp = z + Math.sign(z - zc) * 0.12 * S;
-      g2.add(toy(taperedTube([new Vector3(0, h + 0.03 * S, z), new Vector3(0, 0.01 * S, zp)], 25e-4 * S, 25e-4 * S, 4, 1), lit(14209216), {}));
-      g2.add(toy(block(0.012 * S, 0.03 * S, 0.012 * S, [0, 0.012 * S, zp]), lit(wood), {}));
+    g2.add(toy(slab([[-w, 0], [w, 0], [0, h]], S2 * 0.01, 0.1).translate(0, 0, zc - d), lit(green, 0.2), {}));
+    g2.add(toy(slab([[-w * 0.6, 0], [w * 0.6, 0], [0, h * 0.62]], S2 * 5e-3, 0.1).translate(0, 0, zc + d - S2 * 0.02), 1976858, {}));
+    g2.add(toy(slab([[-w, 0], [-w * 0.05, 0], [0, h]], S2 * 0.01, 0.1).translate(0, 0, zc + d), lit(tan, 0.2), {}));
+    g2.add(toy(slab([[w * 0.55, 0], [w, 0], [w * 0.2, h * 0.82]], S2 * 0.01, 0.1).translate(0, 0, zc + d + 5e-3 * S2), lit(green, 0.2), {}));
+    for (const z of [zc - d - 0.01 * S2, zc + d + 0.012 * S2]) {
+      for (const side of [-1, 1]) g2.add(toy(taperedTube([new Vector3(side * w * 0.42, 0, z), new Vector3(-side * w * 0.2, h + 0.08 * S2, z)], 0.012 * S2, 0.01 * S2, 5, 1), lit(wood, 0.25), {}));
+      const zp = z + Math.sign(z - zc) * 0.12 * S2;
+      g2.add(toy(taperedTube([new Vector3(0, h + 0.03 * S2, z), new Vector3(0, 0.01 * S2, zp)], 25e-4 * S2, 25e-4 * S2, 4, 1), lit(14209216), {}));
+      g2.add(toy(block(0.012 * S2, 0.03 * S2, 0.012 * S2, [0, 0.012 * S2, zp]), lit(wood), {}));
     }
-    for (const [y, x, z] of [[0.02, -0.38, 0.05], [0.02, -0.38, 0.11], [0.055, -0.38, 0.08]]) g2.add(toy(new CylinderGeometry(0.03 * S, 0.03 * S, 0.17 * S, 6).rotateZ(Math.PI / 2).translate(x * S, y * S, z * S), (c, n) => Math.abs(n.x) > 0.8 ? 15253642 : lit(wood, 0.25)(c, n), {}));
-    for (const a of [0.4, -0.4 + Math.PI / 2]) g2.add(toy(new CylinderGeometry(0.018 * S, 0.018 * S, 0.14 * S, 6).rotateZ(Math.PI / 2).rotateY(a).translate(0.12 * S, 0.015 * S, 0.3 * S), lit(wood, 0.25), {}));
+    for (const [y, x, z] of [[0.02, -0.38, 0.05], [0.02, -0.38, 0.11], [0.055, -0.38, 0.08]]) g2.add(toy(new CylinderGeometry(0.03 * S2, 0.03 * S2, 0.17 * S2, 6).rotateZ(Math.PI / 2).translate(x * S2, y * S2, z * S2), (c, n) => Math.abs(n.x) > 0.8 ? 15253642 : lit(wood, 0.25)(c, n), {}));
+    for (const a of [0.4, -0.4 + Math.PI / 2]) g2.add(toy(new CylinderGeometry(0.018 * S2, 0.018 * S2, 0.14 * S2, 6).rotateZ(Math.PI / 2).rotateY(a).translate(0.12 * S2, 0.015 * S2, 0.3 * S2), lit(wood, 0.25), {}));
     out.add(named7(merge(g2), "Body"));
-    const flame = fire(0.13 * S, { seed: 5 });
-    flame.position.set(0.12 * S, 0.02 * S, 0.3 * S);
+    const flame = fire(0.13 * S2, { seed: 5 });
+    flame.position.set(0.12 * S2, 0.02 * S2, 0.3 * S2);
     out.add(flame);
     return out;
   }
   function marketStall(options = {}) {
-    const S = options.size ?? 0.5, [red, white] = options.colors ?? [14168106, 16052458], wood = 11561526, out = named7(new Group(), "Market Stall"), g2 = new Group();
-    if (options.ground === true) g2.add(ground(S * 1.2, S, { height: 0.06 * S, seed: 2 }));
-    const W = S, D = S * 0.5, back = -D / 2, front = D / 2, hb = S * 0.78, hf = S * 0.66, post = S * 0.04, woodPaint = lit(wood, 0.25);
+    const S2 = options.size ?? 0.5, [red, white] = options.colors ?? [14168106, 16052458], wood = 11561526, out = named7(new Group(), "Market Stall"), g2 = new Group();
+    if (options.ground === true) g2.add(ground(S2 * 1.2, S2, { height: 0.06 * S2, seed: 2 }));
+    const W = S2, D = S2 * 0.5, back = -D / 2, front = D / 2, hb = S2 * 0.78, hf = S2 * 0.66, post = S2 * 0.04, woodPaint = lit(wood, 0.25);
     for (const x of [-W / 2, W / 2]) {
       g2.add(toy(block(post, hb, post, [x, hb / 2, back], 0.1), woodPaint, {}));
       g2.add(toy(block(post, hf, post, [x, hf / 2, front], 0.1), woodPaint, {}));
-      g2.add(toy(block(post * 0.7, post * 0.7, D, [x, S * 0.5, 0], 0.1), woodPaint, {}));
+      g2.add(toy(block(post * 0.7, post * 0.7, D, [x, S2 * 0.5, 0], 0.1), woodPaint, {}));
     }
-    g2.add(toy(block(W, post * 0.7, post * 0.7, [0, S * 0.5, back], 0.1), woodPaint, {}));
-    const cy = S * 0.32;
-    g2.add(toy(block(W * 0.96, S * 0.035, D * 0.8, [0, cy, D * 0.05], 0.15), tone4(wood, mix(wood, 16777215, 0.12)), {}));
-    g2.add(toy(block(W * 0.92, S * 0.12, S * 0.02, [0, cy - S * 0.08, front - S * 0.04], 0.15), woodPaint, {}));
+    g2.add(toy(block(W, post * 0.7, post * 0.7, [0, S2 * 0.5, back], 0.1), woodPaint, {}));
+    const cy = S2 * 0.32;
+    g2.add(toy(block(W * 0.96, S2 * 0.035, D * 0.8, [0, cy, D * 0.05], 0.15), tone4(wood, mix2(wood, 16777215, 0.12)), {}));
+    g2.add(toy(block(W * 0.92, S2 * 0.12, S2 * 0.02, [0, cy - S2 * 0.08, front - S2 * 0.04], 0.15), woodPaint, {}));
     [[-0.28, 14170158], [0, 9059e3], [0.28, 5945402]].forEach(([x, c], k) => {
-      const cx = x * W, cz = D * 0.08, cw = W * 0.24, cd = D * 0.5, ch = S * 0.06, base = cy + S * 0.018;
-      for (const sz of [-1, 1]) g2.add(toy(block(cw, ch, S * 0.012, [cx, base + ch / 2, cz + sz * cd / 2], 0.1), lit(mix(wood, 16777215, 0.15)), {}));
-      for (const sx of [-1, 1]) g2.add(toy(block(S * 0.012, ch, cd, [cx + sx * cw / 2, base + ch / 2, cz], 0.1), lit(mix(wood, 16777215, 0.15)), {}));
-      for (let i = 0; i < 6; i++) g2.add(toy(blob(S * 0.03, k * 10 + i, 1, 0.12).translate(cx + (i % 3 - 1) * cw * 0.28, base + ch * 0.8, cz + (Math.floor(i / 3) - 0.5) * cd * 0.45), lit(c, 0.2), { vary: 0.1 }));
+      const cx = x * W, cz = D * 0.08, cw = W * 0.24, cd = D * 0.5, ch = S2 * 0.06, base = cy + S2 * 0.018;
+      for (const sz2 of [-1, 1]) g2.add(toy(block(cw, ch, S2 * 0.012, [cx, base + ch / 2, cz + sz2 * cd / 2], 0.1), lit(mix2(wood, 16777215, 0.15)), {}));
+      for (const sx of [-1, 1]) g2.add(toy(block(S2 * 0.012, ch, cd, [cx + sx * cw / 2, base + ch / 2, cz], 0.1), lit(mix2(wood, 16777215, 0.15)), {}));
+      for (let i = 0; i < 6; i++) g2.add(toy(blob(S2 * 0.03, k * 10 + i, 1, 0.12).translate(cx + (i % 3 - 1) * cw * 0.28, base + ch * 0.8, cz + (Math.floor(i / 3) - 0.5) * cd * 0.45), lit(c, 0.2), { vary: 0.1 }));
     });
-    const n = 6, sw = (W + post * 2) / n, rise = hb - hf, depth = D + S * 0.08, len = Math.hypot(depth, rise), tilt = Math.atan2(rise, depth);
+    const n = 6, sw = (W + post * 2) / n, rise = hb - hf, depth = D + S2 * 0.08, len = Math.hypot(depth, rise), tilt = Math.atan2(rise, depth);
     for (let i = 0; i < n; i++) {
       const c = i % 2 ? white : red, x = -W / 2 - post + (i + 0.5) * sw;
-      g2.add(toy(block(sw * 1.01, S * 0.015, len, [0, 0, 0], 0.15).rotateX(tilt).translate(x, (hb + hf) / 2 + S * 0.02, 0), tone4(c, mix(c, 16777215, 0.05)), {}));
+      g2.add(toy(block(sw * 1.01, S2 * 0.015, len, [0, 0, 0], 0.15).rotateX(tilt).translate(x, (hb + hf) / 2 + S2 * 0.02, 0), tone4(c, mix2(c, 16777215, 0.05)), {}));
       const scallop = [[-sw / 2, 0]];
       for (let k = 0; k <= 6; k++) {
         const a = Math.PI + k / 6 * Math.PI;
         scallop.push([Math.cos(a) * sw / 2, Math.sin(a) * sw * 0.42]);
       }
-      g2.add(toy(slab(scallop, S * 0.012, 0.1).translate(x, hf + S * 0.01, front + S * 0.04), lit(c, 0.15), {}));
+      g2.add(toy(slab(scallop, S2 * 0.012, 0.1).translate(x, hf + S2 * 0.01, front + S2 * 0.04), lit(c, 0.15), {}));
     }
     out.add(named7(merge(g2), "Body"));
     return out;
   }
   function temple(options = {}) {
-    const S = options.size ?? 0.5, sand = options.stone ?? 14194778, out = named7(new Group(), "Temple"), g2 = new Group(), paint2 = tone4(sand, mix(sand, 16777215, 0.15));
-    if (options.ground !== false) g2.add(ground(S, S * 0.92, { height: 0.07 * S, grass: 15255696, earth: 13144144, seed: 4 }));
-    [[0.86, 0.72, 0.03], [0.8, 0.66, 0.06], [0.74, 0.6, 0.09]].forEach(([w, d, y]) => g2.add(toy(block(w * S, 0.03 * S, d * S, [0, y * S - 0.015 * S, 0], 0.08), paint2, { vary: 0.06 })));
-    const W = 0.68 * S, D = 0.54 * S, y0 = 0.09 * S, H = 0.3 * S;
-    g2.add(toy(block(W * 0.62, H, D * 0.62, [0, y0 + H / 2, -0.02 * S], 0.04), paint2, { vary: 0.06 }));
-    g2.add(toy(block(0.12 * S, 0.19 * S, 0.02 * S, [0, y0 + 0.095 * S, D * 0.31 - 0.015 * S], 0.1), mix(sand, PALETTE.shade, 0.25), {}));
-    g2.add(toy(block(0.09 * S, 0.17 * S, 0.02 * S, [0, y0 + 0.085 * S, D * 0.31 - 5e-3 * S], 0.1), 2760218, {}));
+    const S2 = options.size ?? 0.5, sand = options.stone ?? 14194778, out = named7(new Group(), "Temple"), g2 = new Group(), paint2 = tone4(sand, mix2(sand, 16777215, 0.15));
+    if (options.ground !== false) g2.add(ground(S2, S2 * 0.92, { height: 0.07 * S2, grass: 15255696, earth: 13144144, seed: 4 }));
+    [[0.86, 0.72, 0.03], [0.8, 0.66, 0.06], [0.74, 0.6, 0.09]].forEach(([w, d, y]) => g2.add(toy(block(w * S2, 0.03 * S2, d * S2, [0, y * S2 - 0.015 * S2, 0], 0.08), paint2, { vary: 0.06 })));
+    const W = 0.68 * S2, D = 0.54 * S2, y0 = 0.09 * S2, H = 0.3 * S2;
+    g2.add(toy(block(W * 0.62, H, D * 0.62, [0, y0 + H / 2, -0.02 * S2], 0.04), paint2, { vary: 0.06 }));
+    g2.add(toy(block(0.12 * S2, 0.19 * S2, 0.02 * S2, [0, y0 + 0.095 * S2, D * 0.31 - 0.015 * S2], 0.1), mix2(sand, PALETTE.shade, 0.25), {}));
+    g2.add(toy(block(0.09 * S2, 0.17 * S2, 0.02 * S2, [0, y0 + 0.085 * S2, D * 0.31 - 5e-3 * S2], 0.1), 2760218, {}));
     const column = (x, z) => {
-      g2.add(toy(block(0.07 * S, 0.025 * S, 0.07 * S, [x, y0 + 0.012 * S, z], 0.15), paint2, {}));
-      g2.add(toy(turned([[0.037 * S, 0], [0.032 * S, H - 0.05 * S], [0, H - 0.05 * S]], 8).translate(x, y0 + 0.025 * S, z), paint2, { vary: 0.06 }));
-      g2.add(toy(block(0.07 * S, 0.03 * S, 0.07 * S, [x, y0 + H - 0.01 * S, z], 0.15), paint2, {}));
+      g2.add(toy(block(0.07 * S2, 0.025 * S2, 0.07 * S2, [x, y0 + 0.012 * S2, z], 0.15), paint2, {}));
+      g2.add(toy(turned([[0.037 * S2, 0], [0.032 * S2, H - 0.05 * S2], [0, H - 0.05 * S2]], 8).translate(x, y0 + 0.025 * S2, z), paint2, { vary: 0.06 }));
+      g2.add(toy(block(0.07 * S2, 0.03 * S2, 0.07 * S2, [x, y0 + H - 0.01 * S2, z], 0.15), paint2, {}));
     };
     for (const z of [-D / 2, D / 2]) for (let i = 0; i < 4; i++) column(-W / 2 + i * W / 3, z);
     for (const x of [-W / 2, W / 2]) for (const z of [-D / 6, D / 6]) column(x, z);
-    const ey = y0 + H + 5e-3 * S;
-    g2.add(toy(block(W + 0.09 * S, 0.05 * S, D + 0.09 * S, [0, ey + 0.025 * S, 0], 0.1), paint2, { vary: 0.06 }));
-    for (let i = 0; i < 12; i++) for (const z of [-1, 1]) g2.add(toy(block(0.025 * S, 0.018 * S, 0.012 * S, [-W / 2 + i * W / 11, ey + 5e-3 * S, z * (D / 2 + 0.05 * S)]), mix(sand, PALETTE.shade, 0.2), {}));
-    const roof = gableRoof(W + 0.1 * S, D + 0.1 * S, 0.14 * S, mix(sand, 13138496, 0.25));
+    const ey = y0 + H + 5e-3 * S2;
+    g2.add(toy(block(W + 0.09 * S2, 0.05 * S2, D + 0.09 * S2, [0, ey + 0.025 * S2, 0], 0.1), paint2, { vary: 0.06 }));
+    for (let i = 0; i < 12; i++) for (const z of [-1, 1]) g2.add(toy(block(0.025 * S2, 0.018 * S2, 0.012 * S2, [-W / 2 + i * W / 11, ey + 5e-3 * S2, z * (D / 2 + 0.05 * S2)]), mix2(sand, PALETTE.shade, 0.2), {}));
+    const roof = gableRoof(W + 0.1 * S2, D + 0.1 * S2, 0.14 * S2, mix2(sand, 13138496, 0.25));
     roof.rotation.y = Math.PI / 2;
-    roof.position.y = ey + 0.05 * S;
+    roof.position.y = ey + 0.05 * S2;
     g2.add(roof);
     out.add(named7(merge(g2), "Body"));
     return out;
@@ -48753,27 +52953,27 @@ void main() {
     return geo;
   }
   function portalGate(options = {}) {
-    const S = options.size ?? 0.5, dark = options.stone ?? 5917294, out = named7(new Group(), "Portal Gate"), g2 = new Group(), r = random4(11);
+    const S2 = options.size ?? 0.5, dark = options.stone ?? 5917294, out = named7(new Group(), "Portal Gate"), g2 = new Group(), r = random4(11);
     for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
-      const c = mix(12101776, r() > 0.5 ? 16777215 : 6969930, 0.15);
-      g2.add(toy(block(S * 0.19, S * (0.05 + r() * 0.015), S * 0.19, [(-0.4 + i * 0.2) * S, S * 0.025, (-0.3 + j * 0.2) * S], 0.15), tone4(c), {}));
+      const c = mix2(12101776, r() > 0.5 ? 16777215 : 6969930, 0.15);
+      g2.add(toy(block(S2 * 0.19, S2 * (0.05 + r() * 0.015), S2 * 0.19, [(-0.4 + i * 0.2) * S2, S2 * 0.025, (-0.3 + j * 0.2) * S2], 0.15), tone4(c), {}));
     }
-    g2.add(toy(turned([[S * 0.24, 0], [S * 0.24, S * 0.025], [0, S * 0.025]], 12).translate(0, S * 0.055, 0), tone4(11049608), {}));
-    const px2 = S * 0.24, ph = S * 0.42, base = S * 0.06;
+    g2.add(toy(turned([[S2 * 0.24, 0], [S2 * 0.24, S2 * 0.025], [0, S2 * 0.025]], 12).translate(0, S2 * 0.055, 0), tone4(11049608), {}));
+    const px2 = S2 * 0.24, ph = S2 * 0.42, base = S2 * 0.06;
     for (const side of [-1, 1]) {
-      g2.add(toy(block(S * 0.13, S * 0.05, S * 0.13, [side * px2, base + S * 0.025, 0], 0.12), tone4(dark, mix(dark, 16777215, 0.15)), {}));
-      g2.add(toy(block(S * 0.1, ph, S * 0.1, [side * px2, base + ph / 2, 0], 0.06), tone4(dark, mix(dark, 16777215, 0.12)), { vary: 0.08 }));
-      g2.add(toy(block(S * 0.12, S * 0.03, S * 0.12, [side * px2, base + ph, 0], 0.12), tone4(dark), {}));
-      for (const y of [0.2, 0.36]) g2.add(toy(block(S * 0.03, S * 0.06, S * 0.01, [side * px2, base + y * S, S * 0.051], 0.2), lit(16752704, 0.1), { emissive: 9058816 }));
+      g2.add(toy(block(S2 * 0.13, S2 * 0.05, S2 * 0.13, [side * px2, base + S2 * 0.025, 0], 0.12), tone4(dark, mix2(dark, 16777215, 0.15)), {}));
+      g2.add(toy(block(S2 * 0.1, ph, S2 * 0.1, [side * px2, base + ph / 2, 0], 0.06), tone4(dark, mix2(dark, 16777215, 0.12)), { vary: 0.08 }));
+      g2.add(toy(block(S2 * 0.12, S2 * 0.03, S2 * 0.12, [side * px2, base + ph, 0], 0.12), tone4(dark), {}));
+      for (const y of [0.2, 0.36]) g2.add(toy(block(S2 * 0.03, S2 * 0.06, S2 * 0.01, [side * px2, base + y * S2, S2 * 0.051], 0.2), lit(16752704, 0.1), { emissive: 9058816 }));
     }
     const archR = px2, ay = base + ph, n = 7;
     for (let k = 0; k < n; k++) {
       const a = Math.PI * ((k + 0.5) / n), bw = Math.PI * archR / n * 0.95;
-      const wedge = block(bw, S * 0.1, S * 0.1, [0, 0, 0], 0.1);
+      const wedge = block(bw, S2 * 0.1, S2 * 0.1, [0, 0, 0], 0.1);
       wedge.rotateZ(a - Math.PI / 2);
       wedge.translate(Math.cos(a) * archR, ay + Math.sin(a) * archR * 0.85, 0);
-      g2.add(toy(wedge, tone4(mix(dark, r() > 0.5 ? 16777215 : 1709096, 0.12)), { vary: 0.08 }));
-      if (k === 2 || k === 4) g2.add(toy(block(S * 0.025, S * 0.04, S * 0.01).rotateZ(a - Math.PI / 2).translate(Math.cos(a) * archR, ay + Math.sin(a) * archR * 0.85, S * 0.052), lit(16752704, 0.1), { emissive: 9058816 }));
+      g2.add(toy(wedge, tone4(mix2(dark, r() > 0.5 ? 16777215 : 1709096, 0.12)), { vary: 0.08 }));
+      if (k === 2 || k === 4) g2.add(toy(block(S2 * 0.025, S2 * 0.04, S2 * 0.01).rotateZ(a - Math.PI / 2).translate(Math.cos(a) * archR, ay + Math.sin(a) * archR * 0.85, S2 * 0.052), lit(16752704, 0.1), { emissive: 9058816 }));
     }
     out.add(named7(merge(g2), "Gate"));
     const swirl = options.swirl ?? [4897016, 8018664, 2779864, 11043056];
@@ -48793,7 +52993,7 @@ void main() {
 
   // src/punto/style/toys.ts
   var named8 = (o, name) => (o.name = name, o);
-  var tone5 = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix(c, PALETTE.shade, 0.35) : mix(c, PALETTE.shade, 0.1);
+  var tone5 = (c, topColour = c) => (_c3, n) => n.y > 0.55 ? topColour : n.y < -0.55 ? mix2(c, PALETTE.shade, 0.35) : mix2(c, PALETTE.shade, 0.1);
   var IVORY = 15918278;
   var EBONY = 4864048;
   function chessPiece(kind, side, height = 0.075) {
@@ -48843,7 +53043,7 @@ void main() {
         return geo;
       };
       add(cut2(head2, 0.02));
-      g2.add(toy(cut2(mane, 0.012), lit(mix(c, side === "white" ? 12098160 : 1971730, 0.35), 0.3), { vary: 0.05 }));
+      g2.add(toy(cut2(mane, 0.012), lit(mix2(c, side === "white" ? 12098160 : 1971730, 0.35), 0.3), { vary: 0.05 }));
     }
     return named8(merge(g2), `${side} ${kind}`);
   }
@@ -48855,13 +53055,13 @@ void main() {
     const g2 = new Group(), n = 8, half = square * n / 2, f = square * 0.7, out = half + f, rim = square * 0.08;
     const r = (i) => (Math.sin(i * 12.9898) * 43758.5453 % 1 + 1) % 1;
     g2.add(toy(block(out * 2, square * 0.55, out * 2, [0, -square * 0.275 - 1e-3, 0], 0.08), tone5(8011814, 10114612), { vary: 0.05, shade: 0.25 }));
-    const ring2 = slab([[-out, -out], [out, -out], [out, out], [-out, out]], rim * 2, 0.15, [[[-half, -half], [-half, half], [half, half], [half, -half]]]);
-    ring2.rotateX(-Math.PI / 2);
-    g2.add(toy(ring2, tone5(9062956, 11561536), { vary: 0.04 }));
+    const ring3 = slab([[-out, -out], [out, -out], [out, out], [-out, out]], rim * 2, 0.15, [[[-half, -half], [-half, half], [half, half], [half, -half]]]);
+    ring3.rotateX(-Math.PI / 2);
+    g2.add(toy(ring3, tone5(9062956, 11561536), { vary: 0.04 }));
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
       const light = (i + j) % 2 === 0, base = light ? 15786694 : 3945526;
-      const top = mix(base, light ? 14206112 : 2761768, r(i * 8 + j) * 0.5);
-      g2.add(toy(block(square, square * 0.1, square, [-half + (i + 0.5) * square, -square * 0.05, -half + (j + 0.5) * square], 0.02), tone5(mix(top, PALETTE.shade, 0.15), top), { vary: 0 }));
+      const top = mix2(base, light ? 14206112 : 2761768, r(i * 8 + j) * 0.5);
+      g2.add(toy(block(square, square * 0.1, square, [-half + (i + 0.5) * square, -square * 0.05, -half + (j + 0.5) * square], 0.02), tone5(mix2(top, PALETTE.shade, 0.15), top), { vary: 0 }));
     }
     return named8(merge(g2), "Board");
   }
@@ -48915,8 +53115,8 @@ void main() {
   function dieValue(die2) {
     const q = die2.getWorldQuaternion(new Quaternion()), n = new Vector3();
     let best = 1, most = -2;
-    for (const [value, face] of DIE_FACES) {
-      const y = n.copy(face).applyQuaternion(q).y;
+    for (const [value, face2] of DIE_FACES) {
+      const y = n.copy(face2).applyQuaternion(q).y;
       if (y > most) {
         most = y;
         best = value;
@@ -48925,8 +53125,8 @@ void main() {
     return best;
   }
   function dieRotation(value) {
-    const face = DIE_FACES.find(([v]) => v === value)?.[1] ?? DIE_FACES[0][1];
-    return new Quaternion().setFromUnitVectors(face, new Vector3(0, 1, 0));
+    const face2 = DIE_FACES.find(([v]) => v === value)?.[1] ?? DIE_FACES[0][1];
+    return new Quaternion().setFromUnitVectors(face2, new Vector3(0, 1, 0));
   }
   function dice(count = 2, size = 0.03) {
     const out = named8(new Group(), "Dice");
@@ -49059,13 +53259,13 @@ void main() {
   }
   var brickHeight = (pitch = 0.016) => pitch * 1.2;
   function brickSnap(position, w = 2, d = 4, pitch = 0.016, turnedQuarter = false) {
-    const [sx, sz] = turnedQuarter ? [d, w] : [w, d];
+    const [sx, sz2] = turnedQuarter ? [d, w] : [w, d];
     const snap = (v, n) => {
       const off = n % 2 ? 0 : pitch / 2;
       return Math.round((v - off) / pitch) * pitch + off;
     };
     position.x = snap(position.x, sx);
-    position.z = snap(position.z, sz);
+    position.z = snap(position.z, sz2);
     position.y = Math.max(0, Math.round(position.y / brickHeight(pitch)) * brickHeight(pitch));
     return position;
   }
@@ -49178,7 +53378,7 @@ void main() {
       return belts[i];
     };
     const body = turned(profile.map(([r, y]) => [r * k * 1.12, y * k]), 10);
-    g2.add(toy(body, evenFaces((c, n) => mix(belt(c), PALETTE.shade, n.y < -0.3 ? 0.22 : n.y < 0.3 ? 0.08 : 0), 0.06), { vary: 0 }));
+    g2.add(toy(body, evenFaces((c, n) => mix2(belt(c), PALETTE.shade, n.y < -0.3 ? 0.22 : n.y < 0.3 ? 0.08 : 0), 0.06), { vary: 0 }));
     g2.add(toy(turned([[38e-4 * k, 0.078 * k], [38e-4 * k, 0.105 * k], [0, 0.105 * k]], 6), lit(6963248, 0.25), { vary: 0.04 }));
     g2.add(toy(turned([[0, 0.102 * k], [7e-3 * k, 0.104 * k], [85e-4 * k, 0.115 * k], [6e-3 * k, 0.12 * k], [0, 0.12 * k]], 8), evenFaces(lit(R, 0.22), 0.05), { vary: 0 }));
     return named8(merge(g2), "Spinning Top");
@@ -49221,7 +53421,7 @@ void main() {
     const k = (options.width ?? 0.5) / 0.5, w = 0.5 * k, d = 0.32 * k, H = 0.24 * k, lh = 0.15 * k, wt = 0.03 * k, out = named8(new Group(), "Treasure Chest");
     const WOOD = [10114612, 8799786], GOLD = evenFaces(lit(PALETTE.gold, 0.22), 0.06), ink = 1971224;
     const inside = (c) => Math.abs(c.x) < w / 2 - wt + 1e-4 && Math.abs(c.z) < d / 2 - wt + 1e-4 && c.y > wt * 0.9;
-    const wood = (i) => evenFaces((c, n) => mix(lit(WOOD[i % 2], 0.22)(c, n), PALETTE.shade, inside(c) ? 0.6 : 0), 0.06, i);
+    const wood = (i) => evenFaces((c, n) => mix2(lit(WOOD[i % 2], 0.22)(c, n), PALETTE.shade, inside(c) ? 0.6 : 0), 0.06, i);
     const box = new Group();
     box.add(toy(block(w, wt, d, [0, wt / 2, 0], 0.1), wood(0), { vary: 0 }));
     for (let p = 0; p < 2; p++) {
@@ -49232,7 +53432,7 @@ void main() {
       box.add(toy(block(wt, ph, d - 2 * wt, [-w / 2 + wt / 2, y, 0], 0.1), wood(p + 4), { vary: 0 }));
     }
     const g2 = 0.034 * k, gt = 0.026 * k;
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) box.add(toy(block(g2, H, g2, [sx * (w / 2 - g2 / 2 + 6e-3 * k), H / 2, sz * (d / 2 - g2 / 2 + 6e-3 * k)], 0.15), GOLD, { vary: 0 }));
+    for (const sx of [-1, 1]) for (const sz2 of [-1, 1]) box.add(toy(block(g2, H, g2, [sx * (w / 2 - g2 / 2 + 6e-3 * k), H / 2, sz2 * (d / 2 - g2 / 2 + 6e-3 * k)], 0.15), GOLD, { vary: 0 }));
     for (const y of [gt / 2, H - gt / 2]) {
       box.add(toy(block(w + 0.01 * k, gt, 0.016 * k, [0, y, d / 2 + 3e-3 * k], 0.2), GOLD, { vary: 0 }));
       box.add(toy(block(w + 0.01 * k, gt, 0.016 * k, [0, y, -d / 2 - 3e-3 * k], 0.2), GOLD, { vary: 0 }));
@@ -49245,16 +53445,16 @@ void main() {
     box.add(toy(slab([[-4e-3 * k, 4e-3 * k], [4e-3 * k, 4e-3 * k], [7e-3 * k, -0.016 * k], [-7e-3 * k, -0.016 * k]], 4e-3 * k, 0.05).translate(0, H - 0.058 * k, d / 2 + 0.0155 * k), ink, { vary: 0 }));
     out.add(named8(merge(box), "Box"));
     const a = d / 2, arch = (o) => [[-(a + o), 0], [a + o, 0], [a + o, lh * 0.5], [a * 0.55 + o * 0.6, lh + o], [-(a * 0.55 + o * 0.6), lh + o], [-(a + o), lh * 0.5]];
-    const band2 = (o, t) => {
+    const band3 = (o, t) => {
       const outer = arch(o + t), inner = arch(o);
       return [outer[0], outer[5], outer[4], outer[3], outer[2], outer[1], inner[1], inner[2], inner[3], inner[4], inner[5], inner[0]];
     };
     const across = (contour, thick, x) => slab(contour, thick, Math.min(0.1, 3e-3 * k / thick)).rotateY(Math.PI / 2).translate(x, 0, a);
     const lid = new Group();
-    lid.add(toy(across(arch(0), w - 0.02 * k, 0), evenFaces((c, n) => n.y < -0.5 ? mix(WOOD[1], PALETTE.shade, 0.6) : lit(WOOD[0], 0.22)(c, n), 0.08, 3), { vary: 0 }));
+    lid.add(toy(across(arch(0), w - 0.02 * k, 0), evenFaces((c, n) => n.y < -0.5 ? mix2(WOOD[1], PALETTE.shade, 0.6) : lit(WOOD[0], 0.22)(c, n), 0.08, 3), { vary: 0 }));
     for (const sx of [-1, 1]) {
-      lid.add(toy(across(band2(0, 0.024 * k), 0.034 * k, sx * (w / 2 - 0.012 * k)), GOLD, { vary: 0 }));
-      lid.add(toy(across(band2(0, 0.014 * k), 0.05 * k, sx * w * 0.2), GOLD, { vary: 0 }));
+      lid.add(toy(across(band3(0, 0.024 * k), 0.034 * k, sx * (w / 2 - 0.012 * k)), GOLD, { vary: 0 }));
+      lid.add(toy(across(band3(0, 0.014 * k), 0.05 * k, sx * w * 0.2), GOLD, { vary: 0 }));
     }
     lid.add(toy(block(w + 0.01 * k, 0.026 * k, 0.016 * k, [0, 0.013 * k, d + 3e-3 * k], 0.2), GOLD, { vary: 0 }));
     lid.add(toy(block(0.07 * k, 0.07 * k, 0.02 * k, [0, 0.03 * k, d + 0.01 * k], 0.25), GOLD, { vary: 0 }));
@@ -49299,14 +53499,14 @@ void main() {
     if (knob) parts.push(turned([[0, bottom - knob * 0.6], [r0 + knob * 0.5, bottom - knob * 0.4], [r0 + knob * 0.5, bottom + knob * 0.2], [r0 * 0.9, bottom + knob * 0.6], [0, bottom + knob * 0.6]], 6));
     return parts;
   }
-  var band = (y, r, h) => ring(r * 0.9, r * 1.28, h, 7).translate(0, y, 0);
+  var band2 = (y, r, h) => ring2(r * 0.9, r * 1.28, h, 7).translate(0, y, 0);
   function axe(options = {}) {
     const k = (options.size ?? 0.55) / 0.55, v = (x) => x * k, theme = options.theme;
     const c = colours(theme, { haft: 11032634, metal: 14183022, edge: 15903396, accent: 14168634 });
     const out = named9(new Group(), "Axe"), hy = v(0.37), handle = new Group(), head2 = new Group();
-    haft(v(-0.15), v(0.43), v(0.022), v(0.017), { bow: v(0.012), knob: v(0.026) }).forEach((geo2, i) => handle.add(toy(geo2, lit(i ? mix(c.haft, PALETTE.shade, 0.2) : c.haft, 0.3), { vary: 0.08 })));
+    haft(v(-0.15), v(0.43), v(0.022), v(0.017), { bow: v(0.012), knob: v(0.026) }).forEach((geo2, i) => handle.add(toy(geo2, lit(i ? mix2(c.haft, PALETTE.shade, 0.2) : c.haft, 0.3), { vary: 0.08 })));
     out.add(named9(merge(handle), "Handle"));
-    const pollColour = !theme || theme === "classic" ? 9081008 : mix(c.metal, PALETTE.shade, 0.25);
+    const pollColour = !theme || theme === "classic" ? 9081008 : mix2(c.metal, PALETTE.shade, 0.25);
     head2.add(toy(blob(v(0.06), 7, 1, 0.2, 0.95).scale(0.8, 1.1, 0.95).translate(0, hy, v(0.03)), headPaint(theme, pollColour), { vary: 0.1 }));
     const blade = [[-0.015, 0.04], [-0.06, 0.05], [-0.1, 0.085], [-0.128, 0.072], [-0.142, 0.042], [-0.136, 8e-3], [-0.152, -0.028], [-0.124, -0.076], [-0.092, -0.07], [-0.052, -0.044], [-0.015, -0.036]];
     const H = v(1.3), geo = upright(slab(blade.map(([z, y]) => [z * H, y * H]), v(0.034), 0.15));
@@ -49314,7 +53514,7 @@ void main() {
     for (let i = 0; i < pos.count; i++) pos.setX(i, pos.getX(i) * (1 - Math.min(1, Math.max(0, (-pos.getZ(i) - H * 0.015) / (H * 0.135))) * 0.55));
     geo.computeVertexNormals();
     head2.add(toy(geo.translate(0, hy, 0), (p, n) => headPaint(theme, p.z < -H * 0.118 ? c.edge : c.metal)(p, n), { vary: 0.08 }));
-    head2.add(toy(band(hy - v(0.05), v(0.018), v(0.018)), lit(c.accent, 0.25), {}));
+    head2.add(toy(band2(hy - v(0.05), v(0.018), v(0.018)), lit(c.accent, 0.25), {}));
     for (const sx of [-1, 1]) for (const a of [-0.7, 0.7]) head2.add(toy(block(v(9e-3), v(0.09), v(0.014), [0, 0, 0], 0.2).rotateX(a).translate(sx * v(0.014), hy, -v(0.034)), lit(c.accent, 0.25), {}));
     out.add(named9(merge(head2), "Head"));
     const edge = named9(new Object3D(), "Edge");
@@ -49344,12 +53544,12 @@ void main() {
   function shovel(options = {}) {
     const k = (options.size ?? 0.95) / 0.95, v = (x) => x * k, theme = options.theme;
     const c = colours(theme, { haft: 11565642, metal: 15909434, edge: 15000284, accent: 15906847 });
-    const steel = !theme || theme === "classic" ? 13159640 : mix(c.metal, 16777215, 0.35);
+    const steel = !theme || theme === "classic" ? 13159640 : mix2(c.metal, 16777215, 0.35);
     const out = named9(new Group(), "Shovel"), handle = new Group(), head2 = new Group(), by = v(0.66);
     for (const geo of haft(v(0.12), v(0.64), v(0.022), v(0.02))) handle.add(toy(geo, lit(c.haft, 0.3), { vary: 0.08 }));
     handle.add(toy(turned([[0, v(0.1)], [v(0.03), v(0.1)], [v(0.032), v(0.16)], [v(0.024), v(0.19)], [0, v(0.19)]], 8), lit(c.accent, 0.25), {}));
     for (const s of [-1, 1]) handle.add(toy(taperedTube([new Vector3(s * v(0.012), v(0.11), 0), new Vector3(s * v(0.05), v(0.05), 0), new Vector3(s * v(0.062), v(0), 0)], v(0.017), v(0.017), 6, 6), lit(c.accent, 0.25), {}));
-    handle.add(toy(new CylinderGeometry(v(0.016), v(0.016), v(0.12), 6).rotateZ(Math.PI / 2), lit(mix(c.haft, PALETTE.shade, 0.1), 0.3), {}));
+    handle.add(toy(new CylinderGeometry(v(0.016), v(0.016), v(0.12), 6).rotateZ(Math.PI / 2), lit(mix2(c.haft, PALETTE.shade, 0.1), 0.3), {}));
     for (const s of [-1, 1]) handle.add(toy(new CylinderGeometry(v(0.022), v(0.022), v(0.026), 6).rotateZ(Math.PI / 2).translate(s * v(0.068), 0, 0), lit(c.accent, 0.25), {}));
     out.add(named9(merge(handle), "Handle"));
     const plate = (pts, colour, z) => {
@@ -49391,7 +53591,7 @@ void main() {
     for (const geo of haft(v(-0.1), by + v(0.06), v(0.027), v(0.023), { bow: v(0.022) })) handle.add(toy(geo, lit(c.haft, 0.3), { vary: 0.08 }));
     out.add(named9(merge(handle), "Handle"));
     head2.add(toy(turned([[0, by], [v(0.03), by], [v(0.038), by + v(0.03)], [v(0.042), by + v(0.07)], [0, by + v(0.07)]], 8), lit(c.metal, 0.25), { vary: 0.08 }));
-    head2.add(toy(band(by + v(0.045), v(0.036), v(0.022)), lit(c.accent, 0.25), {}));
+    head2.add(toy(band2(by + v(0.045), v(0.036), v(0.022)), lit(c.accent, 0.25), {}));
     head2.add(toy(turned([[0, by + v(0.06)], [v(0.042), by + v(0.07)], [v(0.075), by + v(0.16)], [v(0.1), by + v(0.25)], [0, by + v(0.25)]], 10).scale(1, 1, 0.8), lit(c.metal, 0.25), { vary: 0.08 }));
     let sd = 31;
     const r = () => ((sd = sd * 16807 % 2147483647) - 1) / 2147483646;
@@ -49425,24 +53625,24 @@ void main() {
   function trident(options = {}) {
     const k = (options.size ?? 1.15) / 1.15, v = (x) => x * k, theme = options.theme;
     const c = colours(theme, { haft: 2777800, metal: 15906106, edge: 16767082, accent: 3846384 });
-    const out = named9(new Group(), "Trident"), handle = new Group(), head2 = new Group(), fy = v(0.66);
-    for (const geo of haft(v(-0.36), fy, v(0.021), v(0.019))) handle.add(toy(geo, lit(c.haft, 0.3), { vary: 0.08 }));
+    const out = named9(new Group(), "Trident"), handle = new Group(), head2 = new Group(), fy2 = v(0.66);
+    for (const geo of haft(v(-0.36), fy2, v(0.021), v(0.019))) handle.add(toy(geo, lit(c.haft, 0.3), { vary: 0.08 }));
     handle.add(toy(turned([[0, v(-0.44)], [v(0.026), v(-0.38)], [v(0.026), v(-0.35)], [0, v(-0.35)]], 6), headPaint(theme, c.metal), {}));
     out.add(named9(merge(handle), "Handle"));
-    const gold = (p, n) => headPaint(theme, p.y > fy + v(0.16) ? c.edge : c.metal)(p, n);
-    head2.add(toy(turned([[0, fy - v(0.05)], [v(0.026), fy - v(0.05)], [v(0.032), fy - v(0.03)], [v(0.032), fy + v(0.01)], [v(0.024), fy + v(0.03)], [0, fy + v(0.03)]], 8), gold, {}));
-    head2.add(toy(taperedTube([new Vector3(0, fy, 0), new Vector3(0, fy + v(0.1), 0), new Vector3(0, fy + v(0.2), 0)], v(0.018), v(0.014), 6, 4), gold, {}));
-    for (const s of [-1, 1]) head2.add(toy(taperedTube([new Vector3(0, fy + v(0.01), 0), new Vector3(s * v(0.06), fy + v(0.03), 0), new Vector3(s * v(0.088), fy + v(0.09), 0), new Vector3(s * v(0.092), fy + v(0.16), 0)], v(0.017), v(0.013), 6, 8), gold, {}));
+    const gold = (p, n) => headPaint(theme, p.y > fy2 + v(0.16) ? c.edge : c.metal)(p, n);
+    head2.add(toy(turned([[0, fy2 - v(0.05)], [v(0.026), fy2 - v(0.05)], [v(0.032), fy2 - v(0.03)], [v(0.032), fy2 + v(0.01)], [v(0.024), fy2 + v(0.03)], [0, fy2 + v(0.03)]], 8), gold, {}));
+    head2.add(toy(taperedTube([new Vector3(0, fy2, 0), new Vector3(0, fy2 + v(0.1), 0), new Vector3(0, fy2 + v(0.2), 0)], v(0.018), v(0.014), 6, 4), gold, {}));
+    for (const s of [-1, 1]) head2.add(toy(taperedTube([new Vector3(0, fy2 + v(0.01), 0), new Vector3(s * v(0.06), fy2 + v(0.03), 0), new Vector3(s * v(0.088), fy2 + v(0.09), 0), new Vector3(s * v(0.092), fy2 + v(0.16), 0)], v(0.017), v(0.013), 6, 8), gold, {}));
     const point = [[0, 0.075], [0.032, 6e-3], [0.014, 0.016], [0.012, -8e-3], [-0.012, -8e-3], [-0.014, 0.016], [-0.032, 6e-3]];
-    for (const [x, y] of [[0, 0.2], [-0.092, 0.16], [0.092, 0.16]]) head2.add(toy(slab(point.map(([a, b]) => [v(a), v(b)]), v(0.02), 0.2).translate(v(x), fy + v(y), 0), gold, { vary: 0.06 }));
+    for (const [x, y] of [[0, 0.2], [-0.092, 0.16], [0.092, 0.16]]) head2.add(toy(slab(point.map(([a, b]) => [v(a), v(b)]), v(0.02), 0.2).translate(v(x), fy2 + v(y), 0), gold, { vary: 0.06 }));
     const F = 1.35, fork = new Group();
     head2.scale.setScalar(F);
-    head2.position.y = fy * (1 - F);
+    head2.position.y = fy2 * (1 - F);
     fork.add(head2);
     out.add(named9(merge(fork), "Head"));
-    out.add(named9(toy(new OctahedronGeometry(v(0.03), 0).scale(1, 1.35, 1.75).translate(0, fy + v(0.075), 0), lit(c.accent, 0.15), { vary: 0.1, emissive: 666186 }), "Gem"));
+    out.add(named9(toy(new OctahedronGeometry(v(0.03), 0).scale(1, 1.35, 1.75).translate(0, fy2 + v(0.075), 0), lit(c.accent, 0.15), { vary: 0.1, emissive: 666186 }), "Gem"));
     const tip = named9(new Object3D(), "Tip");
-    tip.position.set(0, fy + v(0.275) * F, 0);
+    tip.position.set(0, fy2 + v(0.275) * F, 0);
     out.add(tip);
     return out;
   }
@@ -49451,7 +53651,7 @@ void main() {
     const c = colours(theme, { haft: 6974106, metal: 6970040, edge: 14192832, accent: 4864618 });
     const out = named9(new Group(), "Mace"), handle = new Group(), head2 = new Group(), hy = v(0.42);
     for (const geo of haft(v(-0.12), hy - v(0.04), v(0.02), v(0.018))) handle.add(toy(geo, lit(c.haft, 0.25), { vary: 0.07 }));
-    for (let i = 0; i < 5; i++) handle.add(toy(band(v(-0.085 + i * 0.04), v(0.02), v(0.03)), lit(c.accent, 0.25), { vary: 0.06, seed: i }));
+    for (let i = 0; i < 5; i++) handle.add(toy(band2(v(-0.085 + i * 0.04), v(0.02), v(0.03)), lit(c.accent, 0.25), { vary: 0.06, seed: i }));
     handle.add(toy(turned([[0, v(-0.2)], [v(0.012), v(-0.17)], [v(0.03), v(-0.135)], [v(0.03), v(-0.115)], [0, v(-0.115)]], 6), lit(c.haft, 0.25), {}));
     out.add(named9(merge(handle), "Handle"));
     head2.add(toy(turned([[0, hy - v(0.07)], [v(0.026), hy - v(0.07)], [v(0.034), hy - v(0.05)], [v(0.03), hy - v(0.03)], [0, hy - v(0.03)]], 8), lit(c.haft, 0.25), {}));
@@ -49481,8 +53681,8 @@ void main() {
     const cut2 = [[-0.238, -0.17], [-0.205, -0.094], [-0.145, -0.04], [-0.075, -0.018], [-0.02, -0.022]];
     const side = (pts, thick) => upright(slab(pts.map(([z, y]) => [v(z), v(y)]), thick, 0.12)).translate(0, hy, 0);
     head2.add(toy(side([...back, ...cut2], v(0.016)), headPaint(theme, c.metal), { vary: 0.07 }));
-    const band2 = cut2.map(([z, y]) => [z, y + 0.024]).reverse();
-    head2.add(toy(side([[-0.258, -0.245], ...cut2, ...band2], v(0.019)), headPaint(theme, c.edge), { vary: 0.06 }));
+    const band3 = cut2.map(([z, y]) => [z, y + 0.024]).reverse();
+    head2.add(toy(side([[-0.258, -0.245], ...cut2, ...band3], v(0.019)), headPaint(theme, c.edge), { vary: 0.06 }));
     out.add(named9(merge(head2), "Head"));
     const edge = named9(new Object3D(), "Edge"), tip = named9(new Object3D(), "Tip");
     edge.position.set(0, hy - v(0.07), -v(0.2));
@@ -49496,7 +53696,7 @@ void main() {
     const out = named9(new Group(), "Torch"), handle = new Group(), head2 = new Group(), ty = v(0.3);
     for (const geo of haft(v(-0.16), v(0.24), v(0.018), v(0.03))) handle.add(toy(geo, lit(c.haft, 0.3), { vary: 0.08 }));
     out.add(named9(merge(handle), "Handle"));
-    for (let i = 0; i < 3; i++) head2.add(toy(band(v(0.205 + i * 0.025), v(0.029 + i * 3e-3), v(0.026)).rotateZ((i - 1) * 0.05), lit(i % 2 ? c.accent : c.metal, 0.25), { vary: 0.08, seed: i }));
+    for (let i = 0; i < 3; i++) head2.add(toy(band2(v(0.205 + i * 0.025), v(0.029 + i * 3e-3), v(0.026)).rotateZ((i - 1) * 0.05), lit(i % 2 ? c.accent : c.metal, 0.25), { vary: 0.08, seed: i }));
     head2.add(toy(turned([[0, v(0.26)], [v(0.032), v(0.26)], [v(0.046), ty], [v(0.04), ty + v(8e-3)], [0, ty]], 8), lit(c.edge, 0.25), {}));
     out.add(named9(merge(head2), "Head"));
     if (options.lit ?? true) {
@@ -49510,6 +53710,449 @@ void main() {
     return out;
   }
 
+  // src/host/draft.ts
+  var APPEAR_S = 0.45;
+  var nothing = new Proxy(function() {
+  }, {
+    get(_t2, prop) {
+      if (prop === "then") return void 0;
+      if (prop === Symbol.toPrimitive) return () => 0;
+      if (prop === Symbol.iterator) return function* () {
+      };
+      if (prop === "length") return 0;
+      if (typeof prop === "string" && /^is[A-Z]/.test(prop)) return false;
+      return nothing;
+    },
+    set: () => true,
+    apply: () => nothing,
+    construct: () => nothing
+  });
+  function standInEntity(object) {
+    const entity = new Proxy(
+      {},
+      {
+        get(_t2, prop) {
+          if (prop === "object3D") return object;
+          if (prop === "then") return void 0;
+          if (prop === "hasComponent") return () => false;
+          return () => entity;
+        }
+      }
+    );
+    return entity;
+  }
+  function runDraft(js, world3) {
+    const roots = [];
+    const getters = [];
+    const scene = new Group();
+    const fake = new Proxy(
+      {
+        camera: world3.camera,
+        scene,
+        player: world3.scene,
+        time: world3.time,
+        createTransformEntity(object) {
+          if (object) roots.push(object);
+          return standInEntity(object);
+        },
+        createEntity: () => standInEntity(void 0),
+        registerSystem: () => fake,
+        unregisterSystem: () => fake
+      },
+      { get: (t, prop) => prop in t ? t[prop] : prop === "then" ? void 0 : nothing }
+    );
+    const modules = {
+      "@iwsdk/core": iwsdk_exports,
+      "../style.js": style_exports,
+      "../place.js": place_exports,
+      "../figures.js": figures_exports,
+      "../sfx.js": { sfx() {
+      }, playSound() {
+      } },
+      "../score.js": { showScore() {
+      }, hideScore() {
+      }, scoreHeight: () => 0 },
+      "../live.js": {
+        feature(_meta, setup) {
+          const result = setup(fake);
+          if (result instanceof Promise) result.catch(() => {
+          });
+        }
+      }
+    };
+    const meta = {
+      url: "punto://draft",
+      hot: { data: {}, accept() {
+      }, prune() {
+      }, dispose() {
+      } },
+      draft: (g2) => getters.push(g2),
+      draftInner: (g2) => getters.push(g2)
+    };
+    try {
+      new Function("require", "exports", "__meta", js)((name) => modules[name] ?? nothing, {}, meta);
+    } catch {
+    }
+    for (const child of [...scene.children]) roots.push(child);
+    const names = /* @__PURE__ */ new Map();
+    for (const g2 of getters) {
+      for (const [name, get] of Object.entries(g2)) {
+        try {
+          const value = get();
+          if (value && value.isObject3D && !names.has(value)) names.set(value, name);
+        } catch {
+        }
+      }
+    }
+    for (const object of names.keys()) if (!object.parent && !roots.includes(object)) roots.push(object);
+    return { roots: [...new Set(roots)], names };
+  }
+  var DraftStage = class {
+    constructor(world3) {
+      this.world = world3;
+    }
+    stage;
+    parts = /* @__PURE__ */ new Map();
+    get active() {
+      return !!this.stage;
+    }
+    /** The newest draft of the file being written. */
+    show(js) {
+      const outcome = runDraft(js, this.world);
+      if (!outcome.roots.length) return;
+      if (!this.stage) {
+        this.stage = new Group();
+        this.stage.name = "draft";
+        this.world.scene.add(this.stage);
+      }
+      const seen = /* @__PURE__ */ new Set();
+      let fresh = 0;
+      const adopt = (next, key, parent) => {
+        seen.add(key);
+        let part = this.parts.get(key);
+        const alike = part && part.object.type === next.type && part.object.geometry?.type === next.geometry?.type;
+        if (!part || !alike) {
+          if (part) part.object.removeFromParent();
+          part = { object: next, scale: next.scale.clone(), t: next.isMesh ? 0 : 1 };
+          if (part.t === 0) {
+            fresh++;
+            next.scale.setScalar(1e-3);
+          }
+          this.parts.set(key, part);
+        } else {
+          part.object.position.copy(next.position);
+          part.object.quaternion.copy(next.quaternion);
+          part.scale.copy(next.scale);
+          if (part.t >= 1) part.object.scale.copy(next.scale);
+          part.object.visible = next.visible;
+        }
+        const shown2 = part.object;
+        if (shown2.parent !== parent) parent.add(shown2);
+        const kids = [...next.children];
+        kids.forEach((child, i) => adopt(child, `${key}/${outcome.names.get(child) ?? `${i}:${child.type}`}`, shown2));
+        if (shown2 !== next) {
+          for (const child of [...shown2.children]) if (![...this.parts.entries()].some(([k, p]) => p.object === child && seen.has(k))) shown2.remove(child);
+        }
+      };
+      outcome.roots.forEach((root, i) => adopt(root, outcome.names.get(root) ?? `root${i}`, this.stage));
+      for (const [key, part] of this.parts) {
+        if (!seen.has(key) && part.object.parent === this.stage) {
+          part.object.removeFromParent();
+          this.parts.delete(key);
+        }
+      }
+      console.log(`[draft] ${this.parts.size} parts, ${fresh} new`);
+      if (fresh) playSound(this.world, "audio/kit/pluck.ogg", void 0, 0.35);
+    }
+    /** Grows the new parts in. */
+    update(delta) {
+      for (const part of this.parts.values()) {
+        if (part.t >= 1) continue;
+        part.t = Math.min(1, part.t + delta / APPEAR_S);
+        const t = part.t, s = 1.70158;
+        const k = 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
+        part.object.scale.copy(part.scale).multiplyScalar(Math.max(1e-3, k));
+      }
+    }
+    /** The build is over — the real thing is in, or nothing will come. */
+    end() {
+      this.stage?.removeFromParent();
+      this.stage = void 0;
+      this.parts.clear();
+    }
+  };
+
+  // src/host/live.ts
+  var live_exports = {};
+  __export(live_exports, {
+    feature: () => feature,
+    runGame: () => runGame,
+    startLive: () => startLive,
+    stopGame: () => stopGame,
+    whenGameStops: () => whenGameStops
+  });
+  var world;
+  var onStop = [];
+  function whenGameStops(run2) {
+    onStop.push(run2);
+  }
+  var current;
+  function startLive(w) {
+    world = w;
+  }
+  function feature(meta, setup) {
+    if (!world) throw new Error("[live] feature() before startLive");
+    const w = world;
+    const scope = current;
+    const owner2 = scope?.owner ?? { entities: /* @__PURE__ */ new Set(), systems: /* @__PURE__ */ new Set() };
+    const result = withOwner(owner2, () => setup(w));
+    const keep = (cleanup) => {
+      if (typeof cleanup === "function") scope?.undo.push(cleanup);
+    };
+    if (result instanceof Promise) {
+      result.then(keep, (e) => console.error(`[live] ${scope?.name}: async setup failed`, e));
+    } else keep(result);
+  }
+  function stopGame() {
+    const game = current;
+    current = void 0;
+    if (!game || !world) return;
+    for (const undo of game.undo.reverse()) {
+      try {
+        undo();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    for (const s of [...game.owner.systems]) world.removeSystem(s);
+    for (const e of game.owner.entities) e.destroy();
+    for (const run2 of onStop) run2();
+    console.log(`[live] stopped ${game.name}`);
+  }
+  function runGame(js, name, require2) {
+    stopGame();
+    current = { name, owner: { entities: /* @__PURE__ */ new Set(), systems: /* @__PURE__ */ new Set() }, undo: [] };
+    const meta = {
+      url: `punto://features/${name}.ts`,
+      hot: { data: {}, accept() {
+      }, prune() {
+      }, dispose() {
+      } }
+    };
+    const owner2 = current.owner;
+    withOwner(owner2, () => new Function("require", "exports", "__meta", js)(require2, {}, meta));
+    console.log(`[live] running ${name}: ${owner2.entities.size} entities, ${owner2.systems.size} systems`);
+  }
+
+  // src/host/skinned.ts
+  var DONE = Symbol("punto.split");
+  var _v = new Vector3();
+  var _m2 = new Matrix4();
+  var _n = new Matrix3();
+  function split2(skinned) {
+    const g2 = skinned.geometry;
+    const pos = g2.getAttribute("position");
+    const nrm = g2.getAttribute("normal");
+    const col = g2.getAttribute("color");
+    const bone = g2.getAttribute("skinIndex");
+    if (!pos || !bone) return;
+    const index = g2.index;
+    const count = index ? index.count : pos.count;
+    const at2 = (i) => index ? index.getX(i) : i;
+    const byBone = /* @__PURE__ */ new Map();
+    for (let t = 0; t < count; t += 3) {
+      const b = bone.getX(at2(t));
+      let list = byBone.get(b);
+      if (!list) byBone.set(b, list = []);
+      list.push(at2(t), at2(t + 1), at2(t + 2));
+    }
+    const bones2 = skinned.skeleton.bones;
+    const inverses = skinned.skeleton.boneInverses;
+    for (const [b, corners] of byBone) {
+      const target = bones2[b];
+      if (!target) continue;
+      _m2.multiplyMatrices(inverses[b], skinned.bindMatrix);
+      _n.getNormalMatrix(_m2);
+      const p = new Float32Array(corners.length * 3);
+      const n = nrm ? new Float32Array(corners.length * 3) : void 0;
+      const c = col ? new Float32Array(corners.length * col.itemSize) : void 0;
+      corners.forEach((v, i) => {
+        _v.fromBufferAttribute(pos, v).applyMatrix4(_m2).toArray(p, i * 3);
+        if (n && nrm) _v.fromBufferAttribute(nrm, v).applyMatrix3(_n).normalize().toArray(n, i * 3);
+        if (c && col) for (let k = 0; k < col.itemSize; k++) c[i * col.itemSize + k] = col.getComponent(v, k);
+      });
+      const part = new BufferGeometry();
+      part.setAttribute("position", new BufferAttribute(p, 3));
+      if (n) part.setAttribute("normal", new BufferAttribute(n, 3));
+      if (c && col) part.setAttribute("color", new BufferAttribute(c, col.itemSize));
+      const mesh = new Mesh(part, skinned.material);
+      mesh.name = `${skinned.name || "skin"}:${target.name}`;
+      target.add(mesh);
+    }
+    skinned.visible = false;
+  }
+  function splitSkinned(root) {
+    root.traverse((o) => {
+      const s = o;
+      if (!s.isSkinnedMesh || s[DONE]) return;
+      s[DONE] = true;
+      split2(s);
+    });
+  }
+
+  // src/host/mirror.ts
+  var sent = /* @__PURE__ */ new Map();
+  var nextId2 = 1;
+  var _p = new Vector3();
+  var _q = new Quaternion();
+  var _s = new Vector3();
+  var _m4 = new Matrix4();
+  function floats(a, size) {
+    const n = a.count;
+    const out = new Float32Array(n * size);
+    for (let i = 0; i < n; i++) {
+      out[i * size] = a.getX(i);
+      if (size > 1) out[i * size + 1] = a.getY(i);
+      if (size > 2) out[i * size + 2] = a.getZ(i);
+      if (size > 3) out[i * size + 3] = a.itemSize > 3 ? a.getW(i) : 1;
+    }
+    return out;
+  }
+  function geometryOut(source, flat2) {
+    let g2 = source;
+    if (flat2 && g2.index) g2 = g2.toNonIndexed();
+    if (flat2 || !g2.getAttribute("normal")) {
+      if (g2 === source) g2 = source.clone();
+      g2.deleteAttribute("normal");
+      g2.computeVertexNormals();
+    }
+    const pos = g2.getAttribute("position");
+    const color = g2.getAttribute("color");
+    const index = g2.index;
+    const idx = index ? Int32Array.from(index.array) : Int32Array.from({ length: pos.count }, (_, i) => i);
+    return {
+      pos: floats(pos, 3),
+      nrm: floats(g2.getAttribute("normal"), 3),
+      col: color ? floats(color, 4) : null,
+      idx
+    };
+  }
+  var _c = new Color();
+  function matOut(m) {
+    const a = m;
+    const color = a.color instanceof Color ? a.color : _c.set(16777215);
+    const emissive = a.emissive instanceof Color ? a.emissive.clone().multiplyScalar(a.emissiveIntensity ?? 1) : _c.set(0);
+    return {
+      kind: a.isMeshBasicMaterial ? "unlit" : "pbr",
+      color: [color.r, color.g, color.b],
+      emissive: [emissive.r, emissive.g, emissive.b],
+      roughness: a.roughness ?? 0.8,
+      metalness: a.metalness ?? 0,
+      opacity: m.opacity,
+      transparent: m.transparent || m.opacity < 1,
+      additive: m.blending === 2,
+      // AdditiveBlending
+      side: m.side
+    };
+  }
+  var keyOf = (o) => JSON.stringify(o);
+  var firstMaterial = (mesh) => Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  function isShown(o) {
+    for (let p = o; p; p = p.parent) if (!p.visible) return false;
+    return true;
+  }
+  function mirror(scene) {
+    splitSkinned(scene);
+    scene.updateMatrixWorld();
+    const add = [];
+    const mat = [];
+    const del = [];
+    const ids = [];
+    const xf = [];
+    const alive = /* @__PURE__ */ new Set();
+    scene.traverse((o) => {
+      const mesh = o;
+      if (!mesh.isMesh || mesh.isSkinnedMesh || !isShown(mesh)) return;
+      alive.add(mesh);
+      const material2 = firstMaterial(mesh);
+      const out = matOut(material2);
+      const key = keyOf(out);
+      let s = sent.get(mesh);
+      const geometryChanged = s && (s.geometry !== mesh.geometry || s.geometryVersion !== geometryVersion(mesh.geometry));
+      if (s && (geometryChanged || s.material !== material2)) {
+        del.push(s.id);
+        sent.delete(mesh);
+        s = void 0;
+      }
+      if (!s) {
+        s = { id: nextId2++, geometry: mesh.geometry, geometryVersion: geometryVersion(mesh.geometry), material: material2, matKey: key };
+        sent.set(mesh, s);
+        add.push({ id: s.id, mat: out, ...geometryOut(mesh.geometry, material2.flatShading === true) });
+      } else if (s.matKey !== key) {
+        s.matKey = key;
+        mat.push({ id: s.id, mat: out });
+      }
+      _m4.copy(mesh.matrixWorld).decompose(_p, _q, _s);
+      ids.push(s.id);
+      xf.push(_p.x, _p.y, _p.z, _q.x, _q.y, _q.z, _q.w, _s.x, _s.y, _s.z);
+    });
+    for (const [mesh, s] of sent) {
+      if (!alive.has(mesh)) {
+        del.push(s.id);
+        sent.delete(mesh);
+      }
+    }
+    return { add, mat, del: Int32Array.from(del), ids: Int32Array.from(ids), xf: Float32Array.from(xf) };
+  }
+  function geometryVersion(g2) {
+    let v = g2.index ? g2.index.version : 0;
+    for (const name in g2.attributes) v += g2.attributes[name].version ?? 0;
+    return v;
+  }
+
+  // src/host/score.ts
+  var score_exports = {};
+  __export(score_exports, {
+    hideScore: () => hideScore,
+    scoreHeight: () => scoreHeight,
+    setScoreAnchor: () => setScoreAnchor,
+    showScore: () => showScore,
+    takeScore: () => takeScore
+  });
+  var shown;
+  var at;
+  var changed = false;
+  function setScoreAnchor(point) {
+    at = point?.clone();
+    changed = true;
+  }
+  function showScore(world3, values) {
+    if (!at) {
+      const spot = inFrontOfPlayer(world3, { distance: 1.3, below: -0.35 });
+      at = spot.point;
+    }
+    shown = { ...values };
+    changed = true;
+  }
+  function hideScore() {
+    if (!shown) return;
+    shown = void 0;
+    changed = true;
+  }
+  function scoreHeight() {
+    return shown ? 0.16 : 0;
+  }
+  whenGameStops(() => {
+    hideScore();
+    at = void 0;
+  });
+  function takeScore() {
+    if (!changed) return void 0;
+    changed = false;
+    if (!shown || !at) return null;
+    return { values: Object.entries(shown).slice(0, 4).map(([k, v]) => [k, String(v)]), at: [at.x, at.y, at.z] };
+  }
+
   // src/host/modules.ts
   var table = /* @__PURE__ */ new Map([
     ["@iwsdk/core", iwsdk_exports],
@@ -49517,7 +54160,8 @@ void main() {
     ["../place.js", place_exports],
     ["../style.js", style_exports],
     ["../score.js", score_exports],
-    ["../sfx.js", sfx_exports]
+    ["../sfx.js", sfx_exports],
+    ["../figures.js", figures_exports]
   ]);
   function requireHost(name) {
     const m = table.get(name);
@@ -49545,6 +54189,7 @@ ${a.stack ?? ""}`;
   globalThis.window ??= globalThis;
   var world2 = new World();
   startLive(world2);
+  var drafts = new DraftStage(world2);
   function frame(dt, input) {
     if (input && input.length >= 7) {
       world2.camera.position.set(input[0], input[1], input[2]);
@@ -49552,6 +54197,7 @@ ${a.stack ?? ""}`;
     }
     tickTimers(dt);
     world2.step(dt);
+    drafts.update(dt);
     const out = mirror(world2.scene);
     const score = takeScore();
     return { ...out, sounds: takeSounds(), ...score !== void 0 && { score: score ?? { hide: true } }, log: logs.splice(0) };
@@ -49559,6 +54205,7 @@ ${a.stack ?? ""}`;
   function run(js, name) {
     const missing = missingModules(js);
     if (missing.length) return `missing host modules: ${missing.join(", ")}`;
+    drafts.end();
     try {
       runGame(js, name, requireHost);
       return "";
@@ -49569,7 +54216,10 @@ ${a.stack ?? ""}`;
 ${e.stack ?? ""}` : String(e);
     }
   }
-  globalThis.__punto = { frame, run, stop: stopGame };
+  function draft(js) {
+    drafts.show(js);
+  }
+  globalThis.__punto = { frame, run, draft, endDraft: () => drafts.end(), stop: stopGame };
 })();
 /*! Bundled license information:
 

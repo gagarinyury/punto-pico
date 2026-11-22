@@ -31,7 +31,7 @@ fun HomeStage() {
     val mirror = remember { Mirror(root) }
     val drop = remember { DevDrop(context) }
     val sounds = remember { Sounds(context) }
-    val coder = remember { CoderClient() }
+    val coder = remember { CoderClient().also { it.listen() } }
     val holder = remember { arrayOfNulls<JsEngine>(1) }
     val input = remember { FloatArray(7) }
     var frames = 0
@@ -67,6 +67,11 @@ fun HomeStage() {
                 val engine = holder[0] ?: JsEngine(context).also { holder[0] = it }
                 drop.poll(event.deltaTime)?.let { (name, js) -> engine.run(js, name) }
                 drop.pollAsk()?.let { phrase -> askFromDev(coder, phrase) }
+                coder.draft.getAndSet(null)?.let { js -> engine.draft(js) }
+                if (coder.draftEnded) {
+                    coder.draftEnded = false
+                    engine.endDraft()
+                }
                 coder.ready.poll()?.let { game ->
                     val error = engine.run(game.js, game.name)
                     coder.report(game.name, error)

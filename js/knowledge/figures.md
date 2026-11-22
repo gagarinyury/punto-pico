@@ -9,7 +9,7 @@ import { figure, animate, lookAt } from '../figures.js';
 
 const pirate = figure('pirate');                    // 1 unit tall: a game unit on a tabletop board
 const zombie = figure('zombie', { height: 1.7 });   // life size in the room: metres
-pirate.userData.joints.HandRight.add(sword());      // a thing in the hand
+pirate.userData.joints.HandRight.add(sword());      // a thing in the hand (sword() of '../style.js')
 // in update():
 animate(pirate, 'walk', time);                      // time in seconds
 lookAt(zombie, playerHeadPosition);                 // after animate()
@@ -18,9 +18,8 @@ lookAt(zombie, playerHeadPosition);                 // after animate()
 - **height**: an adult's height in the units of the world it stands in. On a
   `tabletop` board build in game units (`height: 1` = one cell); in the room
   use metres (`1.7`). Kids' figures come out smaller by themselves.
-- Feet at y = 0, facing +Z. On a board move and turn it yourself; in the room
-  give it to `walkInRoom` like any creature (knowledge/creature.md) and call
-  `animate(fig, walker.idle ? 'idle' : 'walk', t)` in update().
+- Feet at y = 0, facing +Z. Move and turn it yourself (its `position`, `rotation.y`) and call
+  `animate(fig, moving ? 'walk' : 'idle', t)` in update(). In the room the floor is y = 0.
 - **Animations**: idle, walk, run, sit, hold (both hands forward), wave, jump,
   shamble (zombie), aim (right arm straight forward), strike (overhead swing).
   `walk` uses the figure's own gait (a zombie shambles).

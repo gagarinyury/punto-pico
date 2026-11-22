@@ -16,6 +16,33 @@ class CoderClient(private val base: String = "http://127.0.0.1:8797") {
 
     val ready = ConcurrentLinkedQueue<Game>()
 
+    /** The newest draft of the game being written (only the newest matters), and "the build is over". */
+    val draft = java.util.concurrent.atomic.AtomicReference<String?>(null)
+    @Volatile var draftEnded = false
+
+    /** Listens to the server's /app-events (drafts) for as long as the app runs; reconnects when it drops. */
+    fun listen() = thread(name = "coder-events", isDaemon = true) {
+        while (true) {
+            try {
+                val c = URL("$base/app-events").openConnection() as HttpURLConnection
+                c.connectTimeout = 3_000
+                c.readTimeout = 0
+                c.inputStream.bufferedReader().useLines { lines ->
+                    for (line in lines) {
+                        if (!line.startsWith("data: ")) continue
+                        val event = JSONObject(line.removePrefix("data: "))
+                        when (event.optString("t")) {
+                            "draft" -> draft.set(event.getString("js"))
+                            "end" -> draftEnded = true
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+            }
+            Thread.sleep(2_000)
+        }
+    }
+
     fun make(phrase: String, done: (String?) -> Unit) = call("make", JSONObject().put("phrase", phrase), done)
     fun change(name: String, phrase: String, done: (String?) -> Unit) = call("change", JSONObject().put("name", name).put("phrase", phrase), done)
     fun repair(name: String, error: String, done: (String?) -> Unit) = call("repair", JSONObject().put("name", name).put("error", error), done)

@@ -15,6 +15,7 @@ import {
   Scene,
   Vector3,
 } from 'three';
+import { splitSkinned } from './skinned.js';
 
 /** What Kotlin builds a mesh from. Arrays are flat; indices are always present. */
 export interface MeshOut {
@@ -129,6 +130,7 @@ function isShown(o: Object3D): boolean {
 
 /** Walks the scene and reports what changed since the last call. */
 export function mirror(scene: Scene): FrameOut {
+  splitSkinned(scene);
   scene.updateMatrixWorld();
   const add: MeshOut[] = [];
   const mat: FrameOut['mat'] = [];
@@ -139,7 +141,7 @@ export function mirror(scene: Scene): FrameOut {
 
   scene.traverse((o) => {
     const mesh = o as Mesh;
-    if (!mesh.isMesh || !isShown(mesh)) return;
+    if (!mesh.isMesh || (mesh as any).isSkinnedMesh || !isShown(mesh)) return;
     alive.add(mesh);
     const material = firstMaterial(mesh);
     const out = matOut(material);

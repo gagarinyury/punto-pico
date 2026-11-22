@@ -66,3 +66,63 @@ Punto coder server on :8797 (claude -p, subscription)
   total 4.6 s
   → made_mwrv0d7g in 4.6 s
   ✓ running in the app: made_mwrv0d7g
+13:15:54 /ask {"phrase":"синий куб","kind":"make"}
+13:15:54 /make {"phrase":"синий куб"}
+  model claude claude-sonnet-5-5 3.5 s, first words after 1.1 s {"in":2,"cached":24109,"out":427}
+  first attempt: clean
+  total 4.5 s
+  → made_mwrv16jf in 4.5 s
+  ✓ running in the app: made_mwrv16jf
+13:16:11 /ask {"phrase":"создай крутую игру","kind":"make"}
+13:16:11 /make {"phrase":"создай крутую игру"}
+  model claude claude-sonnet-5-5 27.8 s, first words after 14.5 s {"in":2,"cached":24109,"out":4028}
+  first attempt: clean
+  total 28.6 s
+  → made_mwrv1jrd in 28.6 s
+  ✓ running in the app: made_mwrv1jrd
+13:17:23 /ask {"phrase":"создай крутую модель черной дыры которая затягивает планеты для урока астрономии","kind":"make"}
+13:17:23 /make {"phrase":"создай крутую модель черной дыры которая затягивает планеты для урока астрономии"}
+  model claude claude-sonnet-5-5 33.6 s, first words after 18.2 s {"in":2,"cached":24109,"out":4742}
+  first attempt: clean
+  total 34.4 s
+  → made_mwrv32n9 in 34.4 s
+  ✓ running in the app: made_mwrv32n9
+13:18:41 /ask {"phrase":"двигатель внутренего сгорания для второго класа","kind":"make"}
+13:18:41 /make {"phrase":"двигатель внутренего сгорания для второго класа"}
+  model claude claude-sonnet-5-5 41.4 s, first words after 20.3 s {"in":2,"cached":24109,"out":6021}
+  first attempt: clean
+  total 42.4 s
+  → made_mwrv4qty in 42.4 s
+  ✓ running in the app: made_mwrv4qty
+13:19:42 /ask {"phrase":"деревня в которой воюют люди против зомби эпичная битва","kind":"make"}
+13:19:42 /make {"phrase":"деревня в которой воюют люди против зомби эпичная битва"}
+  model claude claude-sonnet-5-5 50.4 s, first words after 27.3 s {"in":2,"cached":24109,"out":7176}
+  first attempt: clean
+  total 51.4 s
+  → made_mwrv62in in 51.5 s
+  ✓ running in the app: made_mwrv62in
+13:20:48 /ask {"phrase":"замени эти модели нашими человечками","kind":"make"}
+13:20:48 /make {"phrase":"замени эти модели нашими человечками"}
+  model claude claude-sonnet-5-5 15.9 s, first words after 7.4 s {"in":2,"cached":24109,"out":2302}
+  first attempt: clean
+  total 16.7 s
+  → made_mwrv7hbs in 16.8 s
+  ✓ running in the app: made_mwrv7hbs
+Punto coder server on :8797 (claude -p, subscription)
+  app connected (1)
+13:23:13 /ask {"phrase":"аэрохокей","kind":"make"}
+13:23:13 /make {"phrase":"аэрохокей"}
+13:23:16 /ask {"phrase":"маленький замок с башнями, флагами и мостом","kind":"make"}
+  model claude claude-sonnet-5-5 36.5 s, first words after 17.8 s {"in":2,"cached":24109,"out":5244}
+  first attempt: clean
+  total 37.5 s
+  → made_mwrvakrw in 38.6 s
+  ✓ running in the app: made_mwrvakrw
+13:24:08 /ask {"phrase":"крутые шахматы суперкрасивые","kind":"make"}
+13:24:08 /make {"phrase":"крутые шахматы суперкрасивые"}
+  model claude claude-sonnet-5-5 6.2 s, first words after 4.1 s {"in":2,"cached":24109,"out":697}
+  first attempt: clean
+  total 7.0 s
+  → made_mwrvbrhc in 7.1 s
+  ✓ running in the app: made_mwrvbrhc
+  app connected (1)
