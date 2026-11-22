@@ -56,6 +56,9 @@ class JsEngine(context: Context) : AutoCloseable {
         }
     }
 
+    /** The real room's planes changed (RoomPlanes.changed). */
+    fun room(json: String) { punto.invokeObject<Any>("room", json) }
+
     fun endDraft() { punto.invokeObject<Any>("endDraft") }
 
     override fun close() {

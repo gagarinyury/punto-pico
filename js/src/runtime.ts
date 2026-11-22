@@ -8,6 +8,7 @@ import { World } from './host/iwsdk.js';
 import { runGame, startLive, stopGame } from './host/live.js';
 import { type FrameOut, mirror } from './host/mirror.js';
 import { missingModules, requireHost } from './host/modules.js';
+import { setRoom } from './host/room.js';
 import { takeScore } from './host/score.js';
 import { takeSounds } from './host/sfx.js';
 import { tickTimers } from './host/timers.js';
@@ -66,4 +67,4 @@ function draft(js: string): void {
   drafts.show(js);
 }
 
-(globalThis as any).__punto = { frame, run, draft, endDraft: () => drafts.end(), stop: stopGame };
+(globalThis as any).__punto = { frame, run, draft, room: setRoom, endDraft: () => drafts.end(), stop: stopGame };

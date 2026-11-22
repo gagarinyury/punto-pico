@@ -16,10 +16,12 @@ import top.profy.punto.engine.CoderClient
 import top.profy.punto.engine.DevDrop
 import top.profy.punto.engine.JsEngine
 import top.profy.punto.engine.Mirror
+import top.profy.punto.engine.RoomPlanes
 import top.profy.punto.engine.Sounds
 
 private const val SCORE = "score"
 private const val CHAT = "chat"
+private const val SPATIAL_DATA = "com.picovr.permission.SPATIAL_DATA"
 
 /** The Stage: one root entity at the player's feet; the JS world is stepped and mirrored into it every frame. */
 @Composable
@@ -32,14 +34,22 @@ fun HomeStage() {
     val drop = remember { DevDrop(context) }
     val sounds = remember { Sounds(context) }
     val coder = remember { CoderClient().also { it.listen() } }
+    val room = remember { RoomPlanes() }
+    val activity = LocalContext.current as? android.app.Activity
     val holder = remember { arrayOfNulls<JsEngine>(1) }
     val input = remember { FloatArray(7) }
     var frames = 0
 
     DisposableEffect(Unit) {
         Log.i(JsEngine.TAG, "hmd tracking: ${hmd.start()}")
+        // the room's planes need the user's yes (a runtime permission); granted already when developing via adb
+        if (activity != null && activity.checkSelfPermission(SPATIAL_DATA) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            activity.requestPermissions(arrayOf(SPATIAL_DATA), 7)
+        }
+        room.start()
         onDispose {
             hmd.stop()
+            room.stop()
             mirror.clear()
             sounds.release()
             holder[0]?.close()
@@ -65,6 +75,7 @@ fun HomeStage() {
             try {
                 // V8 lives on the thread that steps the scene: made on the first frame, used only here
                 val engine = holder[0] ?: JsEngine(context).also { holder[0] = it }
+                room.changed(root)?.let { engine.room(it) }
                 drop.poll(event.deltaTime)?.let { (name, js) -> engine.run(js, name) }
                 drop.pollAsk()?.let { phrase -> askFromDev(coder, phrase) }
                 coder.draft.getAndSet(null)?.let { js -> engine.draft(js) }
