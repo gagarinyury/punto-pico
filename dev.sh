@@ -9,7 +9,7 @@ if [[ "$1" == "--build" ]]; then
   (cd "$HERE/js" && npm run build)
   (cd "$HERE/android" && ./gradlew assembleDebug -q)
 fi
-pico-cli emulator status 2>/dev/null | grep -q SpaceProgram_Smoke || pico-cli emulator start --avd SpaceProgram_Smoke --yes
+pico-cli emulator status 2>/dev/null | grep -q "ADB online: yes" || pico-cli emulator start --avd SpaceProgram_Smoke --yes
 adbe reverse tcp:8797 tcp:8797
 adbe install -r "$HERE/android/app/build/outputs/apk/debug/app-debug.apk" | tail -1
 adbe shell am start -n top.profy.punto/.platform.LaunchActivity >/dev/null
