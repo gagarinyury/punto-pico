@@ -167,7 +167,7 @@ function askClaude(text, raw = false, tool, sys = selectedSystem) {
   const started = Date.now(), dir = mkdtempSync(join(tmpdir(), 'punto-claude-'));
   const sysFile = join(dir, 'system.txt');
   writeFileSync(sysFile, sys);
-  const args = ['-p', '--model', CLAUDE_MODEL, '--effort', process.env.CODER_CLAUDE_EFFORT ?? 'medium',
+  const args = ['-p', '--model', CLAUDE_MODEL, '--effort', process.env.CODER_CLAUDE_EFFORT ?? 'low',
     '--system-prompt-file', sysFile, '--tools', '', '--setting-sources', '', '--strict-mcp-config',
     '--no-session-persistence', '--no-chrome', '--output-format', 'stream-json', '--verbose', '--include-partial-messages'];
   if (tool) args.push('--json-schema', JSON.stringify(jsonSchema(tool.parameters)));
