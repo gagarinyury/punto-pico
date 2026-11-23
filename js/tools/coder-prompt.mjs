@@ -159,7 +159,20 @@ for (const paragraph of styleMd.slice(catalogAt).split(/\n\n+/)) {
   GROUP_DOCS[id] = paragraph;
 }
 const grouped = new Set(Object.values(GROUPS).flatMap((names) => [...names]));
-for (const name of styleNames) if (!CORE_STYLE.has(name) && !grouped.has(name)) CORE_STYLE.add(name);
+// Ready models off (23.11.2026, Yuri: the coder builds every shape itself for now): no catalog groups, no figures,
+// no planets; '../style.js' keeps only its utilities (palette, materials, glow, shape helpers). PUNTO_READY_MODELS=1
+// brings the ready things back.
+export const READY_MODELS = process.env.PUNTO_READY_MODELS === '1';
+const MODEL_NAMES = ['hull', 'exhaust', 'leaf', 'roundTree', 'pineTree', 'rock', 'cloud', 'island', 'eyes', 'wheel', 'ground'];
+if (READY_MODELS) {
+  for (const name of styleNames) if (!CORE_STYLE.has(name) && !grouped.has(name)) CORE_STYLE.add(name);
+} else {
+  for (const name of MODEL_NAMES) CORE_STYLE.delete(name);
+  for (const id of Object.keys(GROUPS)) { delete GROUPS[id]; delete GROUP_DOCS[id]; }
+  peopleStyleDoc = '';
+  delete TOPICS.people;
+  delete TOPICS.planets;
+}
 
 /** Transitive closure of uppercase types/tables referenced by `kept` in `list`, excluding `already`. */
 function withTypes(list, kept, already = new Set()) {
@@ -229,9 +242,17 @@ const coreKnow = files.map((name) => {
   return kept.length ? `\n--- knowledge/${name} ---\n${kept.map((section) => section.text).join('')}` : '';
 }).join('');
 
-const STATIC_CORE_PREFIX = `${RULES}${coreKnow}
+/** Without ready models: the prompt text no longer names them (rules, style.md's core part, its example import). */
+const noModels = (text) => READY_MODELS ? text : text
+  .replace(", '../figures.js'", '')
+  .replace(" Real planets and\n  the Sun: `planet('earth')` of `../planets.js` (their real maps).", '')
+  .replace(", and none of the ready toys (`planet()`, `sun()`, `rocket()` of `../style.js`) go into it", '')
+  .replace(/^- Ready core pieces \(y = 0, one mesh\):.*\n/m, '')
+  .replace('import { blob, island, merge, PALETTE, pineTree, rock, roundTree, topSide, toy, toyLook }', 'import { blob, merge, PALETTE, topSide, toy, toyLook }');
+
+const STATIC_CORE_PREFIX = noModels(`${RULES}${coreKnow}
 ${HOST_API}
-${CORE_API}=== EXAMPLES ===${read('samples/thing.ts')}`;
+${CORE_API}=== EXAMPLES ===${read('samples/thing.ts')}`);
 
 /** The prompt for a request that needs `topics` (ids of TOPICS and GROUPS; unknown ones are dropped). */
 export function systemFor(wanted) {
