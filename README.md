@@ -18,3 +18,8 @@ Punto — "say it, and it appears in your room" — ported from WebXR (IWSDK, Me
 cd js && npm install && npm run build          # → android/app/src/main/assets/punto.js
 cd ../android && ./gradlew assembleDebug        # JDK 21
 ```
+
+## License
+
+Source-available, all rights reserved — see [LICENSE](LICENSE). Third-party materials (three.js, Kenney sounds,
+PICO agent skills) keep their own licenses, listed there.

@@ -1,0 +1,45 @@
+Punto for PICO
+Copyright (c) 2026 Yury Sharafanovich. All rights reserved.
+
+This repository is published so that the judges, sponsor and administrator of
+the PICO Space Program can review, build and run the project, as the hackathon
+rules require.
+
+You may read the source code, and build and run it, for evaluation and for
+personal, non-commercial purposes. No other rights are granted. In particular,
+you may not redistribute, sublicense or sell this code or its assets, or use
+them in another product, without the author's prior written permission.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+Third-party materials
+---------------------
+
+The terms above cover only the author's own work. The materials below stay
+under their own licenses:
+
+- three.js (npm package super-three 0.185.0), bundled into
+  android/app/src/main/assets/punto.js. MIT License,
+  Copyright 2010-2026 Three.js Authors.
+
+- Sound effects by Kenney (www.kenney.nl) in
+  android/app/src/main/assets/audio/kenney and
+  android/app/src/main/assets/audio/kit. CC0 1.0; the license file of each
+  pack is in its folder.
+
+- PICO agent skills in android/.claude/skills, from PICO-Intelligent-Plugins
+  (github.com/Pico-Developer/PICO-Intelligent-Plugins). Apache License 2.0,
+  copyright of their authors.
+
+- android/app/src/main/assets/box.usdz, a sample asset from the PICO Spatial
+  SDK project template.
+
+- Build dependencies fetched by Gradle and npm (PICO Spatial SDK, Javet,
+  AndroidX, esbuild, TypeScript and others) are not part of this repository
+  and are used under their own licenses.
