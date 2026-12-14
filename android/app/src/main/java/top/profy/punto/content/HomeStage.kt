@@ -67,7 +67,8 @@ fun HomeStage() {
         attachments.entity(CHAT)?.let { chat ->
             root.addChild(chat)
             chat.components[TransformComponent::class.java]?.apply {
-                setPosition(Vector3(-0.12f, 1.3f, -1.0f))
+                setPosition(Vector3(0.66f, 1.0f, -0.95f))
+                scaleBy(0.72f)
             }
         }
         content.addEntity(root)
@@ -89,11 +90,11 @@ fun HomeStage() {
                     if (error.isEmpty()) ChatState.current.value = game.name
                     else if (!game.name.endsWith("r")) {
                         // failed as it loaded: the coder gets the error once and rewrites it
-                        ChatState.status.value = "Пунто чинит…"
+                        ChatState.status.value = "Punto is fixing it…"
                         ChatState.busy.value = true
                         coder.repair(game.name, error) { e ->
                             ChatState.busy.value = false
-                            ChatState.status.value = e?.let { "Не вышло: ${it.take(160)}" } ?: "Готово ✓"
+                            ChatState.status.value = e?.let { "Failed: ${it.take(160)}" } ?: "Done ✓"
                         }
                     }
                 }

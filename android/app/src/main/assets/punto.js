@@ -54124,6 +54124,52 @@ void main() {
     return v;
   }
 
+  // src/host/room.ts
+  var room_exports = {};
+  __export(room_exports, {
+    roomPlanes: () => roomPlanes,
+    setRoom: () => setRoom
+  });
+  function worldOf(p) {
+    const world3 = [];
+    for (let i = 0; i + 2 < p.vertices.length; i += 3) {
+      world3.push(new Vector3(p.vertices[i], p.vertices[i + 1], p.vertices[i + 2]).applyQuaternion(p.quaternion).add(p.position));
+    }
+    const centre = world3.reduce((c, v) => c.add(v), new Vector3()).multiplyScalar(1 / Math.max(1, world3.length));
+    const normal = new Vector3();
+    if (world3.length >= 3) normal.crossVectors(world3[1].clone().sub(world3[0]), world3[2].clone().sub(world3[0])).normalize();
+    if (p.orientation === "HORIZONTAL_UPWARD" && normal.y < 0) normal.negate();
+    if (p.orientation === "HORIZONTAL_DOWNWARD" && normal.y > 0) normal.negate();
+    return { world: world3, centre, normal };
+  }
+  var planes = [];
+  var logged = false;
+  function setRoom(json) {
+    const raw = JSON.parse(json);
+    planes = raw.map((p) => {
+      const base = {
+        id: p.id,
+        label: p.label,
+        orientation: p.orientation,
+        size: p.size,
+        position: new Vector3().fromArray(p.position),
+        quaternion: new Quaternion().fromArray(p.quaternion),
+        vertices: p.vertices
+      };
+      return { ...base, ...worldOf(base) };
+    });
+    const counts = planes.reduce((a, p) => (a[p.label] = (a[p.label] ?? 0) + 1, a), {});
+    console.log(`[room] ${planes.length} planes: ${JSON.stringify(counts)}`);
+    if (!logged && planes.length) {
+      logged = true;
+      const f = (v) => v.toArray().map((x) => x.toFixed(2)).join(",");
+      for (const p of planes.filter((q) => ["FLOOR", "TABLE", "BED", "CHAIR"].includes(q.label) || q.label === "WALL" && q.size[0] * q.size[1] > 3)) {
+        console.log(`[room] ${p.label} ${p.orientation} ${p.size.map((x) => x.toFixed(2)).join("x")} centre ${f(p.centre)} normal ${f(p.normal)}`);
+      }
+    }
+  }
+  var roomPlanes = () => planes;
+
   // src/host/score.ts
   var score_exports = {};
   __export(score_exports, {
@@ -54172,6 +54218,7 @@ void main() {
     ["@iwsdk/core", iwsdk_exports],
     ["../live.js", live_exports],
     ["../place.js", place_exports],
+    ["../room.js", room_exports],
     ["../style.js", style_exports],
     ["../score.js", score_exports],
     ["../sfx.js", sfx_exports],
@@ -54184,46 +54231,6 @@ void main() {
   }
   function missingModules(js) {
     return [...js.matchAll(/require\('([^']+)'\)/g)].map((m) => m[1]).filter((name) => !table.has(name));
-  }
-
-  // src/host/room.ts
-  function worldOf(p) {
-    const world3 = [];
-    for (let i = 0; i + 2 < p.vertices.length; i += 3) {
-      world3.push(new Vector3(p.vertices[i], p.vertices[i + 1], p.vertices[i + 2]).applyQuaternion(p.quaternion).add(p.position));
-    }
-    const centre = world3.reduce((c, v) => c.add(v), new Vector3()).multiplyScalar(1 / Math.max(1, world3.length));
-    const normal = new Vector3();
-    if (world3.length >= 3) normal.crossVectors(world3[1].clone().sub(world3[0]), world3[2].clone().sub(world3[0])).normalize();
-    if (p.orientation === "HORIZONTAL_UPWARD" && normal.y < 0) normal.negate();
-    if (p.orientation === "HORIZONTAL_DOWNWARD" && normal.y > 0) normal.negate();
-    return { world: world3, centre, normal };
-  }
-  var planes = [];
-  var logged = false;
-  function setRoom(json) {
-    const raw = JSON.parse(json);
-    planes = raw.map((p) => {
-      const base = {
-        id: p.id,
-        label: p.label,
-        orientation: p.orientation,
-        size: p.size,
-        position: new Vector3().fromArray(p.position),
-        quaternion: new Quaternion().fromArray(p.quaternion),
-        vertices: p.vertices
-      };
-      return { ...base, ...worldOf(base) };
-    });
-    const counts = planes.reduce((a, p) => (a[p.label] = (a[p.label] ?? 0) + 1, a), {});
-    console.log(`[room] ${planes.length} planes: ${JSON.stringify(counts)}`);
-    if (!logged && planes.length) {
-      logged = true;
-      const f = (v) => v.toArray().map((x) => x.toFixed(2)).join(",");
-      for (const p of planes.filter((q) => ["FLOOR", "TABLE", "BED", "CHAIR"].includes(q.label) || q.label === "WALL" && q.size[0] * q.size[1] > 3)) {
-        console.log(`[room] ${p.label} ${p.orientation} ${p.size.map((x) => x.toFixed(2)).join("x")} centre ${f(p.centre)} normal ${f(p.normal)}`);
-      }
-    }
   }
 
   // src/runtime.ts

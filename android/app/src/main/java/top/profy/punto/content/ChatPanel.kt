@@ -27,7 +27,7 @@ import top.profy.punto.engine.CoderClient
 object ChatState {
     /** the game running now (for "change it") */
     val current = mutableStateOf<String?>(null)
-    val status = mutableStateOf("Скажи, что сделать — Пунто напишет код.")
+    val status = mutableStateOf("Say it — Punto writes the code.")
     val busy = mutableStateOf(false)
     val history = mutableStateOf(listOf<String>())
 }
@@ -41,10 +41,10 @@ fun askFromDev(coder: CoderClient, line: String) {
     val current = ChatState.current.value
     ChatState.busy.value = true
     ChatState.history.value = (ChatState.history.value + "› $phrase").takeLast(5)
-    ChatState.status.value = if (change && current != null) "Пунто меняет…" else "Пунто кодит…"
+    ChatState.status.value = if (change && current != null) "Punto is changing it…" else "Punto is coding…"
     val done: (String?) -> Unit = { error ->
         ChatState.busy.value = false
-        ChatState.status.value = error?.let { "Не вышло: ${it.take(160)}" } ?: "Готово ✓"
+        ChatState.status.value = error?.let { "Failed: ${it.take(160)}" } ?: "Done ✓"
     }
     if (change && current != null) coder.change(current, phrase, done) else coder.make(phrase, done)
 }
@@ -60,11 +60,11 @@ fun ChatPanel(coder: CoderClient) {
         val current = ChatState.current.value
         ChatState.busy.value = true
         ChatState.history.value = (ChatState.history.value + "› $phrase").takeLast(5)
-        ChatState.status.value = if (change && current != null) "Пунто меняет…" else "Пунто кодит…"
+        ChatState.status.value = if (change && current != null) "Punto is changing it…" else "Punto is coding…"
         text = ""
         val done: (String?) -> Unit = { error ->
             ChatState.busy.value = false
-            ChatState.status.value = error?.let { "Не вышло: ${it.take(160)}" } ?: "Готово ✓"
+            ChatState.status.value = error?.let { "Failed: ${it.take(160)}" } ?: "Done ✓"
         }
         if (change && current != null) coder.change(current, phrase, done) else coder.make(phrase, done)
     }
@@ -77,15 +77,14 @@ fun ChatPanel(coder: CoderClient) {
         TextField(
             value = text,
             onValueChange = { text = it },
-            placeholder = { Text("Например: аквариум с рыбками вокруг меня") },
+            placeholder = { Text("e.g. an aquarium with fish around me") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { send(change = false) }, enabled = !busy) { Text("Сделать") }
-            Button(onClick = { send(change = true) }, enabled = !busy && ChatState.current.value != null) { Text("Изменить") }
+            Button(onClick = { send(change = false) }, enabled = !busy) { Text("Make") }
+            Button(onClick = { send(change = true) }, enabled = !busy && ChatState.current.value != null) { Text("Change") }
         }
         Text(ChatState.status.value, color = Color(0xFF9AA0AD), fontSize = 18.sp)
-        Text("Печатать: http://localhost:8797 на Маке", color = Color(0xFF6E7480), fontSize = 14.sp)
     } }
 }
