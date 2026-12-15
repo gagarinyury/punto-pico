@@ -26,6 +26,9 @@ export interface MeshOut {
   col: Float32Array | null;
   idx: Int32Array;
   mat: MatOut;
+  /** PICO portal parts: 'portal' = the opening (PortalMaterial + PortalComponent), 'world' = content seen only through it,
+   *  'cross' = content that may also come out into the room (PortalCrossableComponent). Set with userData.puntoPortal / puntoWorld / puntoCrossable. */
+  role?: 'portal' | 'world' | 'cross';
 }
 
 /** A material in the few words both sides understand. Colours are linear (three's working space). */
@@ -123,6 +126,13 @@ const keyOf = (o: MatOut) => JSON.stringify(o);
 
 const firstMaterial = (mesh: Mesh): Material => (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material);
 
+function roleOf(mesh: Mesh): MeshOut['role'] {
+  if (mesh.userData.puntoPortal) return 'portal';
+  for (let p: Object3D | null = mesh; p; p = p.parent) if (p.userData?.puntoCrossable) return 'cross';
+  for (let p: Object3D | null = mesh; p; p = p.parent) if (p.userData?.puntoWorld) return 'world';
+  return undefined;
+}
+
 function isShown(o: Object3D): boolean {
   for (let p: Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
   return true;
@@ -156,7 +166,7 @@ export function mirror(scene: Scene): FrameOut {
     if (!s) {
       s = { id: nextId++, geometry: mesh.geometry, geometryVersion: geometryVersion(mesh.geometry), material, matKey: key };
       sent.set(mesh, s);
-      add.push({ id: s.id, mat: out, ...geometryOut(mesh.geometry, (material as any).flatShading === true) });
+      add.push({ id: s.id, mat: out, role: roleOf(mesh), ...geometryOut(mesh.geometry, (material as any).flatShading === true) });
     } else if (s.matKey !== key) {
       s.matKey = key;
       mat.push({ id: s.id, mat: out });

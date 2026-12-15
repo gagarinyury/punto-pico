@@ -54071,6 +54071,12 @@ void main() {
   }
   var keyOf = (o) => JSON.stringify(o);
   var firstMaterial = (mesh) => Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  function roleOf(mesh) {
+    if (mesh.userData.puntoPortal) return "portal";
+    for (let p = mesh; p; p = p.parent) if (p.userData?.puntoCrossable) return "cross";
+    for (let p = mesh; p; p = p.parent) if (p.userData?.puntoWorld) return "world";
+    return void 0;
+  }
   function isShown(o) {
     for (let p = o; p; p = p.parent) if (!p.visible) return false;
     return true;
@@ -54101,7 +54107,7 @@ void main() {
       if (!s) {
         s = { id: nextId2++, geometry: mesh.geometry, geometryVersion: geometryVersion(mesh.geometry), material: material2, matKey: key };
         sent.set(mesh, s);
-        add.push({ id: s.id, mat: out, ...geometryOut(mesh.geometry, material2.flatShading === true) });
+        add.push({ id: s.id, mat: out, role: roleOf(mesh), ...geometryOut(mesh.geometry, material2.flatShading === true) });
       } else if (s.matKey !== key) {
         s.matKey = key;
         mat.push({ id: s.id, mat: out });

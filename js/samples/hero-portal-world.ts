@@ -76,12 +76,12 @@ feature(import.meta, (world) => {
   const tunnel: Mesh[] = [];
   // a dark floor deep in the opening (hides the picture on the wall), then glowing rings, soft and additive
   const floorDisc = new Mesh(new CircleGeometry(1, 56), new MeshBasicMaterial({ color: 0x07031c, side: DoubleSide }));
-  floorDisc.scale.set(RX * 1.1, RY * 1.1, 1);
-  floorDisc.position.z = -0.34;
+  floorDisc.scale.set(RX * 0.99, RY * 0.99, 1);
+  floorDisc.position.z = 0.012;
   swirl.add(floorDisc);
   const hue = [0x7a4dff, 0x4d7dff, 0x3ab8ff, 0x3af0e0, 0x8affc8, 0xfff0a8, 0xffd070];
   hue.forEach((c, k) => {
-    const sc = 0.97 - k * 0.12, z = 0.012 - k * 0.045;
+    const sc = 0.97 - k * 0.12, z = 0.03 + k * 0.035;
     for (let q = 0; q < 2; q++) {
       const m = new MeshBasicMaterial({ color: mix(c, q ? 0xff8ad8 : 0xffffff, q ? 0.35 : 0.1), transparent: true, opacity: 0.4, blending: AdditiveBlending, side: DoubleSide, depthWrite: false });
       const ring = new Mesh(new RingGeometry(0.58, 1.0, 64, 1, q * Math.PI - 0.06, Math.PI * 1.06), m);
@@ -94,7 +94,7 @@ feature(import.meta, (world) => {
   [0.34, 0.22, 0.12].forEach((r, i) => {
     const g = new Mesh(new CircleGeometry(1, 40), new MeshBasicMaterial({ color: i === 2 ? 0xffffff : 0xfff0c0, transparent: true, opacity: 0.55, blending: AdditiveBlending, side: DoubleSide, depthWrite: false }));
     g.scale.set(RX * r, RY * r, 1);
-    g.position.z = -0.3 - i * 0.002;
+    g.position.z = 0.27 + i * 0.002;
     swirl.add(g);
   });
   swirl.position.z = 0.02;

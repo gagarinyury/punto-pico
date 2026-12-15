@@ -4,6 +4,9 @@ import android.util.Log
 import com.pico.spatial.core.ecs.BoundingBox
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelComponent
+import com.pico.spatial.core.ecs.PortalComponent
+import com.pico.spatial.core.ecs.PortalCrossableComponent
+import com.pico.spatial.core.ecs.PortalWorldComponent
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.Material
@@ -11,6 +14,7 @@ import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.MeshModel
 import com.pico.spatial.core.ecs.resource.MeshResource
 import com.pico.spatial.core.ecs.resource.PhysicallyBasedMaterial
+import com.pico.spatial.core.ecs.resource.PortalMaterial
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Color4
 import com.pico.spatial.core.math.Quat
@@ -23,6 +27,15 @@ import com.pico.spatial.core.math.Vector3
  */
 class Mirror(private val root: Entity) {
     private val entities = HashMap<Int, Entity>()
+
+    /** The world seen through PICO portals (PortalWorldComponent): a sibling of the portal entities, identity pose. */
+    private val portalWorld: Entity by lazy {
+        Entity().also {
+            it.components.set(TransformComponent())
+            it.components.set(PortalWorldComponent())
+            root.addChild(it)
+        }
+    }
 
     fun apply(frame: Map<String, Any?>) {
         ints(frame["del"]).forEach { id -> entities.remove(id)?.destroy(true) }
@@ -68,9 +81,22 @@ class Mirror(private val root: Entity) {
             return
         }
         val entity = Entity()
-        entity.components.set(ModelComponent(mesh, material(m["mat"] as Map<*, *>)))
+        val role = m["role"] as? String
+        // role 'portal': the mesh is the opening of a PICO portal into [portalWorld]; its three.js material is not used
+        entity.components.set(ModelComponent(mesh, if (role == "portal") PortalMaterial() else material(m["mat"] as Map<*, *>)))
         entity.components.set(TransformComponent())
-        root.addChild(entity)
+        when (role) {
+            "portal" -> {
+                entity.components.set(PortalComponent(portalWorld, true, false, true, true))
+                root.addChild(entity)
+            }
+            "world" -> portalWorld.addChild(entity)
+            "cross" -> {
+                entity.components.set(PortalCrossableComponent())
+                portalWorld.addChild(entity)
+            }
+            else -> root.addChild(entity)
+        }
         entities[id] = entity
     }
 
